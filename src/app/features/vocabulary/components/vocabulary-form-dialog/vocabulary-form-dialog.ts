@@ -32,6 +32,10 @@ import {
   VocabularyInput,
   VocabularyItem,
 } from '../../models/vocabulary-item';
+import { VocabularySuggestion } from '../../data/vocabulary-ai.repository';
+import { VocabularyAiButton } from '../vocabulary-ai-button/vocabulary-ai-button';
+
+type AiField = 'translation' | 'pronunciation' | 'example' | 'notes';
 
 export interface VocabularySaveRequest {
   readonly input: VocabularyInput;
@@ -42,7 +46,7 @@ export interface VocabularySaveRequest {
 @Component({
   selector: 'app-vocabulary-form-dialog',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ReactiveFormsModule, Button, InputControl, Icon, FormField, Modal],
+  imports: [ReactiveFormsModule, Button, InputControl, Icon, FormField, Modal, VocabularyAiButton],
   styleUrl: '../../../../shared/styles/form-dialog.scss',
   templateUrl: './vocabulary-form-dialog.html',
 })
@@ -54,6 +58,8 @@ export class VocabularyFormDialog {
   readonly serverError = input<string | null>(null);
   /** Al cambiar, el formulario se vacía (flujo "Guardar y agregar otra"). */
   readonly resetToken = input(0);
+  /** Conjunto de la palabra: pista de contexto para el autocompletado. */
+  readonly setId = input<string | null>(null);
 
   readonly save = output<VocabularySaveRequest>();
   readonly dismissed = output<void>();
@@ -93,6 +99,15 @@ export class VocabularyFormDialog {
   private readonly termInput = viewChild.required<ElementRef<HTMLInputElement>>('termInput');
   private readonly submitted = signal(false);
   private readonly formChanges = toSignal(this.form.events, { initialValue: null });
+
+  protected readonly termValue = toSignal(this.form.controls.term.valueChanges, {
+    initialValue: '',
+  });
+  protected readonly aiSession = signal(0);
+  /** Abre «Más detalles» cuando la IA completa esos campos. */
+  protected readonly aiFilled = signal(false);
+  /** Lo que había antes de aplicar las sugerencias, solo si se reemplazó algo escrito. */
+  protected readonly beforeAi = signal<Record<AiField, string> | null>(null);
 
   protected readonly termError = computed(() => {
     this.formChanges();
@@ -138,6 +153,9 @@ export class VocabularyFormDialog {
       const token = this.resetToken();
       untracked(() => {
         this.submitted.set(false);
+        this.aiSession.update((session) => session + 1);
+        this.aiFilled.set(false);
+        this.beforeAi.set(null);
         this.form.reset({
           term: item?.term ?? '',
           pronunciation: item?.pronunciation ?? '',
@@ -153,6 +171,26 @@ export class VocabularyFormDialog {
         }
       });
     });
+  }
+
+  /** Solo rellena el formulario: guardar sigue siendo decisión del usuario. */
+  protected applySuggestion(suggestion: VocabularySuggestion): void {
+    const { translation, pronunciation, example, notes } = this.form.getRawValue();
+    const previous = { translation, pronunciation, example, notes };
+    this.beforeAi.set(Object.values(previous).some((value) => value.trim()) ? previous : null);
+    this.form.patchValue({
+      translation: suggestion.translation,
+      pronunciation: suggestion.pronunciation ?? '',
+      example: suggestion.example,
+      notes: suggestion.note,
+    });
+    this.aiFilled.set(true);
+  }
+
+  protected undoSuggestion(): void {
+    const previous = this.beforeAi();
+    if (previous) this.form.patchValue(previous);
+    this.beforeAi.set(null);
   }
 
   protected submit(addAnother: boolean): void {

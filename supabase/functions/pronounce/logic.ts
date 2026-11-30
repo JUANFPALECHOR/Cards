@@ -19,7 +19,7 @@ export const DEFAULT_CONFIG: PronounceConfig = {
   languageCode: 'en',
   dailyLimit: 40,
   monthlyCharLimit: 15000,
-  allowedOrigins: ['http://localhost:4200'],
+  allowedOrigins: ['http://localhost:4200', 'https://cards-eight-orcin.vercel.app'],
 };
 
 export const TEXT_MAX = 200;

@@ -38,6 +38,7 @@ export type IconName =
   | 'wave'
   | 'star'
   | 'bolt'
+  | 'sparkles'
   | 'lock'
   | 'eye'
   | 'eye-off'
@@ -246,6 +247,10 @@ export type IconName =
         }
         @case ('bolt') {
           <path d="M13 2.5 4.5 13.5h7l-1 8 8.5-11h-7z" />
+        }
+        @case ('sparkles') {
+          <path d="M11 4l1.8 4.7 4.7 1.8-4.7 1.8L11 17l-1.8-4.7-4.7-1.8 4.7-1.8z" />
+          <path d="M18.5 15v5M16 17.5h5" />
         }
       }
     </svg>

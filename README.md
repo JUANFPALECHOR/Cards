@@ -196,8 +196,8 @@ bajo. No se inventó ningún intento.
 
 ### Pronunciación escrita
 
-- Campo opcional `pronunciation_es` (máx. 100 caracteres), **escrito a mano**: no se genera
-  automáticamente ni se usa IPA. La sílaba acentuada va en mayúsculas: `TRÁ-bol-shú-ting`.
+- Campo opcional `pronunciation_es` (máx. 100 caracteres), escrito a mano o sugerido por la IA al
+  pulsar «Completar con IA»; no usa IPA. La sílaba acentuada va en mayúsculas: `TRÁ-bol-shú-ting`.
 - Se muestra bajo la palabra en el vocabulario y en la cara en inglés de las flashcards y de Repasar.
 
 ### Audio con ElevenLabs
@@ -227,10 +227,54 @@ Storage y devuelve la URL. Las repeticiones reutilizan el archivo (en memoria de
 
 Configuración opcional (Edge Functions → Secrets): `ELEVENLABS_VOICE_ID`, `ELEVENLABS_MODEL_ID`,
 `PRONOUNCE_DAILY_LIMIT`, `PRONOUNCE_MONTHLY_CHAR_LIMIT` y `PRONOUNCE_ALLOWED_ORIGINS` (orígenes CORS
-separados por comas; por defecto `http://localhost:4200`).
+separados por comas; por defecto `http://localhost:4200` y
+`https://cards-eight-orcin.vercel.app`). Si se configura `PRONOUNCE_ALLOWED_ORIGINS`, su valor
+reemplaza la lista predeterminada: incluye todos los orígenes necesarios, por ejemplo
+`http://localhost:4200,https://cards-eight-orcin.vercel.app`.
 
 Pruebas de la lógica de la función (sin red): `node --test supabase/functions/pronounce/logic.test.ts`.
 Despliegue: `supabase functions deploy pronounce` (con `verify_jwt` activo).
+
+## Autocompletado de vocabulario con IA
+
+En el formulario de palabra, **Completar con IA** rellena traducción, pronunciación aproximada,
+ejemplo y nota. No guarda nada: el usuario revisa, puede deshacer y decide.
+
+Flujo: Angular → Edge Function [`complete-vocabulary`](supabase/functions/complete-vocabulary/) →
+OpenRouter (`/api/v1/chat/completions`) → modelo.
+
+- **Seguridad:** la clave solo existe como secreto `OPENROUTER_API_KEY`; no llega al navegador ni a
+  los registros. Exige usuario autenticado no anónimo; el término se limita a 100 caracteres.
+- **Contexto:** se envía la palabra y el nombre y descripción de su conjunto (leídos con RLS). Se
+  prioriza el sentido técnico (redes, Fortinet, ciberseguridad) y se avisa si hay ambigüedad. Una
+  palabra no reconocida devuelve un error en lugar de una definición inventada.
+- **Validación:** JSON con esquema; la función revisa campos y longitudes. Una pronunciación con IPA o
+  sin sílaba en mayúsculas se descarta y se conservan los demás campos.
+- **Consumo:** una llamada por clic, sin reintentos, salida limitada a 500 tokens, razonamiento
+  desactivado y 15 solicitudes por usuario y minuto (en memoria, por instancia). No se usa al estudiar.
+
+### Modelo y configuración
+
+Modelo por defecto: `anthropic/claude-haiku-5.5` (a nov. 2026, 0,10 USD por millón de tokens de entrada
+y 0,50 USD de salida: del orden de 0,15 USD por cada 1.000 palabras; es una estimación). Para cambiarlo
+sin tocar Angular, define el secreto `OPENROUTER_MODEL` con un modelo que admita salidas estructuradas
+y permita desactivar el razonamiento (p. ej. `openai/gpt-6-luna` o `google/gemini-3.1-flash-lite`).
+
+| Secreto              | Obligatorio | Uso                                                                           |
+| -------------------- | ----------- | ----------------------------------------------------------------------------- |
+| `OPENROUTER_API_KEY` | Sí          | Clave de OpenRouter. Conviene ponerle un límite de crédito.                   |
+| `OPENROUTER_MODEL`   | No          | Identificador del modelo.                                                     |
+| `AI_ALLOWED_ORIGINS` | No          | Orígenes CORS; si falta usa `PRONOUNCE_ALLOWED_ORIGINS` o los de por defecto. |
+
+Despliegue (con una cuenta que tenga acceso al proyecto **Cards**; indica siempre la referencia para no
+desplegar en otro proyecto enlazado):
+
+```bash
+supabase login
+supabase functions deploy complete-vocabulary --project-ref bsdcswwsspidnhsfuxei
+```
+
+Pruebas de la función (sin red ni claves): `node --test supabase/functions/complete-vocabulary/*.test.ts`.
 
 ## Diseño y accesibilidad
 

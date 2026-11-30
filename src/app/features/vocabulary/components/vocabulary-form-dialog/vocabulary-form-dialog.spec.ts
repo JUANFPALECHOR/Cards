@@ -1,4 +1,6 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { AppError } from '../../../../core/supabase/app-error';
+import { VocabularyAiRepository, VocabularySuggestion } from '../../data/vocabulary-ai.repository';
 import { VocabularyItem } from '../../models/vocabulary-item';
 import { VocabularyFormDialog, VocabularySaveRequest } from './vocabulary-form-dialog';
 
@@ -16,9 +18,34 @@ const EXISTING: VocabularyItem = {
   updatedAt: '2026-10-30T00:00:00Z',
 };
 
-describe('VocabularyFormDialog: pronunciación', () => {
+const SUGGESTION: VocabularySuggestion = {
+  translation: 'par / extremo',
+  pronunciation: 'PÍ-er',
+  example: 'The VPN tunnel is down because the remote peer is unreachable.',
+  note: 'El otro extremo de una conexión.',
+  warning: 'También puede significar «compañero».',
+};
+
+describe('VocabularyFormDialog', () => {
   let fixture: ComponentFixture<VocabularyFormDialog>;
   let saved: VocabularySaveRequest[];
+  const complete = vi.fn();
+
+  beforeEach(() => {
+    complete.mockReset().mockResolvedValue(SUGGESTION);
+    TestBed.configureTestingModule({
+      providers: [{ provide: VocabularyAiRepository, useValue: { complete } }],
+    });
+  });
+
+  function aiButton(element: HTMLElement): HTMLButtonElement {
+    return element.querySelector<HTMLButtonElement>('.ai-button')!;
+  }
+
+  async function settle(): Promise<void> {
+    await new Promise((resolve) => setTimeout(resolve));
+    fixture.detectChanges();
+  }
 
   function render(item: VocabularyItem | null): HTMLElement {
     fixture = TestBed.createComponent(VocabularyFormDialog);
@@ -109,5 +136,102 @@ describe('VocabularyFormDialog: pronunciación', () => {
     expect(saved).toHaveLength(0);
     expect(element.textContent).toContain('Máximo 100 caracteres.');
     expect(element.querySelector('details')?.open).toBe(true);
+  });
+
+  it('IA: no pide nada al escribir; con un clic rellena los campos sin guardar', async () => {
+    const element = render(null);
+    fixture.componentRef.setInput('setId', 'set-1');
+    expect(aiButton(element).disabled).toBe(true);
+    type(field(element, 'Palabra'), '  Peer ');
+    fixture.detectChanges();
+    expect(complete).not.toHaveBeenCalled();
+    expect(aiButton(element).disabled).toBe(false);
+
+    aiButton(element).click();
+    await settle();
+
+    expect(complete).toHaveBeenCalledExactlyOnceWith('Peer', 'set-1');
+    expect(field(element, 'Traducción').value).toBe('par / extremo');
+    expect(field(element, 'Pronunciación').value).toBe('PÍ-er');
+    expect(field(element, 'ejemplo').value).toBe(SUGGESTION.example);
+    expect(field(element, 'Notas').value).toBe(SUGGESTION.note);
+    expect(element.querySelector('details')?.open).toBe(true);
+    expect(element.textContent).toContain('También puede significar');
+    expect(element.querySelector('.ai-undo')).toBeNull();
+    expect(saved).toHaveLength(0);
+
+    submit(element);
+    expect(saved[0].input.translation).toBe('par / extremo');
+  });
+
+  it('IA: mientras carga se deshabilita y los clics repetidos no duplican la solicitud', async () => {
+    let resolve!: (value: VocabularySuggestion) => void;
+    complete.mockReturnValue(new Promise<VocabularySuggestion>((done) => (resolve = done)));
+    const element = render(null);
+    type(field(element, 'Palabra'), 'Peer');
+    fixture.detectChanges();
+
+    aiButton(element).click();
+    aiButton(element).click();
+    fixture.detectChanges();
+    aiButton(element).click();
+
+    expect(complete).toHaveBeenCalledOnce();
+    expect(aiButton(element).disabled).toBe(true);
+    expect(aiButton(element).textContent).toContain('Completando');
+    resolve(SUGGESTION);
+    await settle();
+    expect(aiButton(element).disabled).toBe(false);
+  });
+
+  it('IA: un error se explica, conserva lo escrito y permite volver a pedir', async () => {
+    complete.mockRejectedValueOnce(new AppError('ai-unknown-term'));
+    const element = render(null);
+    type(field(element, 'Palabra'), 'Peeer');
+    type(field(element, 'Traducción'), 'mi texto');
+    fixture.detectChanges();
+
+    aiButton(element).click();
+    await settle();
+    expect(element.querySelector('[role="alert"]')?.textContent).toContain('no reconoce');
+    expect(field(element, 'Traducción').value).toBe('mi texto');
+
+    type(field(element, 'Palabra'), 'Peer');
+    fixture.detectChanges();
+    aiButton(element).click();
+    await settle();
+    expect(complete).toHaveBeenCalledTimes(2);
+    expect(field(element, 'Traducción').value).toBe('par / extremo');
+  });
+
+  it('IA: permite deshacer cuando reemplaza campos ya escritos', async () => {
+    const element = render(EXISTING);
+    aiButton(element).click();
+    await settle();
+    expect(field(element, 'Traducción').value).toBe('par / extremo');
+
+    element.querySelector<HTMLButtonElement>('.ai-undo')!.click();
+    fixture.detectChanges();
+
+    expect(field(element, 'Traducción').value).toBe(EXISTING.translation);
+    expect(field(element, 'Pronunciación').value).toBe('TRÁ-bol-shú-ting');
+    expect(saved).toHaveLength(0);
+  });
+
+  it('IA: descarta la respuesta si la palabra cambió mientras se completaba', async () => {
+    let resolve!: (value: VocabularySuggestion) => void;
+    complete.mockReturnValue(new Promise<VocabularySuggestion>((done) => (resolve = done)));
+    const element = render(null);
+    type(field(element, 'Palabra'), 'Peer');
+    fixture.detectChanges();
+    aiButton(element).click();
+    type(field(element, 'Palabra'), 'Routing');
+    fixture.detectChanges();
+
+    resolve(SUGGESTION);
+    await settle();
+
+    expect(field(element, 'Traducción').value).toBe('');
+    expect(element.textContent).toContain('Cambiaste la palabra');
   });
 });

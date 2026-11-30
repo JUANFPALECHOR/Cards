@@ -11,6 +11,12 @@ export type AppErrorKind =
   | 'audio-busy'
   | 'audio-limit'
   | 'audio-quota'
+  | 'ai-unavailable'
+  | 'ai-busy'
+  | 'ai-credits'
+  | 'ai-config'
+  | 'ai-unknown-term'
+  | 'ai-term-too-long'
   | 'not-found'
   | 'conflict'
   | 'validation'
@@ -33,6 +39,13 @@ const MESSAGES: Record<AppErrorKind, string> = {
     'Alcanzaste el límite de audios nuevos por hoy. Los que ya escuchaste siguen disponibles.',
   'audio-quota':
     'Se agotó el cupo mensual de audios nuevos. Los que ya escuchaste siguen disponibles.',
+  'ai-unavailable':
+    'La IA no pudo completar la palabra. Puedes intentarlo de nuevo o escribir los campos.',
+  'ai-busy': 'Hay demasiadas solicitudes a la IA. Espera un momento e inténtalo de nuevo.',
+  'ai-credits': 'La cuenta de IA no tiene créditos disponibles.',
+  'ai-config': 'El autocompletado con IA no está configurado correctamente.',
+  'ai-unknown-term': 'La IA no reconoce esta palabra. Revisa la ortografía.',
+  'ai-term-too-long': 'La IA completa palabras o expresiones de hasta 100 caracteres.',
   'not-found': 'No encontramos lo que buscas. Puede que se haya eliminado.',
   conflict: 'Ya existe un elemento con esos datos.',
   validation: 'Algunos datos no son válidos. Revísalos e inténtalo de nuevo.',

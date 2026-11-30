@@ -5,7 +5,7 @@
   [description]="
     item()
       ? 'Ajusta la palabra, su traducción o los detalles que te ayudan a recordarla.'
-      : 'Escribe la palabra en inglés y su traducción. Los demás detalles son opcionales.'
+      : 'Escribe la palabra en inglés. Completa el resto a mano o con IA y revísalo antes de guardar.'
   "
   [dismissDisabled]="saving()"
   (closeRequested)="dismissed.emit()"
@@ -27,6 +27,16 @@
       />
     </app-form-field>
 
+    <app-vocabulary-ai-button
+      [term]="termValue()"
+      [setId]="setId()"
+      [disabled]="saving()"
+      [session]="aiSession()"
+      [canUndo]="!!beforeAi()"
+      (suggested)="applySuggestion($event)"
+      (undone)="undoSuggestion()"
+    />
+
     <app-form-field
       label="Traducción al español"
       hint="Si tiene varias traducciones válidas, sepáralas con «/» o «;»."
@@ -46,7 +56,9 @@
 
     <details
       class="optional-fields"
-      [open]="!!item() || !!pronunciationError() || !!exampleError() || !!notesError()"
+      [open]="
+        !!item() || aiFilled() || !!pronunciationError() || !!exampleError() || !!notesError()
+      "
     >
       <summary>
         <span>Más detalles <small>Pronunciación, ejemplo y notas · Opcional</small></span>

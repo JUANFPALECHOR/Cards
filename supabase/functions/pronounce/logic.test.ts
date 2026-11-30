@@ -95,6 +95,10 @@ test('lee el detalle de error en el formato nuevo y en el antiguo', () => {
 
 test('CORS: solo refleja orígenes permitidos', () => {
   assert.equal(
+    corsHeaders('https://cards-eight-orcin.vercel.app', DEFAULT_CONFIG)['Access-Control-Allow-Origin'],
+    'https://cards-eight-orcin.vercel.app',
+  );
+  assert.equal(
     corsHeaders('http://localhost:4200', DEFAULT_CONFIG)['Access-Control-Allow-Origin'],
     'http://localhost:4200',
   );
