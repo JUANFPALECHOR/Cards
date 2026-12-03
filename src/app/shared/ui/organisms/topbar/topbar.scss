@@ -1,6 +1,8 @@
 @use 'mixins' as *;
 
 :host {
+  // Más ancha que el contenido para que la navegación no se apriete.
+  --container-max: 88rem;
   position: sticky;
   top: 0;
   z-index: var(--z-sticky);
@@ -8,6 +10,8 @@
 }
 
 .topbar {
+  // Lo que se muestra depende del ancho real de la barra, no de la ventana.
+  container-type: inline-size;
   padding-top: env(safe-area-inset-top, 0px);
   background: var(--color-topbar);
   border-bottom: 1px solid var(--color-border);
@@ -105,11 +109,6 @@
   }
 }
 
-.nav,
-.nav ul {
-  min-width: 0;
-}
-
 .actions {
   display: flex;
   align-items: center;
@@ -129,15 +128,16 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  // Solo con espacio de sobra: en pantallas medianas el correo apretaba la navegación.
-  @media (min-width: 90rem) {
+  // Solo con espacio de sobra: en barras medianas el correo apretaba la navegación.
+  @container (min-width: 86rem) {
     display: block;
   }
 }
 
 // Tablet y portátil pequeño: se ocultan el nombre de la marca y el texto de Buscar
 // (quedan el logo y la lupa) para que los enlaces respiren.
-@media (min-width: 48rem) and (max-width: 68rem) {
+// En móvil la navegación va abajo: esto solo aplica cuando la barra lleva los enlaces.
+@container (min-width: 46rem) and (max-width: 62rem) {
   .inner {
     gap: var(--space-4);
   }
@@ -187,7 +187,7 @@
 .search-kbd {
   display: none;
 
-  @media (min-width: 76rem) {
+  @container (min-width: 74rem) {
     display: inline;
   }
 }
