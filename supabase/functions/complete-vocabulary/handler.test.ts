@@ -150,3 +150,26 @@ test('responde el preflight CORS y rechaza otros métodos', async () => {
   assert.equal(preflight.headers.get('Access-Control-Allow-Origin'), 'http://localhost:4200');
   assert.equal((await handler(new Request('https://x'))).status, 405);
 });
+
+test('kind = mnemonic pide el truco y devuelve solo { mnemonic }', async () => {
+  const { handler, calls } = setup({
+    fetch: (async (url: string, init: RequestInit) => {
+      calls.push({ url, init });
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              finish_reason: 'stop',
+              message: { content: JSON.stringify({ recognized: true, mnemonic: 'Truco PEER.' }) },
+            },
+          ],
+        }),
+      );
+    }) as typeof fetch,
+  });
+  const response = await result(
+    await handler(request({ term: 'peer', kind: 'mnemonic', translation: 'par' })),
+  );
+  assert.deepEqual(response, { status: 200, body: { mnemonic: 'Truco PEER.' } });
+  assert.match(String(calls[0].init.body), /vocabulary_mnemonic/);
+});

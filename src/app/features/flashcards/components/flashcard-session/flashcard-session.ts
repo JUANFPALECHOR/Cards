@@ -34,6 +34,8 @@ import {
   summarize,
 } from '../../domain/study-session';
 import { StudyCard } from '../../models/study-card';
+import { MnemonicHelper } from '../../../vocabulary/components/mnemonic-helper/mnemonic-helper';
+import { hintsFor } from '../../domain/hints';
 import { Flashcard } from '../flashcard/flashcard';
 
 export interface CardAnswer {
@@ -57,12 +59,13 @@ const GRADE_KEYS: Record<string, AttemptGrade | undefined> = {
  * Girar la tarjeta no cuenta como acierto: hay que elegir «No la sabía», «Me costó» o «La sabía».
  * No persiste nada: emite cada primer intento (`answered`) y el resumen final (`finished`).
  *
- * Teclado: Espacio/Enter gira · 1 o ← = No la sabía · 2 o ↓ = Me costó · 3 o → = La sabía.
+ * Teclado: Espacio/Enter gira · 1 o ← = No la sabía · 2 o ↓ = Me costó · 3 o → = La sabía ·
+ * P = pista. Con pista, «La sabía» se registra como «Me costó» (la recordó, pero con ayuda).
  */
 @Component({
   selector: 'app-flashcard-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Badge, Button, Icon, ProgressBar, Flashcard],
+  imports: [Badge, Button, Icon, ProgressBar, Flashcard, MnemonicHelper],
   host: { '(document:keydown)': 'onKeydown($event)' },
   styleUrl: './flashcard-session.scss',
   templateUrl: './flashcard-session.html',
@@ -82,6 +85,14 @@ export class FlashcardSession {
   protected readonly session = signal<StudySession<StudyCard>>(startSession([]));
   protected readonly flipped = signal(false);
   protected readonly instant = signal(false);
+  /** Pistas reveladas en la tarjeta actual. */
+  protected readonly hintLevel = signal(0);
+  protected readonly hints = computed(() => {
+    const entry = this.entry();
+    return entry ? hintsFor(entry.card, this.direction()) : [];
+  });
+  protected readonly shownHints = computed(() => this.hints().slice(0, this.hintLevel()));
+  protected readonly canHint = computed(() => this.hintLevel() < this.hints().length);
 
   protected readonly entry = computed(() => currentEntry(this.session()));
   /** Se usa como lista de un elemento para recrear la tarjeta (siempre por su cara frontal). */
@@ -103,6 +114,7 @@ export class FlashcardSession {
       untracked(() => {
         this.session.set(startSession(cards));
         this.flipped.set(false);
+        this.hintLevel.set(0);
       });
     });
   }
@@ -126,9 +138,16 @@ export class FlashcardSession {
     this.focusCard();
   }
 
-  protected answer(grade: AttemptGrade): void {
+  protected showHint(): void {
+    if (this.flipped() || !this.canHint()) return;
+    this.hintLevel.update((level) => level + 1);
+  }
+
+  protected answer(chosen: AttemptGrade): void {
     const entry = this.entry();
     if (!entry || !this.flipped()) return;
+    // Con ayuda no cuenta como «La sabía»: se registra como «Me costó».
+    const grade: AttemptGrade = chosen === 'good' && this.hintLevel() > 0 ? 'hard' : chosen;
 
     if (!entry.retry) {
       this.answered.emit({ card: entry.card, grade });
@@ -138,6 +157,7 @@ export class FlashcardSession {
     this.session.set(next);
     this.flipped.set(false);
     this.instant.set(false);
+    this.hintLevel.set(0);
 
     if (isFinished(next)) {
       this.finished.emit(summarize(next.results));
@@ -158,6 +178,11 @@ export class FlashcardSession {
     if (isActivation) {
       event.preventDefault();
       this.toggle(true);
+      return;
+    }
+    if (!this.flipped() && (event.key === 'p' || event.key === 'P')) {
+      event.preventDefault();
+      this.showHint();
       return;
     }
     const grade = this.flipped() ? GRADE_KEYS[event.key] : undefined;

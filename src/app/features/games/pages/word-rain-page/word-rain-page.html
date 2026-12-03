@@ -1,0 +1,135 @@
+<a class="back-link" [routerLink]="backLink()">
+  <app-icon name="arrow-left" [size]="18" /> {{ setName() ?? 'Estudiar' }}
+</a>
+
+@switch (status()) {
+  @case ('loading') {
+    <app-skeleton height="22rem" radius="var(--radius-xl)" />
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tus palabras"
+      [description]="error()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (words().length < minWords) {
+      <app-empty-state
+        icon="book"
+        title="Necesitas más palabras"
+        [description]="
+          'Para la lluvia de palabras hacen falta al menos ' +
+          minWords +
+          '. Tienes ' +
+          words().length +
+          '.'
+        "
+      >
+        <a appButton [routerLink]="set() ? ['/sets', set()] : ['/sets']">Agregar palabras</a>
+      </app-empty-state>
+    } @else {
+      @switch (phase()) {
+        @case ('intro') {
+          <app-game-intro
+            title="Lluvia de palabras"
+            icon="sparkles"
+            tone="info"
+            description="Caen palabras en inglés: escribe su traducción antes de que toquen el suelo."
+            [rules]="[
+              'No importan las tildes ni las mayúsculas.',
+              'Si una palabra llega al suelo pierdes una vida (tienes 3).',
+              'Cada vez caen más rápido. ¡Atrápalas pronto para sumar más!',
+            ]"
+            [best]="best()"
+            [setName]="setName()"
+          >
+            <button appButton size="lg" type="button" (click)="start()">Empezar</button>
+          </app-game-intro>
+        }
+        @case ('playing') {
+          <section class="game" aria-label="Partida de lluvia de palabras">
+            <div class="hud">
+              <span class="lives" [attr.aria-label]="lives() + ' vidas'">
+                @for (life of livesList; track $index) {
+                  <span class="life" [class.is-lost]="$index >= lives()">♥</span>
+                }
+              </span>
+              <span
+                >Atrapadas <strong>{{ caught() }}</strong></span
+              >
+              <span
+                >Puntos <strong>{{ score() }}</strong></span
+              >
+            </div>
+
+            <div class="sky" aria-hidden="true">
+              @for (drop of drops(); track drop.uid) {
+                <span
+                  class="drop"
+                  [attr.data-state]="drop.state"
+                  [style.left]="dropLeft(drop)"
+                  [style.top.%]="drop.y * 88"
+                  lang="en"
+                  >{{ drop.word.term }}</span
+                >
+              }
+              <span class="ground"></span>
+            </div>
+
+            <form class="answer" (submit)="submit($event)" novalidate>
+              <label class="sr-only" for="rain-answer">Escribe la traducción</label>
+              <input
+                #answer
+                id="rain-answer"
+                class="answer-input"
+                [class.is-wrong]="wrong()"
+                lang="es"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                enterkeyhint="go"
+                placeholder="Escribe la traducción…"
+                (input)="onInput($event)"
+              />
+            </form>
+            <p class="sr-only" aria-live="polite">
+              Cayendo: {{ drops().length }} palabras. Atrapadas: {{ caught() }}.
+            </p>
+          </section>
+        }
+        @case ('over') {
+          <app-game-result
+            title="¡Se acabó la lluvia!"
+            icon="sparkles"
+            tone="info"
+            [score]="score()"
+            [best]="best()"
+            [isNewRecord]="newRecord()"
+            [stats]="stats()"
+          >
+            <button appButton size="lg" type="button" (click)="start()">Jugar otra vez</button>
+            <a appButton size="lg" variant="secondary" routerLink="/estudiar">Otros juegos</a>
+            @if (missedWords().length > 0) {
+              <div review class="review">
+                <h2>Se te escaparon</h2>
+                <ul>
+                  @for (word of missedWords(); track $index) {
+                    <li>
+                      <span class="en" lang="en">{{ word.term }}</span>
+                      <span class="es">{{ word.translation }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </app-game-result>
+          <app-next-step class="next-step" />
+        }
+      }
+    }
+  }
+}

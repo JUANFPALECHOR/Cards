@@ -1,3 +1,4 @@
+import { letterHint, mainAnswer } from '../../../flashcards/domain/hints';
 import {
   ChangeDetectionStrategy,
   Component,
@@ -57,6 +58,8 @@ export class QuizSession {
   protected readonly index = signal(0);
   protected readonly answers = signal<readonly QuizAnswer[]>([]);
   protected readonly feedback = signal<QuizAnswer | null>(null);
+  /** Pistas pedidas en la pregunta actual. */
+  protected readonly hintLevel = signal(0);
   protected readonly written = signal('');
   protected readonly writtenError = signal<string | null>(null);
 
@@ -67,6 +70,31 @@ export class QuizSession {
     const question = this.question();
     return question ? [question] : [];
   });
+  /** Escrita: primeras letras de la respuesta (1 y luego la mitad). */
+  protected readonly letterHintText = computed(() => {
+    const question = this.question();
+    const level = this.hintLevel();
+    if (!question || question.type !== 'written' || level === 0) return null;
+    const longest = Math.max(
+      ...mainAnswer(question.answer)
+        .split(/\s+/)
+        .map((w) => w.length),
+    );
+    return letterHint(question.answer, level === 1 ? 1 : Math.ceil(longest / 2));
+  });
+  /** Selección múltiple: 50/50, descarta dos opciones incorrectas. */
+  protected readonly eliminated = computed(() => {
+    const question = this.question();
+    if (!question?.options || this.hintLevel() === 0) return new Set<string>();
+    const wrong = question.options.filter((option) => !question.accepted.includes(option));
+    return new Set(wrong.slice(0, Math.min(2, question.options.length - 2)));
+  });
+  protected readonly canHint = computed(() => {
+    const question = this.question();
+    if (!question || this.feedback()) return false;
+    return question.type === 'written' ? this.hintLevel() < 2 : this.hintLevel() === 0;
+  });
+
   protected readonly isLast = computed(() => this.index() >= this.total() - 1);
   protected readonly languages = computed(() => {
     const question = this.question();
@@ -92,9 +120,13 @@ export class QuizSession {
     return 'dimmed';
   }
 
+  protected showHint(): void {
+    if (this.canHint()) this.hintLevel.update((level) => level + 1);
+  }
+
   protected choose(option: string): void {
     const question = this.question();
-    if (!question || this.feedback()) return;
+    if (!question || this.feedback() || this.eliminated().has(option)) return;
     this.record(gradeAnswer(question, option));
   }
 
@@ -148,7 +180,8 @@ export class QuizSession {
     }
   }
 
-  private record(answer: QuizAnswer): void {
+  private record(graded: QuizAnswer): void {
+    const answer: QuizAnswer = this.hintLevel() > 0 ? { ...graded, hinted: true } : graded;
     this.feedback.set(answer);
     this.answers.update((answers) => [...answers, answer]);
     this.answered.emit(answer);
@@ -157,6 +190,7 @@ export class QuizSession {
 
   private resetQuestion(): void {
     this.feedback.set(null);
+    this.hintLevel.set(0);
     this.written.set('');
     this.writtenError.set(null);
   }

@@ -46,6 +46,8 @@ export interface QuizAnswer {
   readonly outcome: AnswerOutcome;
   /** Forma exacta a mostrar cuando hubo aviso de tildes. */
   readonly matched: string | null;
+  /** Se pidió pista: un acierto cuenta como «Me costó». */
+  readonly hinted?: boolean;
 }
 
 export interface QuizResult {

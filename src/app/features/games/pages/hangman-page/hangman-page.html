@@ -1,0 +1,190 @@
+<a class="back-link" [routerLink]="backLink()">
+  <app-icon name="arrow-left" [size]="18" /> {{ setName() ?? 'Estudiar' }}
+</a>
+
+@switch (status()) {
+  @case ('loading') {
+    <app-skeleton height="22rem" radius="var(--radius-xl)" />
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tus palabras"
+      [description]="error()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (words().length < minWords) {
+      <app-empty-state
+        icon="book"
+        title="Necesitas más palabras"
+        [description]="
+          'Para el ahorcado hacen falta al menos ' +
+          minWords +
+          ' palabras de 3 letras o más. Tienes ' +
+          words().length +
+          '.'
+        "
+      >
+        <a appButton [routerLink]="set() ? ['/sets', set()] : ['/sets']">Agregar palabras</a>
+      </app-empty-state>
+    } @else {
+      @switch (phase()) {
+        @case ('intro') {
+          <app-game-intro
+            title="Ahorcado"
+            icon="target"
+            tone="accent"
+            description="Ves la traducción en español y adivinas la palabra en inglés, letra a letra."
+            [rules]="[
+              'Tienes ' + lives + ' fallos por palabra.',
+              'Menos fallos, más puntos.',
+              'Puedes usar el teclado de tu computador.',
+            ]"
+            [best]="best()"
+            [setName]="setName()"
+          >
+            <button appButton size="lg" type="button" (click)="start()">Empezar</button>
+          </app-game-intro>
+        }
+        @case ('playing') {
+          <section class="game" aria-label="Partida de ahorcado">
+            <div class="hud">
+              <span
+                >Palabra <strong>{{ roundIndex() + 1 }}</strong> de {{ totalRounds() }}</span
+              >
+              <span class="lives" [attr.aria-label]="livesLeft() + ' fallos restantes'">
+                @for (life of livesList; track $index) {
+                  <span class="life" [class.is-lost]="$index >= livesLeft()">♥</span>
+                }
+              </span>
+              <span
+                >Puntos <strong>{{ score() }}</strong></span
+              >
+            </div>
+
+            <div class="board">
+              <svg class="drawing" viewBox="0 0 120 130" aria-hidden="true">
+                <path class="gallows" d="M10 125h60M30 125V8h50v14" />
+                @if (round().misses >= 1) {
+                  <circle class="part" cx="80" cy="32" r="10" />
+                }
+                @if (round().misses >= 2) {
+                  <path class="part" d="M80 42v38" />
+                }
+                @if (round().misses >= 3) {
+                  <path class="part" d="M80 52l-16 14" />
+                }
+                @if (round().misses >= 4) {
+                  <path class="part" d="M80 52l16 14" />
+                }
+                @if (round().misses >= 5) {
+                  <path class="part" d="M80 80l-14 22" />
+                }
+                @if (round().misses >= 6) {
+                  <path class="part" d="M80 80l14 22" />
+                }
+              </svg>
+
+              <div class="puzzle">
+                <p class="clue-label">Traduce al inglés</p>
+                <p class="clue" lang="es">{{ word()?.translation }}</p>
+                <p
+                  class="word"
+                  lang="en"
+                  [attr.aria-label]="'Palabra: ' + mask().length + ' caracteres'"
+                >
+                  @for (char of mask(); track $index) {
+                    @if (char === ' ') {
+                      <span class="gap"></span>
+                    } @else {
+                      <span
+                        class="slot"
+                        [class.is-revealed]="char !== null"
+                        [class.is-missed]="char === null && roundState() === 'lost'"
+                        >{{ char ?? (roundState() === 'lost' ? letters()[$index] : '') }}</span
+                      >
+                    }
+                  }
+                </p>
+              </div>
+            </div>
+
+            <div class="outcome" aria-live="polite">
+              @switch (roundState()) {
+                @case ('won') {
+                  <p class="result is-won">
+                    ¡Bien! <strong lang="en">{{ word()?.term }}</strong> · +{{
+                      lastPoints()
+                    }}
+                    puntos
+                  </p>
+                }
+                @case ('lost') {
+                  <p class="result is-lost">
+                    Era <strong lang="en">{{ word()?.term }}</strong>
+                  </p>
+                }
+              }
+            </div>
+
+            @if (roundState() === 'playing') {
+              <div class="keyboard" role="group" aria-label="Letras">
+                @for (row of keyRows; track $index) {
+                  <div class="key-row">
+                    @for (letter of row; track letter) {
+                      <button
+                        type="button"
+                        class="key"
+                        [attr.data-state]="keyState(letter)"
+                        [disabled]="keyState(letter) !== null"
+                        (click)="guess(letter)"
+                      >
+                        {{ letter }}
+                      </button>
+                    }
+                  </div>
+                }
+              </div>
+            } @else {
+              <button appButton size="lg" type="button" class="next" (click)="next()">
+                {{ roundIndex() + 1 >= totalRounds() ? 'Ver resultado' : 'Siguiente palabra' }}
+              </button>
+            }
+          </section>
+        }
+        @case ('over') {
+          <app-game-result
+            title="¡Partida terminada!"
+            icon="target"
+            tone="accent"
+            [score]="score()"
+            [best]="best()"
+            [isNewRecord]="newRecord()"
+            [stats]="stats()"
+          >
+            <button appButton size="lg" type="button" (click)="start()">Jugar otra vez</button>
+            <a appButton size="lg" variant="secondary" routerLink="/estudiar">Otros juegos</a>
+            @if (missed().length > 0) {
+              <div review class="review">
+                <h2>Para repasar</h2>
+                <ul>
+                  @for (word of missed(); track word.id) {
+                    <li>
+                      <span class="en" lang="en">{{ word.term }}</span>
+                      <span class="es">{{ word.translation }}</span>
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </app-game-result>
+          <app-next-step class="next-step" />
+        }
+      }
+    }
+  }
+}

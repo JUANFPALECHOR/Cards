@@ -98,4 +98,20 @@ describe('FlashcardSession', () => {
     expect(labels.some((label) => label?.includes('La sabía'))).toBe(false);
     expect(labels).toContain('Mostrar respuesta');
   });
+
+  it('las pistas se revelan poco a poco y convierten «La sabía» en «Me costó»', async () => {
+    const { answered, element, click } = await setup();
+
+    await click('Pista');
+    expect(element.querySelector('.hints')?.textContent).toContain('c_____');
+    expect(element.querySelector('.scene')?.classList).not.toContain('is-flipped');
+
+    await click('Mostrar respuesta');
+    expect(element.textContent).toContain('Usaste una pista');
+    await click('La sabía');
+
+    expect(answered.map((a) => a.grade)).toEqual(['hard']);
+    // La pista no pasa a la siguiente tarjeta.
+    expect(element.querySelector('.hints')).toBeNull();
+  });
 });

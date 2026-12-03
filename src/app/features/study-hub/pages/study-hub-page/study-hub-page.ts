@@ -116,7 +116,7 @@ export class StudyHubPage {
         id: 'flashcards',
         title: 'Flashcards',
         description:
-          'Gira la tarjeta y di si la sabías. Atajos: Espacio para girar, 1-2-3 para responder.',
+          'Gira la tarjeta y di si la sabías. ¿Te atascas? Pide una pista antes de rendirte.',
         icon: 'cards',
         link: set ? ['/sets', set.id, 'flashcards'] : '/estudiar/flashcards',
         queryParams: null,
@@ -135,18 +135,60 @@ export class StudyHubPage {
         badge: null,
         tone: 'accent',
       },
+    ];
+  });
+
+  /** Juegos rápidos: práctica divertida que no cambia el progreso. */
+  protected readonly games = computed((): StudyMode[] => {
+    const set = this.selectedSet();
+    const words = this.scopeWords();
+    const queryParams = set ? { set: set.id } : null;
+    const needs = (min: number) =>
+      words < min ? `Necesitas al menos ${min} palabras (hay ${words}).` : null;
+    return [
       {
         id: 'match',
         title: 'Emparejar',
-        description:
-          'Une cada palabra con su traducción contra el reloj. Es práctica rápida: no cambia tu progreso.',
+        description: 'Une cada palabra con su traducción contra el reloj.',
         icon: 'bolt',
         link: '/estudiar/emparejar',
-        queryParams: set ? { set: set.id } : null,
-        disabledReason:
-          words < BOARD_SIZE ? `Necesitas al menos ${BOARD_SIZE} palabras (hay ${words}).` : null,
-        badge: 'Juego',
+        queryParams,
+        disabledReason: needs(BOARD_SIZE),
+        badge: 'Reloj',
         tone: 'success',
+      },
+      {
+        id: 'hangman',
+        title: 'Ahorcado',
+        description: 'Ves la traducción y adivinas la palabra en inglés letra a letra.',
+        icon: 'target',
+        link: '/estudiar/ahorcado',
+        queryParams,
+        disabledReason: needs(3),
+        badge: 'Letras',
+        tone: 'accent',
+      },
+      {
+        id: 'rain',
+        title: 'Lluvia de palabras',
+        description: 'Escribe la traducción antes de que la palabra toque el suelo.',
+        icon: 'sparkles',
+        link: '/estudiar/lluvia',
+        queryParams,
+        disabledReason: needs(4),
+        badge: 'Escribir',
+        tone: 'info',
+      },
+      {
+        id: 'true-false',
+        title: 'Verdadero o falso',
+        description: '¿Es la traducción correcta? Todas las que puedas en un minuto.',
+        icon: 'check-circle',
+        link: '/estudiar/verdadero-falso',
+        queryParams,
+        disabledReason: needs(4),
+        badge: '1 minuto',
+        tone: 'primary',
       },
     ];
   });

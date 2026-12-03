@@ -4,12 +4,14 @@ import assert from 'node:assert/strict';
 import {
   DEFAULT_CONFIG,
   TERM_MAX,
+  buildMnemonicBody,
   buildProviderBody,
   cleanPronunciation,
   corsHeaders,
   createRateLimiter,
   mapProviderError,
   parseCompletion,
+  parseMnemonic,
   parseRequest,
   readConfig,
 } from './logic.ts';
@@ -147,4 +149,56 @@ test('CORS: solo refleja orígenes permitidos', () => {
     'https://cards-eight-orcin.vercel.app',
   );
   assert.equal(corsHeaders('https://otro.sitio', DEFAULT_CONFIG)[header], undefined);
+});
+
+test('el truco para recordar exige la traducción y no cambia el modo por defecto', () => {
+  assert.deepEqual(parseRequest({ term: 'luggage', kind: 'mnemonic', translation: ' equipaje ' }), {
+    term: 'luggage',
+    setId: null,
+    kind: 'mnemonic',
+    translation: 'equipaje',
+  });
+  assert.deepEqual(parseRequest({ term: 'luggage', kind: 'card' }), {
+    term: 'luggage',
+    setId: null,
+  });
+  assert.equal(parseRequest({ term: 'luggage', kind: 'mnemonic' }), 'invalid-request');
+  assert.equal(
+    parseRequest({ term: 'luggage', kind: 'otro', translation: 'x' }),
+    'invalid-request',
+  );
+  assert.equal(
+    parseRequest({ term: 'luggage', kind: 'mnemonic', translation: 'x'.repeat(201) }),
+    'invalid-request',
+  );
+});
+
+test('el cuerpo del truco lleva término y traducción como datos, con esquema estricto', () => {
+  const body = buildMnemonicBody('luggage', 'equipaje', null, DEFAULT_CONFIG) as {
+    messages: { role: string; content: string }[];
+    response_format: { json_schema: { strict: boolean } };
+  };
+  assert.deepEqual(JSON.parse(body.messages[1].content), {
+    term: 'luggage',
+    translation: 'equipaje',
+  });
+  assert.equal(body.response_format.json_schema.strict, true);
+});
+
+test('valida el truco devuelto por el modelo', () => {
+  assert.deepEqual(
+    parseMnemonic(completion({ recognized: true, mnemonic: '  Tu  EQUIPAJE pide su LUGAR. ' })),
+    { mnemonic: 'Tu EQUIPAJE pide su LUGAR.' },
+  );
+  assert.equal(parseMnemonic(completion({ recognized: false, mnemonic: '' })), 'unknown-term');
+  assert.equal(parseMnemonic(completion({ recognized: true, mnemonic: '' })), 'invalid-response');
+  assert.equal(
+    parseMnemonic(completion({ recognized: true, mnemonic: 'x'.repeat(401) })),
+    'invalid-response',
+  );
+  assert.equal(parseMnemonic(completion('{roto', 'stop')), 'invalid-response');
+  assert.equal(
+    parseMnemonic(completion({ recognized: true, mnemonic: 'a' }, 'length')),
+    'invalid-response',
+  );
 });

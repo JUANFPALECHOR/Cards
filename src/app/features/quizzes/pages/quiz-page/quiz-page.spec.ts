@@ -31,4 +31,10 @@ describe('10 · cuestionarios en el aprendizaje adaptativo', () => {
     expect(quizGrade(answer('written', 'correct-with-warning'))).toBe('good');
     expect(quizGrade(answer('multiple-choice', 'incorrect'))).toBe('again');
   });
+
+  it('con pista, un acierto cuenta como «Me costó» y un error sigue siendo «No la sabía»', () => {
+    expect(quizGrade({ ...answer('written', 'correct'), hinted: true })).toBe('hard');
+    expect(quizGrade({ ...answer('multiple-choice', 'correct'), hinted: true })).toBe('hard');
+    expect(quizGrade({ ...answer('written', 'incorrect'), hinted: true })).toBe('again');
+  });
 });

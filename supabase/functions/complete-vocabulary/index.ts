@@ -1,5 +1,6 @@
-// Edge Function `complete-vocabulary`: sugiere traducción, pronunciación, ejemplo y nota de una
-// palabra con un modelo de OpenRouter. No guarda nada: el usuario revisa y decide.
+// Edge Function `complete-vocabulary`: con un modelo de OpenRouter sugiere traducción,
+// pronunciación, ejemplo y nota de una palabra, o (kind = "mnemonic") un truco para recordarla.
+// No guarda nada: el usuario revisa y decide.
 // La clave de OpenRouter solo existe aquí (secreto OPENROUTER_API_KEY).
 import { createClient } from 'npm:@supabase/supabase-js@2.118.0';
 import { createHandler } from './handler.ts';

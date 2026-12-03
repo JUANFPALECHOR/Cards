@@ -65,21 +65,32 @@ Navegación principal: **Inicio · Estudiar · Mis palabras · Progreso**. Adem�
 pantalla: botón flotante **+ Palabra** (elige el conjunto en el mismo diálogo) y búsqueda rápida
 con **Ctrl+K / ⌘K** (pantallas, conjuntos y palabras).
 
-| Ruta                                             | Pantalla                                                       |
-| ------------------------------------------------ | -------------------------------------------------------------- |
-| `/login`, `/registro`                            | Acceso (públicas)                                              |
-| `/inicio` (inicio)                               | Qué estudiar hoy: recomendación, meta diaria, racha, continuar |
-| `/estudiar` (`?set=`)                            | Lanzador de todos los modos: elige palabras y modo             |
-| `/estudiar/flashcards`, `/estudiar/cuestionario` | Flashcards y cuestionario con todo el vocabulario              |
-| `/estudiar/emparejar` (`?set=`)                  | Juego de emparejar (todo o un conjunto)                        |
-| `/sets`                                          | Mis palabras (conjuntos)                                       |
-| `/sets/:setId`                                   | Conjunto: pestañas Palabras y Avance                           |
-| `/sets/:setId/flashcards`                        | Flashcards de un conjunto                                      |
-| `/sets/:setId/quiz`                              | Cuestionario                                                   |
-| `/review` (`?mode=`, `?empezar=1`)               | Repaso inteligente / Mis dificultades / Aprendidas             |
-| `/progress`, `/progress/words`                   | Progreso (resumen, grupos, logros) y avance por palabra        |
+| Ruta                                                                            | Pantalla                                                        |
+| ------------------------------------------------------------------------------- | --------------------------------------------------------------- |
+| `/login`, `/registro`                                                           | Acceso (públicas)                                               |
+| `/inicio` (inicio)                                                              | Qué estudiar hoy: recomendación, meta diaria, racha, continuar  |
+| `/estudiar` (`?set=`)                                                           | Lanzador de todos los modos: elige palabras y modo              |
+| `/estudiar/flashcards`, `/estudiar/cuestionario`                                | Flashcards y cuestionario con todo el vocabulario               |
+| `/estudiar/emparejar` (`?set=`)                                                 | Juego de emparejar (todo o un conjunto)                         |
+| `/estudiar/ahorcado`, `/estudiar/lluvia`, `/estudiar/verdadero-falso` (`?set=`) | Juegos rápidos (no cambian el progreso; récord en el navegador) |
+| `/sets`                                                                         | Mis palabras (conjuntos)                                        |
+| `/sets/:setId`                                                                  | Conjunto: pestañas Palabras y Avance                            |
+| `/sets/:setId/flashcards`                                                       | Flashcards de un conjunto                                       |
+| `/sets/:setId/quiz`                                                             | Cuestionario                                                    |
+| `/review` (`?mode=`, `?empezar=1`)                                              | Repaso inteligente / Mis dificultades / Aprendidas              |
+| `/progress`, `/progress/words`                                                  | Progreso (resumen, grupos, logros) y avance por palabra         |
 
 Estados de una palabra: **Nueva → Aprendiendo → Casi aprendida → Aprendida** (más **Difícil**).
+
+**Pistas antes de rendirse.** En flashcards y Repasar, «💡 Pista» (tecla P) revela poco a poco la
+primera letra, la frase de ejemplo (con la palabra oculta en ES→EN) y más letras. En el cuestionario:
+letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se registra como
+**Me costó**, no como **La sabía**.
+
+**Truco para recordar (IA).** Al girar una flashcard, «💡 Truco para recordar» pide a
+`complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y
+su significado. Si ya hay uno guardado en las notas (línea `💡 Truco: …`) se muestra sin gastar IA.
+Guardarlo solo cambia las notas de esa palabra.
 La meta diaria y el último conjunto abierto se recuerdan solo en el navegador (`localStorage`).
 
 Todas las rutas salvo `/login` y `/registro` exigen sesión: sin ella se redirige a `/login`

@@ -53,6 +53,27 @@ const PAGES: readonly Omit<PaletteItem, 'key' | 'group' | 'queryParams'>[] = [
     icon: 'bolt',
     link: ['/estudiar/emparejar'],
   },
+  {
+    id: 'p-hangman',
+    label: 'Ahorcado',
+    detail: 'Juego: adivina la palabra',
+    icon: 'target',
+    link: ['/estudiar/ahorcado'],
+  },
+  {
+    id: 'p-rain',
+    label: 'Lluvia de palabras',
+    detail: 'Juego: escribe antes de que caigan',
+    icon: 'sparkles',
+    link: ['/estudiar/lluvia'],
+  },
+  {
+    id: 'p-tf',
+    label: 'Verdadero o falso',
+    detail: 'Juego: un minuto contra el reloj',
+    icon: 'check-circle',
+    link: ['/estudiar/verdadero-falso'],
+  },
   { id: 'p-sets', label: 'Mis palabras', detail: 'Tus conjuntos', icon: 'stack', link: ['/sets'] },
   {
     id: 'p-progress',

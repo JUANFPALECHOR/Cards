@@ -69,6 +69,20 @@ export class VocabularyRepository {
     return toVocabularyItem(row as VocabularyRow);
   }
 
+  async getNotes(id: string): Promise<string | null> {
+    await this.session.ensure();
+    const row = unwrap(
+      await this.supabase.from('vocabulary_items').select('notes').eq('id', id).single(),
+    );
+    return row?.notes ?? null;
+  }
+
+  /** Cambia solo las notas (p. ej. para guardar un truco para recordar). */
+  async updateNotes(id: string, notes: string | null): Promise<void> {
+    await this.session.ensure();
+    unwrap(await this.supabase.from('vocabulary_items').update({ notes }).eq('id', id));
+  }
+
   async remove(id: string): Promise<void> {
     await this.session.ensure();
     unwrap(await this.supabase.from('vocabulary_items').delete().eq('id', id));

@@ -163,9 +163,13 @@ export class QuizPage {
   }
 }
 
-/** Una tilde de menos no es un fallo de memoria: cuenta como «La sabía». */
+/**
+ * Una tilde de menos no es un fallo de memoria: cuenta como «La sabía».
+ * Con pista, un acierto cuenta como «Me costó».
+ */
 export function quizGrade(answer: QuizAnswer): AttemptGrade {
-  return answer.outcome === 'incorrect' ? 'again' : 'good';
+  if (answer.outcome === 'incorrect') return 'again';
+  return answer.hinted ? 'hard' : 'good';
 }
 
 /** Reconocer entre opciones y escribir la traducción tienen pesos distintos. */

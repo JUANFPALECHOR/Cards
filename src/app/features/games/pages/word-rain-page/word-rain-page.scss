@@ -1,0 +1,130 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.game {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 44rem;
+  margin-inline: auto;
+}
+
+.hud {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+  strong {
+    color: var(--color-text);
+  }
+}
+
+.life {
+  color: var(--color-status-difficult);
+  font-size: var(--font-size-lg);
+  &.is-lost {
+    opacity: 0.2;
+  }
+}
+
+.sky {
+  position: relative;
+  height: min(26rem, 52vh);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(180deg, var(--color-info-soft), var(--color-surface) 85%);
+}
+
+.ground {
+  position: absolute;
+  inset: auto 0 0;
+  height: 6px;
+  background: color-mix(in srgb, var(--color-status-difficult) 55%, transparent);
+}
+
+.drop {
+  position: absolute;
+  padding: var(--space-1-5) var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-full);
+  background: var(--color-surface);
+  box-shadow: 0 6px 16px -10px rgb(0 0 0 / 0.35);
+  font-weight: var(--font-weight-semibold);
+  white-space: nowrap;
+  will-change: top;
+
+  &[data-state='caught'] {
+    border-color: var(--color-success);
+    background: var(--color-success-soft);
+    color: var(--color-on-success-soft);
+    animation: caught 450ms var(--ease-out) forwards;
+  }
+  &[data-state='missed'] {
+    border-color: var(--color-status-difficult);
+    color: var(--color-status-difficult);
+    animation: missed 450ms var(--ease-out) forwards;
+  }
+}
+
+@keyframes caught {
+  to {
+    transform: scale(1.3);
+    opacity: 0;
+  }
+}
+
+@keyframes missed {
+  to {
+    transform: translateY(8px);
+    opacity: 0;
+  }
+}
+
+.answer-input {
+  width: 100%;
+  height: var(--control-height-lg);
+  padding: 0 var(--space-4);
+  border: 2px solid var(--color-border-input);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-lg);
+
+  &:focus-visible {
+    outline: none;
+    border-color: var(--color-primary);
+  }
+  &.is-wrong {
+    border-color: var(--color-status-difficult);
+    animation: shake 260ms var(--ease-out);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: translateX(-6px);
+  }
+  75% {
+    transform: translateX(6px);
+  }
+}
+
+.next-step {
+  display: block;
+  max-width: 36rem;
+  margin: var(--space-6) auto 0;
+}
+
+@include reduced-motion {
+  .drop[data-state],
+  .answer-input.is-wrong {
+    animation-duration: 1ms;
+  }
+}

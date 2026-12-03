@@ -80,6 +80,28 @@ export const routes: Routes = [
           import('./features/match-game/pages/match-page/match-page').then((m) => m.MatchPage),
       },
       {
+        path: 'estudiar/ahorcado',
+        title: pageTitle('Ahorcado'),
+        loadComponent: () =>
+          import('./features/games/pages/hangman-page/hangman-page').then((m) => m.HangmanPage),
+      },
+      {
+        path: 'estudiar/lluvia',
+        title: pageTitle('Lluvia de palabras'),
+        loadComponent: () =>
+          import('./features/games/pages/word-rain-page/word-rain-page').then(
+            (m) => m.WordRainPage,
+          ),
+      },
+      {
+        path: 'estudiar/verdadero-falso',
+        title: pageTitle('Verdadero o falso'),
+        loadComponent: () =>
+          import('./features/games/pages/true-false-page/true-false-page').then(
+            (m) => m.TrueFalsePage,
+          ),
+      },
+      {
         path: 'sets',
         title: pageTitle('Mis palabras'),
         loadComponent: () =>

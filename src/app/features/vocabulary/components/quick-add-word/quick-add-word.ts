@@ -21,7 +21,7 @@ import {
 const HIDDEN_ON = [
   /\/flashcards$/,
   /\/quiz$/,
-  /^\/estudiar\/(flashcards|cuestionario|emparejar)/,
+  /^\/estudiar\/(flashcards|cuestionario|emparejar|ahorcado|lluvia|verdadero-falso)/,
   /^\/review/,
 ];
 

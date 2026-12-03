@@ -29,11 +29,52 @@
   }
 </div>
 
+@if (shownHints().length > 0) {
+  <ol class="hints" aria-live="polite" aria-label="Pistas">
+    @for (hint of shownHints(); track hint.kind) {
+      <li>
+        <span class="hint-label">💡 {{ hint.label }}</span>
+        <span class="hint-text" [attr.lang]="hint.kind === 'example' ? 'en' : languages().answer">{{
+          hint.text
+        }}</span>
+      </li>
+    }
+  </ol>
+}
+
+@if (flipped()) {
+  @if (hintLevel() > 0) {
+    <p class="hint-note">
+      <app-icon name="info" [size]="16" /> Usaste una pista: «La sabía» contará como «Me costó».
+    </p>
+  }
+  @if (entry(); as e) {
+    <app-mnemonic-helper
+      [itemId]="e.card.id"
+      [term]="e.card.term"
+      [translation]="e.card.translation"
+    />
+  }
+}
+
 <div class="controls">
   @if (!flipped()) {
-    <button appButton size="lg" block type="button" (click)="reveal($event)">
-      Mostrar respuesta
-    </button>
+    <div class="reveal-row">
+      <button
+        appButton
+        variant="secondary"
+        size="lg"
+        type="button"
+        class="hint-button"
+        [disabled]="!canHint()"
+        (click)="showHint()"
+      >
+        💡 {{ hintLevel() === 0 ? 'Pista' : canHint() ? 'Otra pista' : 'Sin más pistas' }}
+      </button>
+      <button appButton size="lg" type="button" class="reveal" (click)="reveal($event)">
+        Mostrar respuesta
+      </button>
+    </div>
   } @else {
     <div class="answers" role="group" aria-label="¿Cómo te fue con esta palabra?">
       <button appButton variant="secondary" size="lg" type="button" (click)="answer('again')">
@@ -57,6 +98,6 @@
 </div>
 
 <p class="shortcuts">
-  <kbd>Espacio</kbd> girar · <kbd>1</kbd> No la sabía · <kbd>2</kbd> Me costó · <kbd>3</kbd> La
-  sabía
+  <kbd>Espacio</kbd> girar · <kbd>P</kbd> pista · <kbd>1</kbd> No la sabía · <kbd>2</kbd> Me costó ·
+  <kbd>3</kbd> La sabía
 </p>

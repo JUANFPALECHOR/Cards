@@ -59,6 +59,18 @@ export class VocabularyAiRepository {
       warning: typeof warning === 'string' ? warning : null,
     };
   }
+
+  /** Truco para recordar (mnemotecnia) de una palabra ya guardada. Tampoco guarda nada. */
+  async mnemonic(term: string, translation: string, setId: string | null): Promise<string> {
+    await this.session.ensure();
+    const { data, error } = await this.supabase.functions.invoke<{ mnemonic?: unknown }>(
+      'complete-vocabulary',
+      { body: { term, translation, setId, kind: 'mnemonic' } },
+    );
+    if (error) throw new AppError(await errorKind(error), undefined, error);
+    if (typeof data?.mnemonic !== 'string' || !data.mnemonic) throw new AppError('ai-unavailable');
+    return data.mnemonic;
+  }
 }
 
 async function errorKind(error: unknown): Promise<AppErrorKind> {

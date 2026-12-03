@@ -1,0 +1,131 @@
+<a class="back-link" [routerLink]="backLink()">
+  <app-icon name="arrow-left" [size]="18" /> {{ setName() ?? 'Estudiar' }}
+</a>
+
+@switch (status()) {
+  @case ('loading') {
+    <app-skeleton height="22rem" radius="var(--radius-xl)" />
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tus palabras"
+      [description]="error()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (!playable()) {
+      <app-empty-state
+        icon="book"
+        title="Necesitas más palabras"
+        [description]="
+          'Para jugar hacen falta al menos ' +
+          minWords +
+          ' palabras con traducciones distintas. Tienes ' +
+          words().length +
+          '.'
+        "
+      >
+        <a appButton [routerLink]="set() ? ['/sets', set()] : ['/sets']">Agregar palabras</a>
+      </app-empty-state>
+    } @else {
+      @switch (phase()) {
+        @case ('intro') {
+          <app-game-intro
+            title="Verdadero o falso"
+            icon="check-circle"
+            tone="success"
+            description="¿La traducción que ves es la correcta? Responde todas las que puedas en un minuto."
+            [rules]="[
+              'Tienes ' + seconds + ' segundos.',
+              'Aciertos seguidos multiplican los puntos (hasta x3).',
+              'Teclado: ← o V = verdadero · → o F = falso.',
+            ]"
+            [best]="best()"
+            [setName]="setName()"
+          >
+            <button appButton size="lg" type="button" (click)="start()">Empezar</button>
+          </app-game-intro>
+        }
+        @case ('playing') {
+          <section class="game" aria-label="Partida de verdadero o falso">
+            <div class="hud">
+              <span class="timer" [class.is-low]="secondsLeft() <= 10" role="timer">
+                <app-icon name="clock" [size]="18" /> {{ secondsLeft() }} s
+              </span>
+              @if (multiplier() > 1) {
+                <span class="multiplier">x{{ multiplier() }}</span>
+              }
+              <span
+                >Puntos <strong>{{ score() }}</strong></span
+              >
+            </div>
+            <app-progress-bar label="Tiempo restante" [value]="secondsLeft()" [max]="seconds" />
+
+            @if (question(); as q) {
+              <div class="card" [attr.data-feedback]="feedback()" aria-live="polite">
+                <p class="term" lang="en">{{ q.word.term }}</p>
+                <p class="equals" aria-hidden="true">=</p>
+                <p class="shown" lang="es">{{ q.shown }}</p>
+                <p class="sr-only">¿{{ q.word.term }} significa {{ q.shown }}?</p>
+                @if (feedback(); as f) {
+                  <p class="flash">{{ f === 'right' ? '¡Bien!' : 'Ups' }}</p>
+                }
+              </div>
+            }
+
+            <div class="choices">
+              <button appButton size="lg" type="button" class="yes" (click)="answer(true)">
+                <app-icon name="check" [size]="22" /> Verdadero
+              </button>
+              <button
+                appButton
+                size="lg"
+                variant="secondary"
+                type="button"
+                class="no"
+                (click)="answer(false)"
+              >
+                <app-icon name="close" [size]="22" /> Falso
+              </button>
+            </div>
+          </section>
+        }
+        @case ('over') {
+          <app-game-result
+            title="¡Tiempo!"
+            icon="check-circle"
+            tone="success"
+            [score]="score()"
+            [best]="best()"
+            [isNewRecord]="newRecord()"
+            [stats]="stats()"
+          >
+            <button appButton size="lg" type="button" (click)="start()">Jugar otra vez</button>
+            <a appButton size="lg" variant="secondary" routerLink="/estudiar">Otros juegos</a>
+            @if (mistakes().length > 0) {
+              <div review class="review">
+                <h2>Tus errores</h2>
+                <ul>
+                  @for (q of mistakes(); track $index) {
+                    <li>
+                      <span class="en" lang="en">{{ q.word.term }}</span>
+                      <span class="es">= {{ q.word.translation }}</span>
+                      @if (!q.isTrue) {
+                        <span class="es">(no «{{ q.shown }}»)</span>
+                      }
+                    </li>
+                  }
+                </ul>
+              </div>
+            }
+          </app-game-result>
+          <app-next-step class="next-step" />
+        }
+      }
+    }
+  }
+}

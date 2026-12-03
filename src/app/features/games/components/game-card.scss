@@ -1,0 +1,149 @@
+// Tarjeta común de portada y resultado de los juegos.
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  max-width: 36rem;
+  margin-inline: auto;
+  padding: var(--space-8) var(--space-6);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  text-align: center;
+}
+
+.hero-icon {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border-radius: var(--radius-xl);
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+
+  &[data-tone='success'] {
+    background: var(--color-success-soft);
+    color: var(--color-on-success-soft);
+  }
+  &[data-tone='accent'] {
+    background: var(--color-accent-soft);
+    color: var(--color-on-accent-soft);
+  }
+  &[data-tone='info'] {
+    background: var(--color-info-soft);
+    color: var(--color-on-info-soft);
+  }
+}
+
+h1 {
+  font-size: var(--font-size-3xl);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-soft);
+  color: var(--color-on-primary-soft);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.lead {
+  max-width: 44ch;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.rules {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface-sunken);
+  font-size: var(--font-size-sm);
+  text-align: left;
+  list-style: '· ' inside;
+}
+
+.best {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-warning);
+}
+
+.record {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-warning);
+  animation: pop 500ms var(--ease-out);
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(0.6);
+    opacity: 0;
+  }
+  60% {
+    transform: scale(1.1);
+  }
+}
+
+@include reduced-motion {
+  .record {
+    animation: none;
+  }
+}
+
+.score strong {
+  font-size: clamp(2.5rem, 6vw, 3.5rem);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-primary);
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-3);
+
+  div {
+    min-width: 6rem;
+    padding: var(--space-2) var(--space-3);
+    border-radius: var(--radius-md);
+    background: var(--color-surface-sunken);
+  }
+  dt {
+    font-size: var(--font-size-xs);
+    color: var(--color-text-muted);
+  }
+  dd {
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-semibold);
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.practice-note {
+  font-size: var(--font-size-xs);
+  color: var(--color-text-subtle);
+}

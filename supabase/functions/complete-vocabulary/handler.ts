@@ -5,10 +5,12 @@ import {
   ERROR_STATUS,
   type ErrorCode,
   type SetContext,
+  buildMnemonicBody,
   buildProviderBody,
   corsHeaders,
   mapProviderError,
   parseCompletion,
+  parseMnemonic,
   parseRequest,
 } from './logic.ts';
 
@@ -89,7 +91,11 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
           'Content-Type': 'application/json',
           'X-Title': 'English Learning',
         },
-        body: JSON.stringify(buildProviderBody(request.term, context, config)),
+        body: JSON.stringify(
+          request.kind === 'mnemonic'
+            ? buildMnemonicBody(request.term, request.translation ?? '', context, config)
+            : buildProviderBody(request.term, context, config),
+        ),
         signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
       });
       payload = await response.json().catch(() => null);
@@ -109,10 +115,11 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
       return fail(code);
     }
 
-    const result = parseCompletion(payload);
+    const result = request.kind === 'mnemonic' ? parseMnemonic(payload) : parseCompletion(payload);
     const usage = (payload as { usage?: Record<string, unknown> } | null)?.usage;
     deps.log({
       outcome: typeof result === 'string' ? result : 'completed',
+      kind: request.kind ?? 'card',
       model: config.model,
       promptTokens: usage?.['prompt_tokens'],
       completionTokens: usage?.['completion_tokens'],
