@@ -70,7 +70,7 @@
 
   ul {
     display: flex;
-    gap: var(--space-1);
+    gap: var(--space-2);
     padding: 0;
     list-style: none;
   }
@@ -86,7 +86,8 @@
   font-weight: var(--font-weight-medium);
   color: var(--color-text-muted);
   text-decoration: none;
-  border-radius: var(--nav-radius, var(--radius-full));
+  white-space: nowrap;
+  border-radius: var(--radius-lg);
   @include control-text;
   // Navegación: decenas de veces al día → solo color, sin movimiento.
   transition:
@@ -104,10 +105,16 @@
   }
 }
 
+.nav,
+.nav ul {
+  min-width: 0;
+}
+
 .actions {
   display: flex;
   align-items: center;
   gap: var(--space-1);
+  flex-shrink: 0;
   margin-inline-start: auto;
   margin-inline-end: calc(var(--space-2) * -1);
 }
@@ -122,22 +129,23 @@
   text-overflow: ellipsis;
   white-space: nowrap;
 
-  @include up(lg) {
+  // Solo con espacio de sobra: en pantallas medianas el correo apretaba la navegación.
+  @media (min-width: 90rem) {
     display: block;
   }
 }
 
-@media (min-width: 48rem) and (max-width: 74rem) {
+// Tablet y portátil pequeño: se ocultan el nombre de la marca y el texto de Buscar
+// (quedan el logo y la lupa) para que los enlaces respiren.
+@media (min-width: 48rem) and (max-width: 68rem) {
   .inner {
-    gap: var(--space-3);
+    gap: var(--space-4);
+  }
+  .brand-name {
+    display: none;
   }
   .nav-link {
     padding-inline: var(--space-3);
-    font-size: var(--font-size-sm);
-  }
-  .account {
-    max-width: 10rem;
-    font-size: var(--font-size-xs);
   }
 }
 
@@ -149,6 +157,9 @@
 
 .search-button {
   display: inline-flex;
+  flex-shrink: 0;
+  margin-inline-end: var(--space-1);
+  white-space: nowrap;
   align-items: center;
   gap: var(--space-2);
   height: var(--control-height-sm);
@@ -176,7 +187,7 @@
 .search-kbd {
   display: none;
 
-  @include up(lg) {
+  @media (min-width: 76rem) {
     display: inline;
   }
 }
