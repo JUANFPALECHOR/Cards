@@ -31,7 +31,7 @@ describe('authGuard', () => {
   });
 
   it('no añade returnUrl cuando el destino es la pantalla de inicio', async () => {
-    const result = await run(authGuard, '/sets', null);
+    const result = await run(authGuard, '/inicio', null);
     expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/login');
   });
 });
@@ -41,9 +41,9 @@ describe('guestGuard', () => {
     expect(await run(guestGuard, '/login', null)).toBe(true);
   });
 
-  it('envía a /sets a quien ya inició sesión', async () => {
+  it('envía a /inicio a quien ya inició sesión', async () => {
     const result = await run(guestGuard, '/login', 'user-1');
-    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/sets');
+    expect(TestBed.inject(Router).serializeUrl(result as UrlTree)).toBe('/inicio');
   });
 });
 

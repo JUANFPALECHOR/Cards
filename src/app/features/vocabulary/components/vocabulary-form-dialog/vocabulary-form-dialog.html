@@ -11,6 +11,7 @@
   (closeRequested)="dismissed.emit()"
 >
   <form class="form" [formGroup]="form" (ngSubmit)="submit(false)" novalidate>
+    <ng-content select="[formPrefix]" />
     <app-form-field label="Palabra o expresión en inglés" [error]="termError()" required>
       <input
         #termInput

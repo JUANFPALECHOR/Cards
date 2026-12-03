@@ -1,0 +1,33 @@
+@if (mode().disabledReason) {
+  <div class="mode is-disabled" [attr.data-tone]="mode().tone" aria-disabled="true">
+    <span class="mode-icon"><app-icon [name]="mode().icon" [size]="24" /></span>
+    <span class="mode-title">{{ mode().title }}</span>
+    <span class="mode-description">{{ mode().description }}</span>
+    <span class="mode-reason"
+      ><app-icon name="info" [size]="16" /> {{ mode().disabledReason }}</span
+    >
+  </div>
+} @else {
+  <a
+    class="mode"
+    [class.is-featured]="featured()"
+    [attr.data-tone]="mode().tone"
+    [routerLink]="mode().link"
+    [queryParams]="mode().queryParams"
+  >
+    <span class="mode-icon"><app-icon [name]="mode().icon" [size]="24" /></span>
+    <span class="mode-title">
+      {{ mode().title }}
+      @if (featured()) {
+        <span class="recommended">Recomendado</span>
+      }
+    </span>
+    <span class="mode-description">{{ mode().description }}</span>
+    <span class="mode-footer">
+      @if (mode().badge) {
+        <span class="mode-badge">{{ mode().badge }}</span>
+      }
+      <span class="mode-go">Empezar <app-icon name="chevron-right" [size]="18" /></span>
+    </span>
+  </a>
+}

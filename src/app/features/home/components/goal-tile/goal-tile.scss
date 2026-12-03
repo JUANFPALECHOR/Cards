@@ -1,0 +1,141 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  height: 100%;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+}
+
+.tile-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.tile-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text-muted);
+}
+
+.tile-link {
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: var(--color-primary);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+  @include hover {
+    background: var(--color-primary-soft);
+  }
+}
+
+.tile-value {
+  font-size: var(--font-size-3xl);
+  font-weight: var(--font-weight-bold);
+  line-height: 1;
+  span {
+    font-size: var(--font-size-md);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-muted);
+  }
+}
+
+.tile-caption {
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+// Meta diaria
+.goal-body {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.ring {
+  width: 5.5rem;
+  height: 5.5rem;
+  flex-shrink: 0;
+  transform: rotate(-90deg);
+
+  circle {
+    fill: none;
+    stroke-width: 10;
+  }
+}
+
+.ring-track {
+  stroke: var(--color-surface-sunken);
+}
+
+.ring-value {
+  stroke: var(--color-primary);
+  stroke-linecap: round;
+  transition: stroke-dashoffset 600ms var(--ease-out);
+}
+
+.goal.is-reached .ring-value {
+  stroke: var(--color-success);
+}
+
+.goal.is-reached {
+  border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
+  animation: celebrate 700ms var(--ease-out);
+}
+
+@keyframes celebrate {
+  40% {
+    transform: scale(1.02);
+  }
+}
+
+@include reduced-motion {
+  .goal.is-reached {
+    animation: none;
+  }
+}
+
+.goal-options {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.goal-option {
+  min-width: 3rem;
+  min-height: var(--control-height-md);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-weight: var(--font-weight-semibold);
+  cursor: pointer;
+
+  &.is-selected {
+    border-color: var(--color-primary);
+    background: var(--color-primary-soft);
+    color: var(--color-on-primary-soft);
+  }
+}
+
+.goal-hint {
+  width: 100%;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}

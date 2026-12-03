@@ -1,0 +1,24 @@
+<section class="hero" [attr.data-kind]="step().kind" aria-labelledby="hero-title">
+  <div class="hero-copy">
+    <p class="eyebrow"><app-icon [name]="step().icon" [size]="16" /> Lo más útil ahora</p>
+    <h2 id="hero-title" class="hero-title">{{ step().title }}</h2>
+    <p class="hero-description">{{ step().description }}</p>
+    <div class="hero-actions">
+      <a appButton size="lg" [routerLink]="step().link" [queryParams]="step().queryParams">
+        {{ step().action }} <app-icon name="chevron-right" [size]="20" />
+      </a>
+      <a appButton size="lg" variant="ghost" routerLink="/estudiar">Otras formas de estudiar</a>
+    </div>
+  </div>
+  <div class="hero-art" aria-hidden="true">
+    <span class="hero-orb"></span>
+    <img
+      src="/images/review-cat.webp"
+      width="880"
+      height="880"
+      alt=""
+      draggable="false"
+      decoding="async"
+    />
+  </div>
+</section>

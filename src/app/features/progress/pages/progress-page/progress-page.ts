@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
+import { ToastService } from '../../../../core/feedback/toast.service';
 import { toAppError } from '../../../../core/supabase/app-error';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
@@ -9,8 +10,18 @@ import { PageHeader } from '../../../../shared/ui/molecules/page-header/page-hea
 import { SegmentedBar } from '../../../../shared/ui/molecules/segmented-bar/segmented-bar';
 import { StatTile } from '../../../../shared/ui/molecules/stat-tile/stat-tile';
 import { pluralize } from '../../../../shared/utils/text';
+import { computeAchievements } from '../../../home/domain/achievements';
+import {
+  ReviewStats,
+  WordGroup,
+} from '../../../spaced-repetition/components/review-stats/review-stats';
+import { WordGroupSheet } from '../../../spaced-repetition/components/word-group-sheet/word-group-sheet';
+import { LearningRepository, WordEntry } from '../../../spaced-repetition/data/learning.repository';
 import { difficultyReasons } from '../../../spaced-repetition/domain/learning-state';
+import { ReviewMode } from '../../../spaced-repetition/domain/review-queue';
+import { Achievements } from '../../components/achievements/achievements';
 import { ProgressCriteria } from '../../components/progress-criteria/progress-criteria';
+import { ProgressTabs } from '../../components/progress-tabs/progress-tabs';
 import { ProgressData, ProgressRepository } from '../../data/progress.repository';
 import { buildProgressSummary } from '../../domain/progress-stats';
 import { statusSegments } from '../../domain/status-segments';
@@ -30,12 +41,23 @@ type PageStatus = 'loading' | 'ready' | 'error';
     SegmentedBar,
     StatTile,
     ProgressCriteria,
+    ProgressTabs,
+    ReviewStats,
+    WordGroupSheet,
+    Achievements,
   ],
   templateUrl: './progress-page.html',
   styleUrl: './progress-page.scss',
 })
 export class ProgressPage {
   private readonly repository = inject(ProgressRepository);
+  private readonly learning = inject(LearningRepository);
+  private readonly router = inject(Router);
+  private readonly toast = inject(ToastService);
+
+  /** Lista abierta desde un grupo (Pendientes, Difíciles, Dominadas). */
+  protected readonly sheet = signal<WordGroup | null>(null);
+  protected readonly sheetWords = signal<readonly WordEntry[] | null>(null);
 
   protected readonly status = signal<PageStatus>('loading');
   protected readonly error = signal<string | null>(null);
@@ -49,6 +71,18 @@ export class ProgressPage {
   protected readonly segments = computed(() => {
     const summary = this.summary();
     return summary ? statusSegments(summary.counts) : [];
+  });
+
+  protected readonly achievements = computed(() => {
+    const summary = this.summary();
+    if (!summary) return [];
+    return computeAchievements({
+      learned: summary.counts.learned,
+      mastered: summary.counts.learned + summary.counts.provisional,
+      totalWords: summary.total,
+      totalAnswers: summary.totalAnswers,
+      streak: summary.streak,
+    });
   });
 
   protected readonly isEmpty = computed(() => {
@@ -85,6 +119,24 @@ export class ProgressPage {
     void this.load();
   }
 
+  protected openSheet(group: WordGroup): void {
+    this.sheet.set(group);
+    if (this.sheetWords()) return;
+    this.learning.getWords().then(
+      (words) => this.sheetWords.set(words),
+      (error: unknown) => {
+        this.sheet.set(null);
+        this.toast.error(toAppError(error).message);
+      },
+    );
+  }
+
+  /** Desde la lista: abre Repasar en ese modo y empieza directamente. */
+  protected practice(mode: ReviewMode): void {
+    this.sheet.set(null);
+    void this.router.navigate(['/review'], { queryParams: { mode, empezar: 1 } });
+  }
+
   protected words(count: number): string {
     return pluralize(count, 'palabra', 'palabras');
   }
@@ -94,6 +146,7 @@ export class ProgressPage {
   }
 
   private async load(): Promise<void> {
+    this.sheetWords.set(null);
     this.status.set('loading');
     this.error.set(null);
     try {

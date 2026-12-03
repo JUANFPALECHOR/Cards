@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { FormsModule } from '@angular/forms';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { toAppError } from '../../../../core/supabase/app-error';
@@ -16,11 +16,12 @@ import { StudySetFormDialog } from '../../components/study-set-form-dialog/study
 import { StudySetInput } from '../../models/study-set';
 import { StudySetsStore } from '../../state/study-sets.store';
 
-/** Pantalla inicial: "Mis conjuntos". */
+/** "Mis palabras": los conjuntos de vocabulario del usuario. */
 @Component({
   selector: 'app-study-sets-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [
+    RouterLink,
     Button,
     FormsModule,
     Icon,

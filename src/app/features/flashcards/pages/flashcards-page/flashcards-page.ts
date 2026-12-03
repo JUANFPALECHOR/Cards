@@ -22,7 +22,8 @@ import { shuffle } from '../../../../shared/utils/random';
 import { LearningRecorder } from '../../../spaced-repetition/state/learning-recorder';
 import { SessionGains } from '../../../spaced-repetition/state/session-gains';
 import { StudySet } from '../../../study-sets/models/study-set';
-import { StudyMaterialService } from '../../../vocabulary/data/study-material.service';
+import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
+import { StudyMaterialService, isAllWords } from '../../../vocabulary/data/study-material.service';
 import { CardAnswer, FlashcardSession } from '../../components/flashcard-session/flashcard-session';
 import { SessionSummary } from '../../components/session-summary/session-summary';
 import { StudySetup } from '../../components/study-setup/study-setup';
@@ -49,8 +50,10 @@ type Phase = 'setup' | 'session' | 'summary';
     FlashcardSession,
     SessionSummary,
     StudySetup,
+    NextStepCard,
   ],
   templateUrl: './flashcards-page.html',
+  styleUrl: '../../../../shared/styles/study-page.scss',
 })
 export class FlashcardsPage {
   readonly setId = input.required<string>();
@@ -69,7 +72,19 @@ export class FlashcardsPage {
   protected readonly direction = signal<StudyDirection>('en_es');
   protected readonly sessionCards = signal<readonly StudyCard[]>([]);
   protected readonly summary = signal<Summary | null>(null);
-  protected readonly backLabel = computed(() => this.set()?.name ?? 'Volver al conjunto');
+  protected readonly allWords = computed(() => isAllWords(this.setId()));
+  protected readonly backLabel = computed(() =>
+    this.allWords() ? 'Estudiar' : (this.set()?.name ?? 'Volver al conjunto'),
+  );
+  protected readonly backLink = computed(() =>
+    this.allWords() ? ['/estudiar'] : ['/sets', this.setId()],
+  );
+  protected readonly backAction = computed(() =>
+    this.allWords() ? 'Otros modos de estudio' : 'Volver al conjunto',
+  );
+  protected readonly addWordsLink = computed(() =>
+    this.allWords() ? ['/sets'] : ['/sets', this.setId()],
+  );
   protected readonly gains = new SessionGains();
 
   private saveErrorShown = false;

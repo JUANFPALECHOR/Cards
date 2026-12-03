@@ -1,3 +1,7 @@
+<a class="back-link" [routerLink]="backLink()">
+  <app-icon name="arrow-left" [size]="18" /> {{ backLabel() }}
+</a>
+
 @switch (status()) {
   @case ('loading') {
     <div aria-busy="true" aria-label="Cargando vocabulario">
@@ -28,7 +32,12 @@
           '.'
         "
       >
-        <a appButton routerLink="/sets">Agregar vocabulario</a>
+        <a appButton [routerLink]="set() ? ['/sets', set()] : ['/sets']">Agregar vocabulario</a>
+        @if (set()) {
+          <a appButton variant="secondary" routerLink="/estudiar/emparejar"
+            >Jugar con todo mi vocabulario</a
+          >
+        }
       </app-empty-state>
     } @else {
       @switch (phase()) {
@@ -36,6 +45,9 @@
           <section class="card intro" aria-labelledby="match-title">
             <span class="hero-icon"><app-icon name="bolt" [size]="28" /></span>
             <h1 id="match-title">Emparejar</h1>
+            @if (setName(); as name) {
+              <p class="set-chip"><app-icon name="stack" [size]="16" /> {{ name }}</p>
+            }
             <p class="lead">
               Une cada palabra en inglés con su traducción. Cada pareja acertada se reemplaza por
               otra de tus {{ pairs().length }} palabras.
@@ -161,9 +173,9 @@
               <button appButton size="lg" type="button" (click)="startGame()">
                 Jugar otra vez
               </button>
-              <a appButton size="lg" variant="secondary" routerLink="/review">Ir a Repasar</a>
             </div>
           </section>
+          <app-next-step class="next-step" after="play" />
         }
       }
     }

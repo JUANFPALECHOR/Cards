@@ -43,7 +43,8 @@ export type IconName =
   | 'eye'
   | 'eye-off'
   | 'login'
-  | 'user-plus';
+  | 'user-plus'
+  | 'home';
 
 /**
  * Iconos SVG inline (trazo de 24px, sin dependencias). Decorativos por defecto:
@@ -97,6 +98,10 @@ export type IconName =
         @case ('user-plus') {
           <circle cx="9" cy="7" r="4" />
           <path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2H2ZM19 7v6M16 10h6" />
+        }
+        @case ('home') {
+          <path d="M3 10.5 12 3l9 7.5" />
+          <path d="M5 9v10a2 2 0 0 0 2 2h3v-6h4v6h3a2 2 0 0 0 2-2V9" />
         }
         @case ('stack') {
           <rect x="3" y="8" width="13" height="13" rx="3" />

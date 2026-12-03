@@ -61,19 +61,30 @@ src/app/
 Flujo de datos: **página → store (signals) → repositorio (supabase-js)**; las reglas de negocio
 viven en `domain/` como funciones puras.
 
-| Ruta                      | Pantalla                           |
-| ------------------------- | ---------------------------------- |
-| `/login`, `/registro`     | Acceso (públicas)                  |
-| `/sets` (inicio)          | Mis conjuntos                      |
-| `/sets/:setId`            | Detalle del conjunto y vocabulario |
-| `/sets/:setId/flashcards` | Flashcards de un conjunto          |
-| `/sets/:setId/quiz`       | Cuestionario                       |
-| `/review`                 | Repasar (repetición espaciada)     |
-| `/progress`               | Progreso                           |
+Navegación principal: **Inicio · Estudiar · Mis palabras · Progreso**. Además, en cualquier
+pantalla: botón flotante **+ Palabra** (elige el conjunto en el mismo diálogo) y búsqueda rápida
+con **Ctrl+K / ⌘K** (pantallas, conjuntos y palabras).
+
+| Ruta                                             | Pantalla                                                       |
+| ------------------------------------------------ | -------------------------------------------------------------- |
+| `/login`, `/registro`                            | Acceso (públicas)                                              |
+| `/inicio` (inicio)                               | Qué estudiar hoy: recomendación, meta diaria, racha, continuar |
+| `/estudiar` (`?set=`)                            | Lanzador de todos los modos: elige palabras y modo             |
+| `/estudiar/flashcards`, `/estudiar/cuestionario` | Flashcards y cuestionario con todo el vocabulario              |
+| `/estudiar/emparejar` (`?set=`)                  | Juego de emparejar (todo o un conjunto)                        |
+| `/sets`                                          | Mis palabras (conjuntos)                                       |
+| `/sets/:setId`                                   | Conjunto: pestañas Palabras y Avance                           |
+| `/sets/:setId/flashcards`                        | Flashcards de un conjunto                                      |
+| `/sets/:setId/quiz`                              | Cuestionario                                                   |
+| `/review` (`?mode=`, `?empezar=1`)               | Repaso inteligente / Mis dificultades / Aprendidas             |
+| `/progress`, `/progress/words`                   | Progreso (resumen, grupos, logros) y avance por palabra        |
+
+Estados de una palabra: **Nueva → Aprendiendo → Casi aprendida → Aprendida** (más **Difícil**).
+La meta diaria y el último conjunto abierto se recuerdan solo en el navegador (`localStorage`).
 
 Todas las rutas salvo `/login` y `/registro` exigen sesión: sin ella se redirige a `/login`
 (recordando la ruta pedida en `returnUrl`, solo si es interna). Quien ya tiene sesión y abre
-`/login` va directo a `/sets`.
+`/login` va directo a `/inicio`. `/match` redirige a `/estudiar/emparejar`.
 
 ## Autenticación y seguridad
 

@@ -91,9 +91,10 @@ describe('ReviewPage', () => {
     });
   });
 
-  async function render(mode?: string) {
+  async function render(mode?: string, empezar?: string) {
     const fixture = TestBed.createComponent(ReviewPage);
     if (mode) fixture.componentRef.setInput('mode', mode);
+    if (empezar) fixture.componentRef.setInput('empezar', empezar);
     await fixture.whenStable();
     // La carga empieza en un effect (cuando ya se conoce el modo de la URL): esperar a que termine.
     await new Promise((resolve) => setTimeout(resolve));
@@ -101,16 +102,15 @@ describe('ReviewPage', () => {
     return { fixture, element: fixture.nativeElement as HTMLElement };
   }
 
-  it('muestra el selector de modo y los contadores de pendientes, difíciles y dominadas', async () => {
+  it('muestra el selector de modo con sus contadores (las estadísticas viven en Progreso)', async () => {
     const { element } = await render();
     const labels = [
       ...element.querySelectorAll('.setup > app-segmented-control .option-label'),
     ].map((label) => label.textContent?.trim());
 
     expect(labels).toEqual(['Repaso inteligente', 'Mis dificultades', 'Aprendidas']);
-    expect(element.textContent).toContain('Pendientes');
-    expect(element.textContent).toContain('Difíciles');
-    expect(element.textContent).toContain('Dominadas');
+    expect(element.textContent).toContain('2 pendientes');
+    expect(element.querySelector('app-review-stats')).toBeNull();
     expect(element.textContent).toContain('3 tarjetas por orden de prioridad');
     expect(getQueue).toHaveBeenCalledWith('smart', 20);
   });
@@ -123,23 +123,9 @@ describe('ReviewPage', () => {
     expect(element.textContent).toContain('Solo las palabras que más te cuestan');
   });
 
-  it('las tarjetas abren la lista de sus palabras y permiten practicarlas', async () => {
-    const { fixture, element } = await render();
-    element.querySelector<HTMLButtonElement>('.stat[data-tone="danger"]')!.click();
-    await fixture.whenStable();
+  it('?empezar=1 arranca la sesión directamente', async () => {
+    const { element } = await render('difficult', '1');
 
-    expect(getWords).toHaveBeenCalledTimes(1);
-    const sheet = element.querySelector('app-word-group-sheet')!;
-    expect(sheet.querySelector('.title')?.textContent).toContain('Difíciles · 1');
-    expect(sheet.querySelector('.words')?.textContent).toContain('difficult-word');
-    expect(sheet.querySelector('.words')?.textContent).not.toContain('learning-word');
-
-    [...sheet.querySelectorAll('button')]
-      .find((b) => b.textContent?.includes('Practicarlas'))!
-      .click();
-    await fixture.whenStable();
-    await new Promise((resolve) => setTimeout(resolve));
-    await fixture.whenStable();
     expect(getQueue).toHaveBeenLastCalledWith('difficult', 20);
     expect(element.querySelector('app-flashcard-session')).not.toBeNull();
   });

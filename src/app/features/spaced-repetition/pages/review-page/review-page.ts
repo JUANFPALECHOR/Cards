@@ -32,14 +32,9 @@ import { StudySetup } from '../../../flashcards/components/study-setup/study-set
 import { SessionSummary as Summary } from '../../../flashcards/domain/study-session';
 import { StudyCard } from '../../../flashcards/models/study-card';
 import { ReviewCompanion } from '../../components/review-companion/review-companion';
-import { ReviewStats, WordGroup } from '../../components/review-stats/review-stats';
-import { WordGroupSheet } from '../../components/word-group-sheet/word-group-sheet';
-import {
-  LearningOverview,
-  LearningRepository,
-  QueueEntry,
-  WordEntry,
-} from '../../data/learning.repository';
+import { NextStep } from '../../../study-hub/domain/next-step';
+import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
+import { LearningOverview, LearningRepository, QueueEntry } from '../../data/learning.repository';
 import {
   MAX_DIFFICULT_CARDS,
   MAX_REVIEW_CARDS,
@@ -64,7 +59,9 @@ const MODES: readonly ReviewMode[] = ['smart', 'difficult', 'learned'];
  *   · Repaso inteligente (recomendado): pendientes por prioridad, difíciles primero, y palabras nuevas.
  *   · Mis dificultades: solo las palabras que más cuestan, se puedan o no repasar todavía.
  *   · Aprendidas: palabras con retención comprobada.
- * Todas las respuestas actualizan el aprendizaje (mode = srs). `?mode=difficult` abre ese modo.
+ * Todas las respuestas actualizan el aprendizaje (mode = srs). `?mode=difficult` abre ese modo y
+ * `?empezar=1` arranca la sesión en cuanto carga (p. ej. desde las listas de Progreso).
+ * Las estadísticas viven en Progreso: esta pantalla es solo para estudiar.
  */
 @Component({
   selector: 'app-review-page',
@@ -77,9 +74,8 @@ const MODES: readonly ReviewMode[] = ['smart', 'difficult', 'learned'];
     EmptyState,
     ReviewCompanion,
     SegmentedControl,
-    ReviewStats,
-    WordGroupSheet,
     FlashcardSession,
+    NextStepCard,
     SessionSummary,
     StudySetup,
   ],
@@ -89,6 +85,8 @@ const MODES: readonly ReviewMode[] = ['smart', 'difficult', 'learned'];
 export class ReviewPage {
   /** Parámetro de consulta ?mode= (smart | difficult | learned). */
   readonly mode = input<string | undefined>(undefined);
+  /** Parámetro de consulta ?empezar=1: empieza la sesión sin pasar por la configuración. */
+  readonly empezar = input<string | undefined>(undefined);
 
   private readonly learning = inject(LearningRepository);
   private readonly recorder = inject(LearningRecorder);
@@ -107,9 +105,10 @@ export class ReviewPage {
   protected readonly cards = signal<readonly StudyCard[]>([]);
   protected readonly summary = signal<Summary | null>(null);
   protected readonly gains = new SessionGains();
-  /** Lista abierta desde una tarjeta (Pendientes, Difíciles, Dominadas). */
-  protected readonly sheet = signal<WordGroup | null>(null);
-  protected readonly sheetWords = signal<readonly WordEntry[] | null>(null);
+  /** Lo que se acaba de practicar, para que el siguiente paso no recomiende lo mismo. */
+  protected readonly finishedKind = computed((): NextStep['kind'] =>
+    this.selectedMode() === 'difficult' ? 'difficult' : 'new',
+  );
   /** Modo que debe empezar en cuanto su cola termine de cargar. */
   private pendingStart: ReviewMode | null = null;
 
@@ -186,6 +185,7 @@ export class ReviewPage {
   });
 
   private saveErrorShown = false;
+  private autostarted = false;
   private request = 0;
 
   constructor() {
@@ -212,27 +212,11 @@ export class ReviewPage {
     this.selectedMode.set(mode);
   }
 
-  protected openSheet(group: WordGroup): void {
-    this.sheet.set(group);
-    if (this.sheetWords()) return;
-    this.learning.getWords().then(
-      (words) => this.sheetWords.set(words),
-      (error: unknown) => {
-        this.sheet.set(null);
-        this.toast.error(toAppError(error).message);
-      },
-    );
-  }
-
-  /** Desde la lista: empieza a practicar ese grupo (espera a que cargue su cola si hace falta). */
-  protected practice(mode: ReviewMode): void {
-    this.sheet.set(null);
-    if (this.loadedMode() === mode && this.selectedMode() === mode) {
-      if (this.queue().length > 0) this.start();
-      return;
-    }
-    this.pendingStart = mode;
-    this.selectMode(mode);
+  /** El siguiente paso lleva a esta misma pantalla: se recarga para buscar más repasos. */
+  protected onNextStep(step: NextStep): void {
+    if (step.link !== '/review') return;
+    const mode = parseMode(step.queryParams?.['mode']);
+    if (mode === this.selectedMode()) this.reload();
   }
 
   protected start(): void {
@@ -276,7 +260,11 @@ export class ReviewPage {
   }
 
   private async load(): Promise<void> {
-    this.sheetWords.set(null);
+    // ?empezar=1 solo vale para la primera carga; «Buscar más repasos» vuelve a la configuración.
+    if (this.empezar() && !this.autostarted) {
+      this.autostarted = true;
+      this.pendingStart = this.selectedMode();
+    }
     this.status.set('loading');
     this.phase.set('setup');
     this.error.set(null);

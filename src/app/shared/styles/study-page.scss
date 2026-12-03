@@ -1,0 +1,52 @@
+// Estilos comunes de las páginas de sesión (flashcards y cuestionario).
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.notices {
+  display: grid;
+  gap: var(--space-2);
+  max-width: 40rem;
+  margin: 0 auto var(--space-4);
+}
+
+.how-it-works {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.shortcuts {
+  display: none;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+
+  // Solo tiene sentido con teclado físico.
+  @media (hover: hover) and (pointer: fine) {
+    display: flex;
+  }
+}
+
+kbd {
+  display: inline-block;
+  min-width: 1.75rem;
+  margin-right: var(--space-1);
+  padding: 0 var(--space-1-5);
+  border: 1px solid var(--color-border-strong);
+  border-bottom-width: 2px;
+  border-radius: var(--radius-sm);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  text-align: center;
+}
+
+.next-step {
+  max-width: 40rem;
+  margin: var(--space-6) auto 0;
+}

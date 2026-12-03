@@ -9,13 +9,35 @@ export interface StudyMaterial {
   readonly items: readonly VocabularyItem[];
 }
 
-/** Carga un conjunto con su vocabulario (flashcards y cuestionarios). */
+/** Identificador del conjunto virtual que agrupa todo el vocabulario del usuario. */
+export const ALL_WORDS_ID = 'todo';
+
+export function isAllWords(setId: string | null | undefined): boolean {
+  return setId === ALL_WORDS_ID;
+}
+
+/** Carga un conjunto con su vocabulario (flashcards y cuestionarios), o todo el vocabulario. */
 @Injectable({ providedIn: 'root' })
 export class StudyMaterialService {
   private readonly sets = inject(StudySetsRepository);
   private readonly vocabulary = inject(VocabularyRepository);
 
   async load(setId: string): Promise<StudyMaterial> {
+    if (isAllWords(setId)) {
+      const items = await this.vocabulary.listAll();
+      const now = new Date().toISOString();
+      return {
+        set: {
+          id: ALL_WORDS_ID,
+          name: 'Todo mi vocabulario',
+          description: null,
+          wordCount: items.length,
+          createdAt: now,
+          updatedAt: now,
+        },
+        items,
+      };
+    }
     const [set, items] = await Promise.all([
       this.sets.get(setId),
       this.vocabulary.listBySet(setId),

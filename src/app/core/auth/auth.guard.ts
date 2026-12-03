@@ -13,7 +13,7 @@ export const authGuard: CanActivateFn = async (_route, state): Promise<boolean |
   const router = inject(Router);
   await auth.initialize();
   if (auth.status() === 'signed-in') return true;
-  const returnUrl = state.url === '/' || state.url === '/sets' ? undefined : state.url;
+  const returnUrl = state.url === '/' || state.url === '/inicio' ? undefined : state.url;
   return router.createUrlTree(['/login'], { queryParams: returnUrl ? { returnUrl } : {} });
 };
 
@@ -22,5 +22,5 @@ export const guestGuard: CanActivateFn = async (): Promise<boolean | UrlTree> =>
   const auth = inject(AuthService);
   const router = inject(Router);
   await auth.initialize();
-  return auth.status() === 'signed-in' ? router.createUrlTree(['/sets']) : true;
+  return auth.status() === 'signed-in' ? router.createUrlTree(['/inicio']) : true;
 };

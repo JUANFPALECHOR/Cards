@@ -21,7 +21,8 @@ import { AttemptGrade, AttemptKind } from '../../../spaced-repetition/domain/lea
 import { LearningRecorder } from '../../../spaced-repetition/state/learning-recorder';
 import { SessionGains } from '../../../spaced-repetition/state/session-gains';
 import { StudySet } from '../../../study-sets/models/study-set';
-import { StudyMaterialService } from '../../../vocabulary/data/study-material.service';
+import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
+import { StudyMaterialService, isAllWords } from '../../../vocabulary/data/study-material.service';
 import { QuizResults } from '../../components/quiz-results/quiz-results';
 import { QuizSession } from '../../components/quiz-session/quiz-session';
 import { QuizSetup } from '../../components/quiz-setup/quiz-setup';
@@ -48,16 +49,10 @@ type Phase = 'setup' | 'session' | 'results';
     QuizResults,
     QuizSession,
     QuizSetup,
+    NextStepCard,
   ],
   templateUrl: './quiz-page.html',
-  styles: `
-    .notices {
-      display: grid;
-      gap: var(--space-2);
-      max-width: 40rem;
-      margin: 0 auto var(--space-4);
-    }
-  `,
+  styleUrl: '../../../../shared/styles/study-page.scss',
 })
 export class QuizPage {
   readonly setId = input.required<string>();
@@ -78,7 +73,19 @@ export class QuizPage {
   protected readonly notices = signal<readonly string[]>([]);
   protected readonly answers = signal<readonly QuizAnswer[]>([]);
   protected readonly result = computed(() => summarizeQuiz(this.answers()));
-  protected readonly backLabel = computed(() => this.set()?.name ?? 'Volver al conjunto');
+  protected readonly allWords = computed(() => isAllWords(this.setId()));
+  protected readonly backLabel = computed(() =>
+    this.allWords() ? 'Estudiar' : (this.set()?.name ?? 'Volver al conjunto'),
+  );
+  protected readonly backLink = computed(() =>
+    this.allWords() ? ['/estudiar'] : ['/sets', this.setId()],
+  );
+  protected readonly backAction = computed(() =>
+    this.allWords() ? 'Otros modos de estudio' : 'Volver al conjunto',
+  );
+  protected readonly addWordsLink = computed(() =>
+    this.allWords() ? ['/sets'] : ['/sets', this.setId()],
+  );
   protected readonly gains = new SessionGains();
 
   private saveErrorShown = false;

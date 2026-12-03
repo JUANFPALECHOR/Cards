@@ -38,7 +38,7 @@ describe('StudySetCard: progreso real', () => {
 
     expect(element.textContent).toContain('2 / 6 aprendidas');
     expect(bar.getAttribute('aria-label')).toBe(
-      'Estado de las 6 palabras de Redes. Aprendida: 2, Dominada provisionalmente: 1, En aprendizaje: 1, Difícil: 1, Nueva: 1.',
+      'Estado de las 6 palabras de Redes. Aprendida: 2, Casi aprendida: 1, Aprendiendo: 1, Difícil: 1, Nueva: 1.',
     );
     const widths = [...element.querySelectorAll<HTMLElement>('.segment')].map((s) =>
       Number(s.style.flexGrow),

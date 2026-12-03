@@ -52,6 +52,9 @@ import { StudySet } from '../../models/study-set';
             [segments]="current.segments"
             [label]="'Estado de las ' + current.total + ' palabras de ' + set().name"
           />
+          @if (current.due > 0) {
+            <p class="due"><app-icon name="clock" [size]="14" /> {{ dueLabel(current.due) }}</p>
+          }
         } @else {
           <div class="progress-label">
             <span>Progreso</span>
@@ -111,6 +114,7 @@ export class StudySetCard {
   protected readonly progress = signal<{
     counts: StatusCounts;
     total: number;
+    due: number;
     segments: ReturnType<typeof statusSegments>;
   } | null>(null);
   protected readonly progressFailed = signal(false);
@@ -131,13 +135,16 @@ export class StudySetCard {
       this.progress.set(null);
       this.progressFailed.set(false);
       if (set.wordCount === 0) {
-        this.progress.set(toProgress(countStatuses([])));
+        this.progress.set(toProgress(countStatuses([]), 0));
         return;
       }
       // Cada palabra cuenta en un único estado: la barra suma exactamente el total.
       void this.vocabulary.listBySet(set.id).then(
         (items) => {
-          if (active) this.progress.set(toProgress(countStatuses(items.map((i) => i.status))));
+          if (!active) return;
+          const now = Date.now();
+          const due = items.filter((i) => i.learning && i.learning.dueAt.getTime() <= now).length;
+          this.progress.set(toProgress(countStatuses(items.map((i) => i.status)), due));
         },
         () => {
           if (active) this.progressFailed.set(true);
@@ -146,14 +153,19 @@ export class StudySetCard {
     });
   }
 
+  protected dueLabel(count: number): string {
+    return `${pluralize(count, 'palabra pendiente', 'palabras pendientes')} de repaso`;
+  }
+
   protected retryProgress(): void {
     this.progressAttempt.update((attempt) => attempt + 1);
   }
 }
 
-function toProgress(counts: StatusCounts) {
+function toProgress(counts: StatusCounts, due: number) {
   return {
     counts,
+    due,
     total: Object.values(counts).reduce((sum, value) => sum + value, 0),
     segments: statusSegments(counts),
   };

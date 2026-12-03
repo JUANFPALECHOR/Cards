@@ -69,8 +69,8 @@ describe('ProgressPage', () => {
     );
     expect(legend).toEqual([
       'Aprendida 4 (22%)',
-      'Dominada provisionalmente 2 (11%)',
-      'En aprendizaje 5 (28%)',
+      'Casi aprendida 2 (11%)',
+      'Aprendiendo 5 (28%)',
       'Difícil 1 (6%)',
       'Nueva 6 (33%)',
     ]);
@@ -87,7 +87,7 @@ describe('ProgressPage', () => {
     );
 
     expect(figures[0]).toContain('22% Aprendido');
-    expect(figures[1]).toContain('11% Dominado provisionalmente');
+    expect(figures[1]).toContain('11% Casi aprendido');
     expect(element.textContent).toContain('75%');
     expect(element.textContent).toContain('30 de 40 respuestas · 5 con dificultad');
   });

@@ -20,6 +20,7 @@ import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-st
 import { SearchField } from '../../../../shared/ui/molecules/search-field/search-field';
 import { matchesSearch } from '../../../../shared/utils/text';
 import { VocabularyItem } from '../../models/vocabulary-item';
+import { VocabularyEvents } from '../../state/vocabulary-events';
 import { VocabularyStore } from '../../state/vocabulary.store';
 import {
   VocabularyFormDialog,
@@ -72,10 +73,21 @@ export class VocabularyPanel {
   protected readonly resetToken = signal(0);
   protected readonly skeletons = [1, 2, 3];
 
+  private readonly events = inject(VocabularyEvents);
+
   constructor() {
     effect(() => {
       const setId = this.setId();
       untracked(() => void this.store.load(setId));
+    });
+    // Palabras agregadas desde fuera (botón «+ Palabra»): se recarga la lista de este conjunto.
+    const seen = this.events.changed()?.sequence ?? 0;
+    effect(() => {
+      const change = this.events.changed();
+      untracked(() => {
+        if (!change || change.sequence <= seen || change.setId !== this.setId()) return;
+        void this.store.reload().then(() => this.countChange.emit(this.count()));
+      });
     });
   }
 

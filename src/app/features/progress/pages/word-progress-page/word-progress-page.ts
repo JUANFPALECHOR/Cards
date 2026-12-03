@@ -1,5 +1,5 @@
+import { ProgressTabs } from '../../components/progress-tabs/progress-tabs';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
-import { RouterLink } from '@angular/router';
 import { toAppError } from '../../../../core/supabase/app-error';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
@@ -31,7 +31,7 @@ const timeFormatter = new Intl.DateTimeFormat('es', { hour: '2-digit', minute: '
 @Component({
   selector: 'app-word-progress-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Button, Icon, Skeleton, EmptyState, PageHeader, SegmentedControl],
+  imports: [Button, Icon, Skeleton, EmptyState, PageHeader, SegmentedControl, ProgressTabs],
   templateUrl: './word-progress-page.html',
   styleUrl: './word-progress-page.scss',
 })

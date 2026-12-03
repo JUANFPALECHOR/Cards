@@ -219,3 +219,18 @@
 .skeleton-grid {
   margin-top: var(--space-4);
 }
+
+.groups {
+  margin-top: var(--space-4);
+}
+
+.group-stats {
+  @include down(sm) {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+app-achievements.panel {
+  display: block;
+  margin-top: var(--space-4);
+}

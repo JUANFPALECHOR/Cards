@@ -1,0 +1,174 @@
+<header class="greeting">
+  <p class="date">{{ today }}</p>
+  <h1>{{ greeting }}<span>.</span></h1>
+</header>
+
+@switch (status()) {
+  @case ('loading') {
+    <div class="loading" aria-busy="true" aria-label="Cargando inicio">
+      <app-skeleton height="12rem" radius="var(--radius-xl)" />
+      <div class="tiles">
+        @for (item of [1, 2, 3]; track item) {
+          <app-skeleton height="11rem" radius="var(--radius-xl)" />
+        }
+      </div>
+    </div>
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tu inicio"
+      [description]="error()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (data(); as d) {
+      @if (step(); as s) {
+        <app-home-hero [step]="s" />
+      }
+
+      <!-- Primeros pasos -->
+      @if (showChecklist()) {
+        <section class="panel onboarding" aria-labelledby="onboarding-title">
+          <div class="panel-head">
+            <h2 id="onboarding-title" class="panel-title">
+              <app-icon name="sparkles" [size]="20" /> Primeros pasos
+            </h2>
+            <span class="panel-meta">{{ checklistDone() }} de {{ checklist().length }}</span>
+          </div>
+          <ol class="checklist">
+            @for (item of checklist(); track item.id) {
+              <li [class.is-done]="item.done">
+                <span class="check" aria-hidden="true">
+                  @if (item.done) {
+                    <app-icon name="check" [size]="16" />
+                  }
+                </span>
+                <span class="check-text">
+                  <strong>{{ item.label }}</strong>
+                  <span>{{ item.hint }}</span>
+                </span>
+                <span class="sr-only">{{ item.done ? 'Completado' : 'Pendiente' }}</span>
+              </li>
+            }
+          </ol>
+          @if (d.sets.length === 0) {
+            <div class="onboarding-actions">
+              <a appButton routerLink="/sets">
+                <app-icon name="plus" [size]="18" /> Crear mi conjunto
+              </a>
+              <button
+                appButton
+                variant="secondary"
+                type="button"
+                [loading]="creatingSample()"
+                [disabled]="creatingSample()"
+                (click)="createSample()"
+              >
+                Probar con un conjunto de ejemplo
+              </button>
+            </div>
+          }
+        </section>
+      }
+
+      <div class="tiles">
+        <app-goal-tile [answersToday]="d.answersToday" />
+
+        <!-- Racha -->
+        <section class="tile streak" aria-labelledby="streak-title">
+          <div class="tile-head">
+            <h2 id="streak-title" class="tile-title">Racha</h2>
+            <span class="tile-meta">{{ activeDays() }} días activos en 4 semanas</span>
+          </div>
+          <p class="tile-value">
+            <app-icon name="flame" [size]="28" /> {{ streak().streak }}
+            <span>{{ streak().streak === 1 ? 'día' : 'días' }}</span>
+          </p>
+          <p class="tile-caption">
+            @if (streak().studiedToday) {
+              Hoy ya estudiaste. ¡Sigue así!
+            } @else if (streak().streak > 0) {
+              Estudia hoy para no perderla.
+            } @else {
+              Estudia hoy para empezar una racha.
+            }
+          </p>
+          <ol class="activity" aria-label="Actividad de las últimas 4 semanas">
+            @for (day of activity(); track day.key) {
+              <li
+                [class.is-active]="day.active"
+                [class.is-today]="day.today"
+                [attr.title]="day.label + (day.active ? ': estudiaste' : ': sin actividad')"
+              >
+                <span class="sr-only"
+                  >{{ day.label }}: {{ day.active ? 'estudiaste' : 'sin actividad' }}</span
+                >
+              </li>
+            }
+          </ol>
+        </section>
+
+        <!-- Vocabulario -->
+        <a class="tile words" routerLink="/progress" aria-labelledby="words-title">
+          <div class="tile-head">
+            <h2 id="words-title" class="tile-title">Tu vocabulario</h2>
+            <app-icon name="chevron-right" [size]="18" />
+          </div>
+          <p class="tile-value">
+            {{ d.overview.counts.learned }}<span>/{{ totalWords() }} aprendidas</span>
+          </p>
+          @if (totalWords() > 0) {
+            <app-segmented-bar compact label="Palabras por estado" [segments]="segments()" />
+          }
+          <p class="tile-caption">
+            {{ d.overview.counts.provisional }} casi aprendidas ·
+            {{ d.overview.counts.difficult }} difíciles · {{ d.overview.counts.new }} nuevas
+          </p>
+        </a>
+      </div>
+
+      <!-- Continuar -->
+      @if (continueSet(); as set) {
+        <section class="panel continue" aria-labelledby="continue-title">
+          <div class="continue-main">
+            <span class="continue-mark"><app-icon name="stack" [size]="22" /></span>
+            <div>
+              <p class="eyebrow-muted">Continuar donde quedaste</p>
+              <h2 id="continue-title" class="continue-title">
+                <a [routerLink]="['/sets', set.id]">{{ set.name }}</a>
+              </h2>
+              <p class="tile-caption">{{ words(set.wordCount) }}</p>
+            </div>
+          </div>
+          @if (set.wordCount > 0) {
+            <div class="continue-actions">
+              <a appButton size="sm" [routerLink]="['/sets', set.id, 'flashcards']">
+                <app-icon name="cards" [size]="16" /> Flashcards
+              </a>
+              <a appButton size="sm" variant="secondary" [routerLink]="['/sets', set.id, 'quiz']">
+                <app-icon name="quiz" [size]="16" /> Cuestionario
+              </a>
+              <a
+                appButton
+                size="sm"
+                variant="ghost"
+                routerLink="/estudiar/emparejar"
+                [queryParams]="{ set: set.id }"
+              >
+                <app-icon name="bolt" [size]="16" /> Emparejar
+              </a>
+            </div>
+          } @else {
+            <a appButton size="sm" variant="secondary" [routerLink]="['/sets', set.id]">
+              <app-icon name="plus" [size]="16" /> Agregar palabras
+            </a>
+          }
+        </section>
+      }
+    }
+  }
+}

@@ -1,0 +1,94 @@
+<header class="page-header">
+  <p class="eyebrow">Elige cómo practicar</p>
+  <h1>Estu<span>diar</span></h1>
+  <p class="description">
+    Todos los modos en un solo lugar. Si no sabes cuál elegir, empieza por el repaso inteligente.
+  </p>
+</header>
+
+@switch (status()) {
+  @case ('loading') {
+    <div class="grid two" aria-busy="true" aria-label="Cargando modos de estudio">
+      @for (item of [1, 2]; track item) {
+        <app-skeleton height="10rem" radius="var(--radius-xl)" />
+      }
+    </div>
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tus modos de estudio"
+      [description]="error()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (totalWords() === 0) {
+      <app-empty-state
+        icon="book"
+        title="Aún no tienes palabras para estudiar"
+        description="Crea un conjunto y agrega vocabulario. Después vuelve aquí y elige cómo practicar."
+      >
+        <a appButton routerLink="/sets">Ir a mis palabras</a>
+      </app-empty-state>
+    } @else {
+      <section aria-labelledby="recommended-title">
+        <h2 id="recommended-title" class="section-title">
+          <span class="step">1</span> Recomendado
+          <span class="section-hint">Usa todo tu vocabulario y la app decide qué toca</span>
+        </h2>
+        <div class="grid two">
+          @for (mode of recommended(); track mode.id) {
+            <app-mode-card [mode]="mode" [featured]="mode.id === 'smart'" />
+          }
+        </div>
+      </section>
+
+      <section aria-labelledby="practice-title">
+        <h2 id="practice-title" class="section-title">
+          <span class="step">2</span> Practica a tu manera
+          <span class="section-hint">Elige las palabras y el modo</span>
+        </h2>
+
+        <div class="scope" role="radiogroup" aria-label="¿Qué palabras quieres practicar?">
+          <button
+            type="button"
+            role="radio"
+            class="chip"
+            [class.is-selected]="scope() === allId"
+            [attr.aria-checked]="scope() === allId"
+            (click)="selectScope(allId)"
+          >
+            <app-icon name="sparkles" [size]="16" /> Todo mi vocabulario
+            <span class="chip-count">{{ totalWords() }}</span>
+          </button>
+          @for (set of sets(); track set.id) {
+            <button
+              type="button"
+              role="radio"
+              class="chip"
+              [class.is-selected]="scope() === set.id"
+              [attr.aria-checked]="scope() === set.id"
+              (click)="selectScope(set.id)"
+            >
+              <app-icon name="stack" [size]="16" /> {{ set.name }}
+              <span class="chip-count">{{ set.wordCount }}</span>
+            </button>
+          }
+        </div>
+
+        <p class="scope-note" aria-live="polite">
+          Practicarás <strong>{{ scopeName() }}</strong> · {{ words(scopeWords()) }}
+        </p>
+
+        <div class="grid three">
+          @for (mode of practiceModes(); track mode.id) {
+            <app-mode-card [mode]="mode" />
+          }
+        </div>
+      </section>
+    }
+  }
+}

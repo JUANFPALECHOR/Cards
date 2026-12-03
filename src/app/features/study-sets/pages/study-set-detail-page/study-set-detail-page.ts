@@ -20,8 +20,12 @@ import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { pluralize } from '../../../../shared/utils/text';
 import { VocabularyPanel } from '../../../vocabulary/components/vocabulary-panel/vocabulary-panel';
+import { writePref } from '../../../../shared/utils/local-prefs';
+import { BOARD_SIZE } from '../../../match-game/domain/match-game';
+import { SetProgress } from '../../components/set-progress/set-progress';
 import { StudySetFormDialog } from '../../components/study-set-form-dialog/study-set-form-dialog';
 import { StudySetsRepository } from '../../data/study-sets.repository';
+import { LAST_SET_PREF, LastSetPref } from '../../models/last-set';
 import { StudySet, StudySetInput } from '../../models/study-set';
 import { StudySetsStore } from '../../state/study-sets.store';
 
@@ -39,6 +43,7 @@ type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error';
     EmptyState,
     VocabularyPanel,
     StudySetFormDialog,
+    SetProgress,
   ],
   templateUrl: './study-set-detail-page.html',
   styleUrl: './study-set-detail-page.scss',
@@ -59,6 +64,9 @@ export class StudySetDetailPage {
   protected readonly error = signal<string | null>(null);
   protected readonly wordCount = signal(0);
   protected readonly wordLabel = computed(() => pluralize(this.wordCount(), 'palabra', 'palabras'));
+
+  protected readonly tab = signal<'words' | 'progress'>('words');
+  protected readonly minMatchWords = BOARD_SIZE;
 
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);
@@ -136,6 +144,8 @@ export class StudySetDetailPage {
       this.set.set(set);
       this.wordCount.set(set.wordCount);
       this.title.setTitle(`${set.name} · English Learning`);
+      // Para «Continuar donde quedaste» en Inicio.
+      writePref<LastSetPref>(LAST_SET_PREF, { id: set.id, name: set.name });
       this.status.set('ready');
     } catch (error) {
       const appError = toAppError(error);

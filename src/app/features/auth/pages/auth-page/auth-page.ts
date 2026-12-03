@@ -141,7 +141,7 @@ export class AuthPage {
       } else {
         await this.auth.signIn({ email, password });
       }
-      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()) ?? '/sets');
+      await this.router.navigateByUrl(safeReturnUrl(this.returnUrl()) ?? '/inicio');
     } catch (error) {
       this.serverError.set(toAppError(error).message);
     } finally {

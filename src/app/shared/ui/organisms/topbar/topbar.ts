@@ -54,6 +54,14 @@ import { NavItem } from '../nav-item';
         </nav>
 
         <div class="actions">
+          @if (email()) {
+            <button type="button" class="search-button" (click)="searchRequested.emit()">
+              <app-icon name="search" [size]="18" />
+              <span class="search-label">Buscar</span>
+              <kbd class="search-kbd">Ctrl K</kbd>
+              <span class="sr-only">(atajo Ctrl+K)</span>
+            </button>
+          }
           <app-theme-toggle />
           @if (email(); as address) {
             <span class="account" [title]="address">{{ address }}</span>
@@ -72,4 +80,5 @@ export class Topbar {
   /** Correo de la cuenta activa; null cuando no hay sesión. */
   readonly email = input<string | null>(null);
   readonly signOutRequested = output<void>();
+  readonly searchRequested = output<void>();
 }

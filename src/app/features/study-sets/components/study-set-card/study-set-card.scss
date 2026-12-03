@@ -226,3 +226,13 @@ app-segmented-bar {
     grid-template-columns: 1fr;
   }
 }
+
+.due {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-top: var(--space-2);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-on-warning-soft);
+}

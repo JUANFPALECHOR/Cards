@@ -60,14 +60,14 @@ describe('AuthPage', () => {
     expect(navigate).toHaveBeenCalledWith('/review');
   });
 
-  it('ignora un returnUrl externo y va a /sets', async () => {
+  it('ignora un returnUrl externo y va a /inicio', async () => {
     const element = create('login', '//sitio.externo');
     type(element, 'Correo', 'ana@correo.com');
     type(element, 'Contraseña', 'secreta123');
 
     await submit(element);
 
-    expect(navigate).toHaveBeenCalledWith('/sets');
+    expect(navigate).toHaveBeenCalledWith('/inicio');
   });
 
   it('muestra los errores de campos vacíos sin llamar al servidor', async () => {
@@ -190,7 +190,7 @@ describe('AuthPage', () => {
     await submit(element);
 
     expect(auth.signUp).toHaveBeenCalledWith({ email: 'ana@correo.com', password: 'secreta123' });
-    expect(navigate).toHaveBeenCalledWith('/sets');
+    expect(navigate).toHaveBeenCalledWith('/inicio');
   });
 
   it('avisa que hay que confirmar el correo cuando el proyecto lo exige', async () => {

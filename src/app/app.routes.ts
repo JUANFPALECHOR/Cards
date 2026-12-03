@@ -21,7 +21,7 @@ const devRoutes: Routes =
     : [];
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'sets' },
+  { path: '', pathMatch: 'full', redirectTo: 'inicio' },
   {
     path: 'login',
     title: pageTitle('Iniciar sesión'),
@@ -43,8 +43,45 @@ export const routes: Routes = [
     canActivate: [authGuard],
     children: [
       {
+        path: 'inicio',
+        title: pageTitle('Inicio'),
+        loadComponent: () =>
+          import('./features/home/pages/home-page/home-page').then((m) => m.HomePage),
+      },
+      {
+        path: 'estudiar',
+        title: pageTitle('Estudiar'),
+        loadComponent: () =>
+          import('./features/study-hub/pages/study-hub-page/study-hub-page').then(
+            (m) => m.StudyHubPage,
+          ),
+      },
+      // Flashcards y cuestionario con todo el vocabulario: mismas páginas, conjunto virtual «todo».
+      {
+        path: 'estudiar/flashcards',
+        title: pageTitle('Flashcards'),
+        data: { setId: 'todo' },
+        loadComponent: () =>
+          import('./features/flashcards/pages/flashcards-page/flashcards-page').then(
+            (m) => m.FlashcardsPage,
+          ),
+      },
+      {
+        path: 'estudiar/cuestionario',
+        title: pageTitle('Cuestionario'),
+        data: { setId: 'todo' },
+        loadComponent: () =>
+          import('./features/quizzes/pages/quiz-page/quiz-page').then((m) => m.QuizPage),
+      },
+      {
+        path: 'estudiar/emparejar',
+        title: pageTitle('Emparejar'),
+        loadComponent: () =>
+          import('./features/match-game/pages/match-page/match-page').then((m) => m.MatchPage),
+      },
+      {
         path: 'sets',
-        title: pageTitle('Mis conjuntos'),
+        title: pageTitle('Mis palabras'),
         loadComponent: () =>
           import('./features/study-sets/pages/study-sets-page/study-sets-page').then(
             (m) => m.StudySetsPage,
@@ -97,12 +134,8 @@ export const routes: Routes = [
             (m) => m.WordProgressPage,
           ),
       },
-      {
-        path: 'match',
-        title: pageTitle('Emparejar'),
-        loadComponent: () =>
-          import('./features/match-game/pages/match-page/match-page').then((m) => m.MatchPage),
-      },
+      // Enlaces antiguos.
+      { path: 'match', redirectTo: 'estudiar/emparejar' },
     ],
   },
   ...devRoutes,

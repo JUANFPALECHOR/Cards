@@ -32,6 +32,18 @@ export class VocabularyRepository {
     return (rows as VocabularyRow[]).map(toVocabularyItem);
   }
 
+  /** Todo el vocabulario del usuario (estudiar con todas las palabras). */
+  async listAll(): Promise<VocabularyItem[]> {
+    await this.session.ensure();
+    const rows = unwrap(
+      await this.supabase
+        .from('vocabulary_items')
+        .select(COLUMNS)
+        .order('created_at', { ascending: true }),
+    );
+    return (rows as VocabularyRow[]).map(toVocabularyItem);
+  }
+
   async create(setId: string, input: VocabularyInput): Promise<VocabularyItem> {
     await this.session.ensure();
     const row = unwrap(

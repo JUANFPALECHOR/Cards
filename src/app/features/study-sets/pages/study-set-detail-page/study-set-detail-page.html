@@ -1,4 +1,4 @@
-<a class="back-link" routerLink="/sets"><app-icon name="arrow-left" [size]="18" /> Mis conjuntos</a>
+<a class="back-link" routerLink="/sets"><app-icon name="arrow-left" [size]="18" /> Mis palabras</a>
 
 @switch (status()) {
   @case ('loading') {
@@ -14,7 +14,7 @@
       title="No encontramos este conjunto"
       description="Puede que se haya eliminado o que el enlace sea incorrecto."
     >
-      <a appButton routerLink="/sets">Ir a mis conjuntos</a>
+      <a appButton routerLink="/sets">Ir a mis palabras</a>
     </app-empty-state>
   }
   @case ('error') {
@@ -56,6 +56,19 @@
           <a appButton variant="secondary" [routerLink]="['/sets', current.id, 'quiz']">
             <app-icon name="quiz" [size]="18" /> Cuestionario
           </a>
+          @if (wordCount() >= minMatchWords) {
+            <a
+              appButton
+              variant="secondary"
+              routerLink="/estudiar/emparejar"
+              [queryParams]="{ set: current.id }"
+            >
+              <app-icon name="bolt" [size]="18" /> Emparejar
+            </a>
+          }
+          <a appButton variant="ghost" routerLink="/estudiar" [queryParams]="{ set: current.id }">
+            Más formas de estudiar <app-icon name="chevron-right" [size]="18" />
+          </a>
         } @else {
           <p class="inline-note">
             <app-icon name="info" [size]="18" /> Agrega al menos una palabra para estudiar con
@@ -64,7 +77,35 @@
         }
       </div>
 
-      <app-vocabulary-panel [setId]="current.id" (countChange)="onCountChange($event)" />
+      <nav class="tabs" aria-label="Secciones del conjunto">
+        <button
+          type="button"
+          class="tab"
+          [class.is-active]="tab() === 'words'"
+          [attr.aria-current]="tab() === 'words' ? 'page' : null"
+          (click)="tab.set('words')"
+        >
+          <app-icon name="book" [size]="18" /> Palabras
+          <span class="tab-count">{{ wordCount() }}</span>
+        </button>
+        <button
+          type="button"
+          class="tab"
+          [class.is-active]="tab() === 'progress'"
+          [attr.aria-current]="tab() === 'progress' ? 'page' : null"
+          (click)="tab.set('progress')"
+        >
+          <app-icon name="chart" [size]="18" /> Avance
+        </button>
+      </nav>
+
+      <!-- Las palabras se mantienen montadas para no recargar la lista al cambiar de pestaña. -->
+      <div [hidden]="tab() !== 'words'">
+        <app-vocabulary-panel [setId]="current.id" (countChange)="onCountChange($event)" />
+      </div>
+      @if (tab() === 'progress') {
+        <app-set-progress [setId]="current.id" />
+      }
 
       <app-study-set-form-dialog
         [open]="editing()"

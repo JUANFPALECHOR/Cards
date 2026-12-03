@@ -14,7 +14,7 @@ import { Button } from '../../shared/ui/atoms/button/button';
       title="No encontramos esta página"
       description="Puede que el enlace sea incorrecto o que el contenido ya no exista."
     >
-      <a appButton routerLink="/sets">Ir a mis conjuntos</a>
+      <a appButton routerLink="/sets">Ir a mis palabras</a>
     </app-empty-state>
   `,
 })

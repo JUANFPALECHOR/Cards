@@ -38,7 +38,7 @@ const COPY: Record<
   },
   mastered: {
     title: 'Dominadas',
-    description: 'Aprendidas y dominadas provisionalmente (falta comprobarlas otro día).',
+    description: 'Aprendidas y casi aprendidas (falta recordarlas otro día).',
     empty: 'Aún no dominas ninguna palabra. Acierta varias veces a lo largo del día.',
     action: 'Repasar aprendidas',
     mode: 'learned',

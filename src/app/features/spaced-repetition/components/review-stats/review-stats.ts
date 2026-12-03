@@ -66,7 +66,7 @@ export class ReviewStats {
         group: 'mastered',
         label: 'Dominadas',
         value: counts.provisional + counts.learned,
-        caption: `${counts.learned} aprendidas · ${counts.provisional} por comprobar`,
+        caption: `${counts.learned} aprendidas · ${counts.provisional} casi aprendidas`,
         icon: 'star',
         tone: 'success',
       },

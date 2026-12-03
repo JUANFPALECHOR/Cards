@@ -1,0 +1,55 @@
+<section class="tile goal" [class.is-reached]="progress().reached" aria-labelledby="goal-title">
+  <div class="tile-head">
+    <h2 id="goal-title" class="tile-title">Meta de hoy</h2>
+    <button
+      type="button"
+      class="tile-link"
+      [attr.aria-expanded]="editingGoal()"
+      (click)="editingGoal.set(!editingGoal())"
+    >
+      Cambiar
+    </button>
+  </div>
+  @if (editingGoal()) {
+    <div class="goal-options" role="group" aria-label="Respuestas por día">
+      @for (option of goalOptions; track option) {
+        <button
+          type="button"
+          class="goal-option"
+          [class.is-selected]="option === goal()"
+          [attr.aria-pressed]="option === goal()"
+          (click)="setGoal(option)"
+        >
+          {{ option }}
+        </button>
+      }
+      <p class="goal-hint">respuestas al día</p>
+    </div>
+  } @else {
+    <div class="goal-body">
+      <svg class="ring" viewBox="0 0 100 100" aria-hidden="true">
+        <circle class="ring-track" cx="50" cy="50" r="42" />
+        <circle
+          class="ring-value"
+          cx="50"
+          cy="50"
+          r="42"
+          [attr.stroke-dasharray]="ringLength"
+          [attr.stroke-dashoffset]="ringOffset()"
+        />
+      </svg>
+      <div class="goal-text">
+        <p class="tile-value">
+          {{ progress().done }}<span>/{{ progress().goal }}</span>
+        </p>
+        <p class="tile-caption">
+          @if (progress().reached) {
+            ¡Meta cumplida! 🎉
+          } @else {
+            Te faltan {{ progress().remaining }} respuestas
+          }
+        </p>
+      </div>
+    </div>
+  }
+</section>

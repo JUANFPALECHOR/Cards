@@ -2,6 +2,7 @@
   title="Progreso"
   description="Calculado con tus respuestas reales en flashcards, cuestionarios y repasos."
 />
+<app-progress-tabs />
 
 @switch (status()) {
   @case ('loading') {
@@ -31,7 +32,7 @@
         title="Aún no hay progreso que mostrar"
         description="Crea un conjunto, agrega vocabulario y estudia: aquí verás tu avance real."
       >
-        <a appButton routerLink="/sets">Ir a mis conjuntos</a>
+        <a appButton routerLink="/sets">Ir a mis palabras</a>
       </app-empty-state>
     } @else if (summary(); as s) {
       <section class="overview" aria-labelledby="overview-title">
@@ -55,10 +56,10 @@
             <p class="figure-value">{{ s.provisionalPercent }}%</p>
             <p class="figure-label">
               <span class="dot" style="background: var(--color-status-provisional)"></span>
-              Dominado provisionalmente
+              Casi aprendido
             </p>
             <p class="figure-caption">
-              {{ words(s.counts.provisional) }} que dominas; falta comprobarlas otro día
+              {{ words(s.counts.provisional) }} que ya aciertas; falta recordarlas otro día
             </p>
           </div>
         </div>
@@ -78,6 +79,17 @@
           <app-icon name="chevron-right" [size]="20" />
         </a>
       </section>
+
+      @if (data(); as d) {
+        <section class="groups" aria-labelledby="groups-title">
+          <h2 id="groups-title" class="sr-only">Grupos de palabras</h2>
+          <app-review-stats
+            class="group-stats"
+            [overview]="d.overview"
+            (selected)="openSheet($event)"
+          />
+        </section>
+      }
 
       <div class="grid">
         <app-stat-tile
@@ -143,7 +155,16 @@
         </section>
       }
 
+      <app-achievements class="panel" [items]="achievements()" />
+
       <app-progress-criteria />
     }
   }
 }
+
+<app-word-group-sheet
+  [group]="sheet()"
+  [words]="sheetWords()"
+  (closed)="sheet.set(null)"
+  (practice)="practice($event)"
+/>

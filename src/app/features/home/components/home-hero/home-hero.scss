@@ -1,0 +1,120 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+// ---------- Acción principal ----------
+.hero {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: center;
+  gap: var(--space-4);
+  overflow: hidden;
+  padding: var(--space-6);
+  border-radius: var(--radius-xl);
+  background:
+    radial-gradient(
+      circle at 85% 50%,
+      color-mix(in srgb, var(--color-primary) 22%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(135deg, var(--color-primary-soft), var(--color-surface));
+  border: 1px solid var(--color-border);
+
+  @include up(md) {
+    grid-template-columns: minmax(0, 1fr) 14rem;
+    padding: var(--space-8) var(--space-10);
+  }
+}
+
+.hero[data-kind='difficult'] {
+  background:
+    radial-gradient(
+      circle at 85% 50%,
+      color-mix(in srgb, var(--color-status-difficult) 16%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(135deg, var(--color-danger-soft), var(--color-surface));
+}
+
+.hero[data-kind='play'],
+.hero[data-kind='done'] {
+  background:
+    radial-gradient(
+      circle at 85% 50%,
+      color-mix(in srgb, var(--color-success) 16%, transparent),
+      transparent 55%
+    ),
+    linear-gradient(135deg, var(--color-success-soft), var(--color-surface));
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  margin-bottom: var(--space-2);
+  color: var(--color-on-primary-soft);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.hero-title {
+  font-size: clamp(1.5rem, 3vw, 2.25rem);
+  letter-spacing: -0.03em;
+  line-height: var(--line-height-tight);
+}
+
+.hero-description {
+  margin-top: var(--space-2);
+  max-width: 46ch;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-lg);
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.hero-art {
+  position: relative;
+  display: none;
+  aspect-ratio: 1;
+
+  @include up(md) {
+    display: block;
+  }
+
+  img {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+    animation: float 6s var(--ease-in-out) infinite alternate;
+  }
+}
+
+.hero-orb {
+  position: absolute;
+  inset: 12%;
+  border-radius: 50%;
+  background: color-mix(in srgb, var(--color-surface) 65%, transparent);
+}
+
+@keyframes float {
+  to {
+    transform: translateY(-6px);
+  }
+}
+
+@include reduced-motion {
+  .hero-art img {
+    animation: none;
+  }
+}

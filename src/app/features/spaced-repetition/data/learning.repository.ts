@@ -70,6 +70,7 @@ export interface QueueEntry {
 /** Palabra del usuario con su estado de aprendizaje (null = nueva). */
 export interface WordEntry {
   readonly itemId: string;
+  readonly setId: string;
   readonly setName: string;
   readonly term: string;
   readonly translation: string;
@@ -78,6 +79,7 @@ export interface WordEntry {
 
 type WordRow = {
   id: string;
+  set_id: string;
   term: string;
   translation: string;
   study_sets: { name: string } | { name: string }[] | null;
@@ -152,13 +154,14 @@ export class LearningRepository {
     const rows = unwrap(
       await this.supabase
         .from('vocabulary_items')
-        .select('id, term, translation, study_sets(name), review_states(*)')
+        .select('id, set_id, term, translation, study_sets(name), review_states(*)')
         .order('created_at', { ascending: true }),
     );
     return ((rows ?? []) as unknown as WordRow[]).map((row) => {
       const state = one(row.review_states);
       return {
         itemId: row.id,
+        setId: row.set_id,
         setName: one(row.study_sets)?.name ?? '',
         term: row.term,
         translation: row.translation,

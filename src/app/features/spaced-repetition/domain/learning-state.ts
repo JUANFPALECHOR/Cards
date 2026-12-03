@@ -27,16 +27,16 @@ export const LEARNING_STATUSES: readonly LearningStatus[] = [
 
 export const LEARNING_STATUS_LABELS: Record<LearningStatus, string> = {
   new: 'Nueva',
-  learning: 'En aprendizaje',
+  learning: 'Aprendiendo',
   difficult: 'Difícil',
-  provisional: 'Dominada provisionalmente',
+  provisional: 'Casi aprendida',
   learned: 'Aprendida',
 };
 
 /** Etiquetas cortas para insignias. */
 export const LEARNING_STATUS_SHORT_LABELS: Record<LearningStatus, string> = {
   ...LEARNING_STATUS_LABELS,
-  provisional: 'Dominada',
+  provisional: 'Casi aprendida',
 };
 
 /** «No la sabía» · «Me costó» · «La sabía». */

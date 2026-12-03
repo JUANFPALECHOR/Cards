@@ -12,7 +12,7 @@ import { LEARNING_CONFIG } from '../../../spaced-repetition/srs-algorithm';
     <details class="criteria">
       <summary>
         <span class="criteria-icon"><app-icon name="info" [size]="20" /></span>
-        <span class="criteria-title">¿Cómo se calcula?</span>
+        <span class="criteria-title">¿Qué significa cada estado y cómo se calcula?</span>
         <app-icon class="criteria-chevron" name="chevron-down" [size]="20" />
       </summary>
 
@@ -24,11 +24,11 @@ import { LEARNING_CONFIG } from '../../../spaced-repetition/srs-algorithm';
             <span>Aún no la has respondido en flashcards, cuestionarios ni repasos.</span>
           </li>
           <li style="--step-color: var(--color-status-learning)">
-            <strong>En aprendizaje</strong>
+            <strong>Aprendiendo</strong>
             <span>La has practicado, pero aún no demuestra suficiente dominio.</span>
           </li>
           <li style="--step-color: var(--color-status-provisional)">
-            <strong>Dominada provisionalmente</strong>
+            <strong>Casi aprendida</strong>
             <span>
               La aciertas varias veces seguidas, separadas por al menos
               {{ config.immediateWindowMinutes }} minutos y a lo largo de

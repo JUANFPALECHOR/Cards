@@ -3,8 +3,11 @@ import {
   Component,
   DestroyRef,
   computed,
+  effect,
   inject,
+  input,
   signal,
+  untracked,
 } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { toAppError } from '../../../../core/supabase/app-error';
@@ -14,6 +17,7 @@ import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { MatchBoard, Selection, Side } from '../../components/match-board/match-board';
+import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
 import { LearningRepository } from '../../../spaced-repetition/data/learning.repository';
 import {
   BOARD_SIZE,
@@ -40,12 +44,20 @@ const WRONG_FEEDBACK_MS = 450;
 @Component({
   selector: 'app-match-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Button, Icon, Skeleton, EmptyState, ProgressBar, MatchBoard],
+  imports: [RouterLink, Button, Icon, Skeleton, EmptyState, ProgressBar, MatchBoard, NextStepCard],
   templateUrl: './match-page.html',
   styleUrl: './match-page.scss',
 })
 export class MatchPage {
+  /** Parámetro de consulta ?set=: juega solo con las palabras de ese conjunto. */
+  readonly set = input<string | undefined>(undefined);
+
   private readonly learning = inject(LearningRepository);
+  protected readonly setName = signal<string | null>(null);
+  protected readonly backLink = computed(() =>
+    this.set() ? ['/sets', this.set()] : ['/estudiar'],
+  );
+  protected readonly backLabel = computed(() => this.setName() ?? 'Estudiar');
 
   protected readonly status = signal<PageStatus>('loading');
   protected readonly error = signal<string | null>(null);
@@ -85,7 +97,10 @@ export class MatchPage {
   private wrongTimeout: ReturnType<typeof setTimeout> | null = null;
 
   constructor() {
-    void this.load();
+    effect(() => {
+      this.set();
+      untracked(() => void this.load());
+    });
     // Si la pestaña o la app pasan a segundo plano, el reloj se detiene.
     const onVisibility = () => (document.hidden ? this.pause() : this.resume());
     document.addEventListener('visibilitychange', onVisibility);
@@ -208,7 +223,12 @@ export class MatchPage {
     this.status.set('loading');
     this.error.set(null);
     try {
-      const words = await this.learning.getWords();
+      const setId = this.set();
+      const all = await this.learning.getWords();
+      const words = setId ? all.filter((word) => word.setId === setId) : all;
+      this.setName.set(setId ? (words[0]?.setName ?? null) : null);
+      this.stopTimer();
+      this.phase.set('intro');
       this.pairs.set(
         playablePairs(
           words.map((word) => ({

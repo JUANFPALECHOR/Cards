@@ -1,9 +1,8 @@
-<a class="back-link" routerLink="/progress"><app-icon name="arrow-left" [size]="18" /> Progreso</a>
-
 <app-page-header
-  title="Avance por palabra"
-  description="Qué ha cumplido cada palabra y qué le falta para dominarla y aprenderla."
+  title="Progreso"
+  description="Qué ha cumplido cada palabra y qué le falta para aprenderla."
 />
+<app-progress-tabs />
 
 @switch (status()) {
   @case ('loading') {
