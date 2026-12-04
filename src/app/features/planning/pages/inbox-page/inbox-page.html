@@ -1,0 +1,199 @@
+<header class="page-header">
+  <p class="eyebrow">Tú decides qué entra</p>
+  <h1>Ban<span>deja</span></h1>
+  <p class="description">
+    Desliza cada palabra nueva: <strong>derecha</strong> para aprenderla ya,
+    <strong>izquierda</strong> para más tarde y <strong>arriba</strong> si ya la sabes.
+  </p>
+</header>
+
+@switch (status()) {
+  @case ('loading') {
+    <app-skeleton height="22rem" radius="var(--radius-xl)" />
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tu bandeja"
+      [description]="error()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    <div class="tally" aria-live="polite">
+      <span class="count"
+        ><strong>{{ deck().length }}</strong> por revisar</span
+      >
+      <span class="count" data-tone="success"
+        ><app-icon name="play" [size]="14" /> {{ tally().now }} aprender ya</span
+      >
+      <span class="count"><app-icon name="clock" [size]="14" /> {{ tally().later }} más tarde</span>
+      <span class="count" data-tone="accent"
+        ><app-icon name="star" [size]="14" /> {{ tally().known }} ya las sabías</span
+      >
+    </div>
+
+    @if (test(); as t) {
+      <section class="test" [attr.data-result]="t.result" aria-labelledby="test-title">
+        @switch (t.result) {
+          @case ('pending') {
+            <h2 id="test-title" class="test-title">¿Seguro? Demuéstralo 😎</h2>
+            <p class="test-prompt">
+              @if (t.reverse) {
+                Escribe en inglés: <strong>{{ t.entry.translation }}</strong>
+              } @else {
+                ¿Qué significa <strong lang="en">{{ t.entry.term }}</strong
+                >?
+              }
+            </p>
+            <form class="test-form" (submit)="check($event)" novalidate>
+              <input
+                #testInput
+                class="input"
+                [attr.lang]="t.reverse ? 'en' : 'es'"
+                autocomplete="off"
+                autocapitalize="off"
+                spellcheck="false"
+                [attr.aria-label]="t.reverse ? 'Palabra en inglés' : 'Significado en español'"
+                [value]="typed()"
+                (input)="onTyped($event)"
+              />
+              <button appButton type="submit" [disabled]="!typed().trim()">Comprobar</button>
+              <button appButton variant="ghost" type="button" (click)="cancelTest()">
+                Mejor no
+              </button>
+            </form>
+          }
+          @case ('passed') {
+            <p class="burst" aria-hidden="true">🎉</p>
+            <h2 id="test-title" class="test-title">¡Crack! Te la sabías</h2>
+            <p class="test-prompt">
+              <strong lang="en">{{ t.entry.term }}</strong> pasa a «Casi aprendida». Mañana te la
+              pregunto una vez para confirmarlo.
+            </p>
+            <button appButton type="button" (click)="closeTest()">Siguiente</button>
+          }
+          @case ('failed') {
+            <p class="burst" aria-hidden="true">💪</p>
+            <h2 id="test-title" class="test-title">Casi…</h2>
+            <p class="test-prompt">
+              Era <strong>{{ t.reverse ? t.entry.term : t.entry.translation }}</strong
+              >. No pasa nada: la puse en «Aprender ya» para que la domines.
+            </p>
+            <button appButton type="button" (click)="closeTest()">Siguiente</button>
+          }
+        }
+      </section>
+    } @else if (current()) {
+      <div class="deck">
+        @for (entry of stack(); track entry.itemId; let last = $last; let i = $index) {
+          @if (last) {
+            <app-inbox-card
+              #top
+              class="layer top"
+              [entry]="entry"
+              [(revealed)]="revealed"
+              (chosen)="decide($event)"
+            />
+          } @else {
+            <app-inbox-card
+              class="layer"
+              [style.--depth]="stack().length - 1 - i"
+              [entry]="entry"
+              [interactive]="false"
+              aria-hidden="true"
+            />
+          }
+        }
+      </div>
+
+      <div class="controls">
+        <button type="button" class="control later" (click)="choose('later')">
+          <app-icon name="clock" [size]="22" />
+          <span>Más tarde</span>
+          <kbd>←</kbd>
+        </button>
+        <button type="button" class="control known" (click)="choose('known')">
+          <app-icon name="star" [size]="22" />
+          <span>Ya la sé</span>
+          <kbd>↑</kbd>
+        </button>
+        <button type="button" class="control now" (click)="choose('now')">
+          <app-icon name="play" [size]="22" />
+          <span>Aprender ya</span>
+          <kbd>→</kbd>
+        </button>
+      </div>
+      <div class="undo-row">
+        <button
+          appButton
+          size="sm"
+          variant="ghost"
+          type="button"
+          [disabled]="!canUndo()"
+          (click)="undo()"
+        >
+          <app-icon name="repeat" [size]="16" /> Deshacer
+        </button>
+      </div>
+    } @else {
+      <app-empty-state
+        tone="success"
+        icon="check"
+        title="¡Bandeja vacía!"
+        [description]="
+          tally().now > 0
+            ? 'Tus palabras de «Aprender ya» van primero en el repaso. ¿Empezamos?'
+            : 'No hay palabras nuevas sin revisar. Cuando agregues más, aparecerán aquí.'
+        "
+      >
+        <a appButton routerLink="/review" [queryParams]="{ mode: 'smart', empezar: 1 }">
+          <app-icon name="play" [size]="18" /> Empezar a aprender
+        </a>
+        <a appButton variant="secondary" routerLink="/inicio">Ir a inicio</a>
+      </app-empty-state>
+    }
+
+    @if (later().length > 0) {
+      <section class="later" aria-labelledby="later-title">
+        <button
+          type="button"
+          class="later-toggle"
+          [attr.aria-expanded]="showLater()"
+          (click)="showLater.set(!showLater())"
+        >
+          <span id="later-title"
+            ><app-icon name="clock" [size]="16" /> Guardadas para más tarde ({{
+              later().length
+            }})</span
+          >
+          <app-icon name="chevron-down" [size]="16" />
+        </button>
+        @if (showLater()) {
+          <ul>
+            @for (entry of later(); track entry.itemId) {
+              <li>
+                <span class="term" lang="en">{{ entry.term }}</span>
+                <span class="meaning">{{ entry.translation }}</span>
+                <button
+                  appButton
+                  size="sm"
+                  variant="ghost"
+                  type="button"
+                  (click)="restore(entry.itemId)"
+                >
+                  Devolver
+                </button>
+              </li>
+            }
+          </ul>
+          <p class="later-note">
+            Estas no entran en el repaso hasta que las devuelvas o las elijas en tu plan de hoy.
+          </p>
+        }
+      </section>
+    }
+  }
+}

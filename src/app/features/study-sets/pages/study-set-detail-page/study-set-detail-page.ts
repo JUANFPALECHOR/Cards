@@ -28,6 +28,7 @@ import { StudySetsRepository } from '../../data/study-sets.repository';
 import { LAST_SET_PREF, LastSetPref } from '../../models/last-set';
 import { StudySet, StudySetInput } from '../../models/study-set';
 import { StudySetsStore } from '../../state/study-sets.store';
+import { PlanningStore } from '../../../planning/state/planning.store';
 
 type DetailStatus = 'loading' | 'ready' | 'not-found' | 'error';
 
@@ -58,8 +59,12 @@ export class StudySetDetailPage {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   private readonly title = inject(Title);
+  private readonly planning = inject(PlanningStore);
 
   protected readonly set = signal<StudySet | null>(null);
+  protected readonly isFocused = computed(
+    () => !!this.set() && this.planning.focus()?.setId === this.set()?.id,
+  );
   protected readonly status = signal<DetailStatus>('loading');
   protected readonly error = signal<string | null>(null);
   protected readonly wordCount = signal(0);
@@ -86,6 +91,16 @@ export class StudySetDetailPage {
   protected onCountChange(count: number): void {
     this.wordCount.set(count);
     this.store.setWordCount(this.setId(), count);
+  }
+
+  protected toggleFocus(setId: string, setName: string): void {
+    if (this.isFocused()) {
+      this.planning.clearFocus();
+      this.toast.success('Quitaste el enfoque de este conjunto.');
+    } else {
+      this.planning.setFocus(setId, setName);
+      this.toast.success(`¡Listo! Esta semana las palabras nuevas de «${setName}» van primero.`);
+    }
   }
 
   protected openEdit(): void {

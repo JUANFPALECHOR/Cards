@@ -1,0 +1,15 @@
+<div class="stage" role="status" aria-live="polite">
+  <div class="book" aria-hidden="true">
+    <span class="emoji">{{ genre().emoji }}</span>
+    <span class="page left"></span>
+    <span class="page right"></span>
+    <span class="quill">✒️</span>
+  </div>
+  <ul class="words" aria-hidden="true">
+    @for (word of words(); track word.itemId; let i = $index) {
+      <li [style.--i]="i" lang="en">{{ word.term }}</li>
+    }
+  </ul>
+  <p class="message">{{ message() }}</p>
+  <p class="note">Suele tardar entre 10 y 25 segundos.</p>
+</div>

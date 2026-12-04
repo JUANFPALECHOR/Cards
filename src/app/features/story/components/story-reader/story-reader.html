@@ -1,0 +1,70 @@
+<article class="story">
+  <header class="cover">
+    <span class="cover-emoji" aria-hidden="true">{{ story().emoji }}</span>
+    <p class="cover-genre">{{ genre().emoji }} {{ genre().label }}</p>
+    <h2 class="cover-title" lang="en">{{ story().title }}</h2>
+    <p class="cover-es">{{ story().titleEs }}</p>
+  </header>
+
+  <div class="pages">
+    @for (paragraph of paragraphs(); track $index; let p = $index) {
+      @if (p < shown()) {
+        <section class="paragraph" [class.is-first]="p === 0">
+          <p class="en" lang="en">
+            @for (segment of paragraph.segments; track $index; let s = $index) {
+              @if (segment.kind === 'word') {
+                <button
+                  type="button"
+                  class="word"
+                  [class.is-open]="active() === p + '-' + s"
+                  [attr.aria-expanded]="active() === p + '-' + s"
+                  (click)="tapWord(p + '-' + s, segment.word.term)"
+                >
+                  {{ segment.text }}
+                  @if (active() === p + '-' + s) {
+                    <span class="bubble" role="status" lang="es">{{
+                      segment.word.translation
+                    }}</span>
+                  }
+                </button>
+              } @else {
+                <span>{{ segment.text }}</span>
+              }
+            }
+          </p>
+          @if (translated().has(p)) {
+            <p class="es">{{ paragraph.es }}</p>
+          }
+          <div class="tools">
+            @if (speech) {
+              <button type="button" class="tool" (click)="listen(paragraph.en)">
+                <app-icon name="volume" [size]="16" /> Escuchar
+              </button>
+            }
+            <button
+              type="button"
+              class="tool"
+              [attr.aria-pressed]="translated().has(p)"
+              (click)="toggleTranslation(p)"
+            >
+              <app-icon name="languages" [size]="16" />
+              {{ translated().has(p) ? 'Ocultar español' : 'Ver en español' }}
+            </button>
+          </div>
+        </section>
+      }
+    }
+  </div>
+
+  <footer class="footer">
+    @if (!done()) {
+      <button type="button" class="next" (click)="next()">
+        Continuar <app-icon name="chevron-right" [size]="20" />
+      </button>
+      <button type="button" class="skip" (click)="showAll()">Mostrar todo</button>
+    } @else {
+      <p class="ready">¿Las encontraste todas? Ahora viene lo bueno…</p>
+      <button type="button" class="next is-final" (click)="finished.emit()">🧩 ¡Al reto!</button>
+    }
+  </footer>
+</article>

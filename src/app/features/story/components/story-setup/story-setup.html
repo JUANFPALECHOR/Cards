@@ -1,0 +1,119 @@
+<form class="setup" (submit)="$event.preventDefault(); submit()" novalidate>
+  <!-- 1. Género -->
+  <fieldset class="block">
+    <legend class="block-title">
+      <span class="num">1</span> Elige el género
+      <button type="button" class="link" (click)="surpriseGenre()">🎲 Al azar</button>
+    </legend>
+    <div class="genres">
+      @for (item of genres; track item.id) {
+        <button
+          type="button"
+          class="genre"
+          [class.is-selected]="genre() === item.id"
+          [attr.aria-pressed]="genre() === item.id"
+          [style.--a]="item.colors[0]"
+          [style.--b]="item.colors[1]"
+          (click)="genre.set(item.id)"
+        >
+          <span class="genre-emoji" aria-hidden="true">{{ item.emoji }}</span>
+          <strong>{{ item.label }}</strong>
+          <span class="genre-tag">{{ item.tagline }}</span>
+        </button>
+      }
+    </div>
+  </fieldset>
+
+  <!-- 2. Palabras -->
+  <fieldset class="block">
+    <legend class="block-title">
+      <span class="num">2</span> Tus palabras
+      <span class="counter" [class.is-ok]="ready()">{{ chosen().length }} / {{ max }}</span>
+    </legend>
+    <p class="hint">Entre {{ min }} y {{ max }}. Aparecerán escondidas en la historia.</p>
+    <ul class="chips chosen">
+      @for (word of chosenWords(); track word.itemId) {
+        <li>
+          <button type="button" class="chip is-on" (click)="remove(word.itemId)">
+            <span lang="en">{{ word.term }}</span>
+            <app-icon name="close" [size]="14" />
+            <span class="sr-only">Quitar</span>
+          </button>
+        </li>
+      } @empty {
+        <li class="hint">Toca palabras de abajo para agregarlas.</li>
+      }
+    </ul>
+    <input
+      class="input search"
+      type="search"
+      placeholder="Buscar más palabras…"
+      aria-label="Buscar palabras"
+      [value]="query()"
+      (input)="onQuery($event)"
+    />
+    <ul class="chips">
+      @for (word of suggestions(); track word.itemId) {
+        <li>
+          <button
+            type="button"
+            class="chip"
+            [disabled]="full()"
+            [title]="word.translation"
+            (click)="add(word.itemId)"
+          >
+            <app-icon name="plus" [size]="14" /> <span lang="en">{{ word.term }}</span>
+          </button>
+        </li>
+      }
+    </ul>
+  </fieldset>
+
+  <!-- 3. Detalles -->
+  <fieldset class="block">
+    <legend class="block-title"><span class="num">3</span> Los detalles</legend>
+    <div class="details">
+      <div class="levels" role="radiogroup" aria-label="Nivel de inglés">
+        @for (item of levels; track item.id) {
+          <button
+            type="button"
+            role="radio"
+            class="level"
+            [class.is-selected]="level() === item.id"
+            [attr.aria-checked]="level() === item.id"
+            (click)="level.set(item.id)"
+          >
+            <strong>{{ item.label }}</strong>
+            <span>{{ item.hint }}</span>
+          </button>
+        }
+      </div>
+      <label class="hero">
+        <span>Protagonista <em>(opcional)</em></span>
+        <input
+          class="input"
+          maxlength="40"
+          placeholder="Tu nombre, tu perro, tu jefe…"
+          [value]="hero()"
+          (input)="onHero($event)"
+        />
+      </label>
+      <label class="twist">
+        <input type="checkbox" [checked]="twist()" (change)="twist.set(!twist())" />
+        <span><strong>🌀 Giro loco</strong> · un final que no te esperas</span>
+      </label>
+    </div>
+  </fieldset>
+
+  <button
+    type="submit"
+    class="cta"
+    [disabled]="!ready()"
+    [style.--a]="selectedGenre().colors[0]"
+    [style.--b]="selectedGenre().colors[1]"
+  >
+    <span aria-hidden="true">{{ selectedGenre().emoji }}</span>
+    {{ ready() ? 'Crear mi historia' : 'Elige al menos ' + min + ' palabras' }}
+    <app-icon name="sparkles" [size]="20" />
+  </button>
+</form>

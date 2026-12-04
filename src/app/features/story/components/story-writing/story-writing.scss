@@ -1,0 +1,169 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.stage {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-5);
+  padding: var(--space-10) var(--space-4);
+  overflow: hidden;
+  border-radius: calc(var(--radius-xl) * 1.4);
+  background:
+    radial-gradient(
+      circle at 50% 0%,
+      color-mix(in srgb, var(--a) 45%, transparent),
+      transparent 60%
+    ),
+    linear-gradient(
+      160deg,
+      color-mix(in srgb, var(--a) 18%, var(--color-surface)),
+      var(--color-surface)
+    );
+  text-align: center;
+}
+
+.book {
+  position: relative;
+  margin-top: var(--space-10);
+  width: 9rem;
+  height: 6rem;
+  perspective: 30rem;
+}
+
+.emoji {
+  position: absolute;
+  top: -2.75rem;
+  left: 50%;
+  font-size: 2.5rem;
+  transform: translateX(-50%);
+  animation: float 2.4s var(--ease-in-out) infinite;
+}
+
+.page {
+  position: absolute;
+  top: 0;
+  width: 50%;
+  height: 100%;
+  border: 2px solid var(--color-border-strong);
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--color-surface) 0 10px,
+    var(--color-surface-sunken) 10px 11px
+  );
+
+  &.left {
+    left: 0;
+    border-radius: var(--radius-md) 0 0 var(--radius-md);
+  }
+
+  &.right {
+    right: 0;
+    border-radius: 0 var(--radius-md) var(--radius-md) 0;
+    transform-origin: left center;
+    animation: flip 1.8s var(--ease-in-out) infinite;
+  }
+}
+
+.quill {
+  position: absolute;
+  right: -1.25rem;
+  bottom: -0.5rem;
+  font-size: 1.75rem;
+  animation: write 0.9s var(--ease-in-out) infinite alternate;
+}
+
+.words {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  max-width: 32rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+
+  li {
+    padding: var(--space-1) var(--space-3);
+    border-radius: var(--radius-full);
+    background: linear-gradient(120deg, var(--a), var(--b));
+    color: #fff;
+    font-weight: var(--font-weight-semibold);
+    animation:
+      enter 600ms var(--ease-out) both,
+      glow 2.4s var(--ease-in-out) infinite;
+    animation-delay: calc(var(--i) * 140ms), calc(var(--i) * 300ms);
+  }
+}
+
+.message {
+  margin: 0;
+  min-height: 1.6em;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  animation: fade 2.2s var(--ease-in-out) infinite;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--font-size-sm);
+  color: var(--color-text-muted);
+}
+
+@include reduced-motion {
+  .emoji,
+  .page.right,
+  .quill,
+  .words li,
+  .message {
+    animation: none;
+  }
+}
+
+@keyframes float {
+  50% {
+    transform: translate(-50%, -8px);
+  }
+}
+
+@keyframes flip {
+  0%,
+  20% {
+    transform: rotateY(0);
+  }
+  60%,
+  100% {
+    transform: rotateY(-170deg);
+  }
+}
+
+@keyframes write {
+  to {
+    transform: translate(-6px, -4px) rotate(-12deg);
+  }
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translateY(20px) scale(0.6);
+  }
+}
+
+@keyframes glow {
+  50% {
+    box-shadow: 0 0 18px color-mix(in srgb, var(--b) 70%, transparent);
+  }
+}
+
+@keyframes fade {
+  0%,
+  100% {
+    opacity: 0.55;
+  }
+  50% {
+    opacity: 1;
+  }
+}

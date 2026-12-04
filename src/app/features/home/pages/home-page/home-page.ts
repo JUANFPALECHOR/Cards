@@ -19,6 +19,8 @@ import { LAST_SET_PREF, LastSetPref } from '../../../study-sets/models/last-set'
 import { StudySet } from '../../../study-sets/models/study-set';
 import { HomeData, HomeRepository } from '../../data/home.repository';
 import { GoalTile } from '../../components/goal-tile/goal-tile';
+import { FocusCard } from '../../../planning/components/focus-card/focus-card';
+import { TodayPlanCard } from '../../../planning/components/today-plan/today-plan';
 import { HomeHero } from '../../components/home-hero/home-hero';
 
 type PageStatus = 'loading' | 'ready' | 'error';
@@ -40,7 +42,18 @@ const dayLabel = new Intl.DateTimeFormat('es', { weekday: 'long', day: 'numeric'
 @Component({
   selector: 'app-home-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Button, Icon, Skeleton, EmptyState, SegmentedBar, HomeHero, GoalTile],
+  imports: [
+    RouterLink,
+    Button,
+    Icon,
+    Skeleton,
+    EmptyState,
+    SegmentedBar,
+    HomeHero,
+    GoalTile,
+    FocusCard,
+    TodayPlanCard,
+  ],
   templateUrl: './home-page.html',
   styleUrl: './home-page.scss',
 })

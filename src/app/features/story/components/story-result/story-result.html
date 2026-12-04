@@ -1,0 +1,54 @@
+<section class="result" aria-labelledby="result-title">
+  <div class="confetti" aria-hidden="true">
+    @for (piece of confetti; track $index) {
+      <span
+        [style.left.%]="piece.left"
+        [style.animation-delay.s]="piece.delay"
+        [style.background]="piece.color"
+        [style.rotate.deg]="piece.rotate"
+      ></span>
+    }
+  </div>
+
+  <div class="stars" role="img" [attr.aria-label]="stars() + ' de 3 estrellas'">
+    @for (star of starList; track star) {
+      <span class="star" [class.is-on]="star <= stars()" [style.--n]="star">★</span>
+    }
+  </div>
+  <h2 id="result-title" class="headline">{{ headline() }}</h2>
+  <p class="subtitle" lang="en">«{{ title() }}»</p>
+
+  <div class="stats">
+    <div class="stat">
+      <strong>{{ points() }}</strong>
+      <span>puntos</span>
+    </div>
+    <div class="stat">
+      <strong>{{ firstTry() }}/{{ results().length }}</strong>
+      <span>palabras a la primera</span>
+    </div>
+    <div class="stat">
+      <strong>{{ quizRight() }}/{{ quizTotal() }}</strong>
+      <span>de comprensión</span>
+    </div>
+  </div>
+
+  <ul class="words">
+    @for (item of results(); track item.word.itemId) {
+      <li [class.is-hard]="!item.firstTry">
+        <app-icon [name]="item.firstTry ? 'check' : 'repeat'" [size]="14" />
+        <span lang="en">{{ item.word.term }}</span>
+        <span class="meaning">{{ item.word.translation }}</span>
+      </li>
+    }
+  </ul>
+  <p class="note">Tus respuestas del reto ya cuentan en tu progreso.</p>
+
+  <div class="actions">
+    <button type="button" class="primary" (click)="again.emit()">
+      <app-icon name="sparkles" [size]="18" /> Otra historia
+    </button>
+    <button type="button" class="secondary" (click)="retry.emit()">Repetir el reto</button>
+    <button type="button" class="secondary" (click)="reread.emit()">Releer</button>
+  </div>
+</section>

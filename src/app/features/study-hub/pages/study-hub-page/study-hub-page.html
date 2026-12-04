@@ -34,6 +34,19 @@
         <a appButton routerLink="/sets">Ir a mis palabras</a>
       </app-empty-state>
     } @else {
+      <a class="story-banner" routerLink="/estudiar/historia">
+        <span class="story-banner-art" aria-hidden="true">🕵️🚀👻</span>
+        <span class="story-banner-text">
+          <span class="story-banner-tag">Nuevo · con IA</span>
+          <strong>Historia con tus palabras</strong>
+          <span
+            >Elige tus palabras y un género: la IA escribe una historia y luego juegas a
+            recuperarlas.</span
+          >
+        </span>
+        <app-icon name="chevron-right" [size]="22" />
+      </a>
+
       <section aria-labelledby="recommended-title">
         <h2 id="recommended-title" class="section-title">
           <span class="step">1</span> Recomendado

@@ -1,0 +1,75 @@
+<app-modal
+  size="md"
+  title="Elige tus palabras de hoy"
+  description="Las que marques van primero en Repasar (hasta 30)."
+  [open]="open()"
+  (closeRequested)="closed.emit()"
+>
+  <div class="toolbar">
+    <input
+      class="input"
+      type="search"
+      placeholder="Buscar en inglés o español…"
+      aria-label="Buscar palabras"
+      [value]="query()"
+      (input)="onSearch($event)"
+    />
+    <div class="filters" role="radiogroup" aria-label="Filtrar por estado">
+      @for (option of filters; track option.id) {
+        <button
+          type="button"
+          role="radio"
+          class="filter"
+          [class.is-selected]="filter() === option.id"
+          [attr.aria-checked]="filter() === option.id"
+          (click)="filter.set(option.id)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+  </div>
+
+  <div class="list">
+    @for (group of groups(); track group.setId) {
+      <section class="group">
+        <label class="group-head">
+          <input type="checkbox" [checked]="groupChecked(group)" (change)="toggleGroup(group)" />
+          <strong>{{ group.setName }}</strong>
+          <span>{{ group.words.length }}</span>
+        </label>
+        <ul>
+          @for (word of group.words; track word.entry.itemId) {
+            <li>
+              <label class="word" [class.is-checked]="isSelected(word.entry.itemId)">
+                <input
+                  type="checkbox"
+                  [checked]="isSelected(word.entry.itemId)"
+                  [disabled]="full() && !isSelected(word.entry.itemId)"
+                  (change)="toggle(word.entry.itemId)"
+                />
+                <span class="term" lang="en">{{ word.entry.term }}</span>
+                <span class="translation">{{ word.entry.translation }}</span>
+                <span class="status" [attr.data-status]="word.status">{{
+                  labels[word.status]
+                }}</span>
+              </label>
+            </li>
+          }
+        </ul>
+      </section>
+    } @empty {
+      <p class="empty">No hay palabras con ese filtro.</p>
+    }
+  </div>
+
+  <div class="footer">
+    <span class="counter" [class.is-full]="full()" aria-live="polite">
+      <app-icon name="check-circle" [size]="16" /> {{ count() }} de {{ max }}
+    </span>
+    <button appButton variant="ghost" type="button" (click)="closed.emit()">Cancelar</button>
+    <button appButton type="button" [disabled]="count() === 0" (click)="save()">
+      Guardar mi plan
+    </button>
+  </div>
+</app-modal>

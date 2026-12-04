@@ -30,6 +30,11 @@
         <app-home-hero [step]="s" />
       }
 
+      @if (totalWords() > 0) {
+        <app-focus-card [words]="d.words" />
+        <app-today-plan [words]="d.words" [sets]="d.sets" />
+      }
+
       <!-- Primeros pasos -->
       @if (showChecklist()) {
         <section class="panel onboarding" aria-labelledby="onboarding-title">

@@ -11,11 +11,15 @@ import {
   mapProviderError,
   parseCompletion,
   parseMnemonic,
+  parseJsonContent,
   parseRequest,
 } from './logic.ts';
+import { buildStoryBody, parseStory } from './story.ts';
 
 export const OPENROUTER_URL = 'https://openrouter.ai/api/v1/chat/completions';
 const PROVIDER_TIMEOUT_MS = 25_000;
+/** Una historia es mucho más larga que una tarjeta: tarda más en escribirse. */
+const STORY_TIMEOUT_MS = 55_000;
 
 export interface HandlerDeps {
   readonly apiKey: string;
@@ -77,7 +81,10 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
     const request = parseRequest(body);
     if (typeof request === 'string') return fail(request);
     if (!deps.allow(user.id)) return fail('rate-limited');
-    const context = request.setId ? await deps.loadSetContext(authorization, request.setId) : null;
+    const context =
+      request.kind !== 'story' && request.setId
+        ? await deps.loadSetContext(authorization, request.setId)
+        : null;
 
     // 3. Una sola llamada al modelo: sin reintentos que puedan cobrarse dos veces.
     const started = Date.now();
@@ -92,11 +99,15 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
           'X-Title': 'English Learning',
         },
         body: JSON.stringify(
-          request.kind === 'mnemonic'
-            ? buildMnemonicBody(request.term, request.translation ?? '', context, config)
-            : buildProviderBody(request.term, context, config),
+          request.kind === 'story'
+            ? buildStoryBody(request, config)
+            : request.kind === 'mnemonic'
+              ? buildMnemonicBody(request.term, request.translation ?? '', context, config)
+              : buildProviderBody(request.term, context, config),
         ),
-        signal: AbortSignal.timeout(PROVIDER_TIMEOUT_MS),
+        signal: AbortSignal.timeout(
+          request.kind === 'story' ? STORY_TIMEOUT_MS : PROVIDER_TIMEOUT_MS,
+        ),
       });
       payload = await response.json().catch(() => null);
     } catch (error) {
@@ -115,7 +126,12 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
       return fail(code);
     }
 
-    const result = request.kind === 'mnemonic' ? parseMnemonic(payload) : parseCompletion(payload);
+    const result =
+      request.kind === 'story'
+        ? storyResult(payload, request.words)
+        : request.kind === 'mnemonic'
+          ? parseMnemonic(payload)
+          : parseCompletion(payload);
     const usage = (payload as { usage?: Record<string, unknown> } | null)?.usage;
     deps.log({
       outcome: typeof result === 'string' ? result : 'completed',
@@ -128,4 +144,9 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
     });
     return typeof result === 'string' ? fail(result) : json(200, result);
   };
+}
+
+function storyResult(payload: unknown, words: Parameters<typeof parseStory>[1]) {
+  const record = parseJsonContent(payload);
+  return typeof record === 'string' ? record : parseStory(record, words);
 }

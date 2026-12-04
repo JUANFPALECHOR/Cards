@@ -1,0 +1,25 @@
+@if (view(); as v) {
+  <section class="focus" aria-labelledby="focus-title">
+    <span class="star" aria-hidden="true"><app-icon name="star" [size]="22" /></span>
+    <div class="main">
+      <p class="eyebrow">Enfoque de la semana · {{ v.daysLabel }}</p>
+      <h2 id="focus-title" class="title">
+        <a [routerLink]="['/sets', v.focus.setId]">{{ v.focus.setName }}</a>
+      </h2>
+      <p class="caption">
+        {{ v.mastered }} de {{ v.total }} dominadas · sus palabras nuevas van primero en Repasar
+      </p>
+      @if (v.total > 0) {
+        <app-segmented-bar compact label="Avance del conjunto en enfoque" [segments]="v.segments" />
+      }
+    </div>
+    <div class="actions">
+      <a appButton size="sm" routerLink="/review" [queryParams]="{ mode: 'smart', empezar: 1 }">
+        <app-icon name="play" [size]="16" /> Repasar
+      </a>
+      <button appButton size="sm" variant="ghost" type="button" (click)="planning.clearFocus()">
+        Quitar enfoque
+      </button>
+    </div>
+  </section>
+}

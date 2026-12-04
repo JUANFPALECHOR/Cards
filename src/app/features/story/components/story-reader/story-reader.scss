@@ -1,0 +1,213 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+.story {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: calc(var(--radius-xl) * 1.4);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-lg);
+}
+
+.cover {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-1);
+  padding: var(--space-10) var(--space-6) var(--space-8);
+  background:
+    radial-gradient(circle at 20% 20%, rgb(255 255 255 / 25%), transparent 40%),
+    linear-gradient(135deg, var(--a), var(--b));
+  color: #fff;
+  text-align: center;
+}
+
+.cover-emoji {
+  font-size: 4rem;
+  line-height: 1;
+  filter: drop-shadow(0 6px 12px rgb(0 0 0 / 30%));
+  animation: bob 3s var(--ease-in-out) infinite;
+}
+
+.cover-genre {
+  margin: var(--space-2) 0 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  opacity: 0.85;
+}
+
+.cover-title {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.75rem, 5vw, 2.6rem);
+  line-height: var(--line-height-tight);
+}
+
+.cover-es {
+  margin: 0;
+  font-style: italic;
+  opacity: 0.85;
+}
+
+.pages {
+  display: grid;
+  gap: var(--space-6);
+  padding: var(--space-8) clamp(var(--space-4), 5vw, var(--space-10));
+}
+
+.paragraph {
+  animation: reveal 600ms var(--ease-out);
+}
+
+.en {
+  margin: 0;
+  font-family: Georgia, 'Times New Roman', serif;
+  font-size: clamp(1.1rem, 2.4vw, 1.3rem);
+  line-height: 1.75;
+
+  .is-first > &::first-letter {
+    float: left;
+    margin: 0.1em 0.12em 0 0;
+    font-size: 3.4em;
+    line-height: 0.8;
+    color: var(--b);
+  }
+}
+
+.word {
+  position: relative;
+  padding: 0 0.15em;
+  border: 0;
+  border-radius: 0.3em;
+  background: linear-gradient(
+    120deg,
+    color-mix(in srgb, var(--a) 22%, transparent),
+    color-mix(in srgb, var(--b) 22%, transparent)
+  );
+  box-shadow: inset 0 -2px 0 var(--b);
+  color: inherit;
+  font: inherit;
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+
+  &.is-open {
+    background: linear-gradient(120deg, var(--a), var(--b));
+    color: #fff;
+  }
+}
+
+.bubble {
+  position: absolute;
+  bottom: calc(100% + 0.5rem);
+  left: 50%;
+  z-index: 2;
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--color-text);
+  color: var(--color-surface);
+  font-family: var(--font-sans);
+  font-size: var(--font-size-sm);
+  white-space: nowrap;
+  transform: translateX(-50%);
+  animation: reveal 200ms var(--ease-out);
+}
+
+.es {
+  margin: var(--space-2) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--b);
+  color: var(--color-text-muted);
+  font-style: italic;
+}
+
+.tools {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin-top: var(--space-2);
+}
+
+.tool,
+.skip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--color-text-muted);
+  font: inherit;
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+
+  @include hover {
+    background: var(--color-surface-sunken);
+    color: var(--color-text);
+  }
+}
+
+.footer {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  padding: 0 var(--space-6) var(--space-8);
+}
+
+.ready {
+  margin: 0;
+  font-weight: var(--font-weight-semibold);
+}
+
+.next {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-8);
+  border: 0;
+  border-radius: var(--radius-full);
+  background: linear-gradient(120deg, var(--a), var(--b));
+  color: #fff;
+  font: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  cursor: pointer;
+  box-shadow: var(--shadow-md);
+
+  &.is-final {
+    animation: pulse 1.6s var(--ease-in-out) infinite;
+  }
+}
+
+@include reduced-motion {
+  .cover-emoji,
+  .paragraph,
+  .next.is-final {
+    animation: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+    filter: blur(4px);
+  }
+}
+
+@keyframes bob {
+  50% {
+    transform: translateY(-6px) rotate(-4deg);
+  }
+}
+
+@keyframes pulse {
+  50% {
+    transform: scale(1.06);
+  }
+}

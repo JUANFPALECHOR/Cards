@@ -102,6 +102,18 @@ export const routes: Routes = [
           ),
       },
       {
+        path: 'bandeja',
+        title: pageTitle('Bandeja'),
+        loadComponent: () =>
+          import('./features/planning/pages/inbox-page/inbox-page').then((m) => m.InboxPage),
+      },
+      {
+        path: 'estudiar/historia',
+        title: pageTitle('Historia con tus palabras'),
+        loadComponent: () =>
+          import('./features/story/pages/story-page/story-page').then((m) => m.StoryPage),
+      },
+      {
         path: 'sets',
         title: pageTitle('Mis palabras'),
         loadComponent: () =>

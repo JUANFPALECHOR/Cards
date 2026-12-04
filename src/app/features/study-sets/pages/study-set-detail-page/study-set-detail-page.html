@@ -39,6 +39,22 @@
           <p class="meta">{{ wordLabel() }}</p>
         </div>
         <div class="manage">
+          <button
+            appButton
+            size="sm"
+            [variant]="isFocused() ? 'primary' : 'secondary'"
+            type="button"
+            [attr.aria-pressed]="isFocused()"
+            [title]="
+              isFocused()
+                ? 'Sus palabras nuevas van primero en Repasar. Pulsa para quitar el enfoque.'
+                : 'Durante 7 días sus palabras nuevas irán primero en Repasar.'
+            "
+            (click)="toggleFocus(current.id, current.name)"
+          >
+            <app-icon name="star" [size]="16" />
+            {{ isFocused() ? 'En enfoque' : 'Enfocar esta semana' }}
+          </button>
           <button appIconButton label="Editar conjunto" (click)="openEdit()">
             <app-icon name="edit" />
           </button>

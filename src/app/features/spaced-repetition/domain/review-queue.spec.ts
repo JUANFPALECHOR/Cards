@@ -3,6 +3,7 @@ import { LearningState, TrackedStatus, applyAttempt } from './learning-state';
 import {
   buildDifficultQueue,
   buildLearnedQueue,
+  buildPlanQueue,
   buildSmartQueue,
   isStruggling,
 } from './review-queue';
@@ -96,5 +97,30 @@ describe('colas de Repasar', () => {
       20,
     );
     expect(ids(queue)).toEqual(['pronto', 'tarde']);
+  });
+});
+
+describe('buildPlanQueue', () => {
+  it('calienta con las pendientes más urgentes y luego van todas las del plan', () => {
+    const now = new Date('2026-12-04T12:00:00Z');
+    const due = (itemId: string, status: TrackedStatus, difficulty = 0) => ({
+      itemId,
+      state: {
+        status,
+        difficulty,
+        dueAt: new Date('2026-12-04T10:00:00Z'),
+      } as unknown as LearningState,
+    });
+    const candidates = [due('l', 'learning'), due('d', 'difficult', 60), due('p', 'learning')];
+    const planned: { itemId: string; state: LearningState | null }[] = [
+      { itemId: 'p', state: null },
+      { itemId: 'x', state: null },
+    ];
+    // Calentamiento de 1: la difícil; «p» no se repite porque ya está en el plan.
+    expect(buildPlanQueue(planned, candidates, now, 1).map((item) => item.itemId)).toEqual([
+      'd',
+      'p',
+      'x',
+    ]);
   });
 });

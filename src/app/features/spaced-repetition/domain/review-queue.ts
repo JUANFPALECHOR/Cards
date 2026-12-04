@@ -60,6 +60,24 @@ export function buildSmartQueue<T extends QueueCandidate>(
   return interleave(dueTaken, newTaken, NEW_EVERY);
 }
 
+/**
+ * «Mi plan de hoy»: un calentamiento con las pendientes más urgentes (para que no se olviden) y
+ * después todas las palabras que elegiste, estén o no pendientes.
+ */
+export function buildPlanQueue<T extends QueueCandidate & { readonly itemId: string }>(
+  planned: readonly T[],
+  candidates: readonly T[],
+  now: Date,
+  warmUp: number,
+): T[] {
+  const ids = new Set(planned.map((item) => item.itemId));
+  const warm = candidates
+    .filter((item) => item.state !== null && isDue(item.state, now) && !ids.has(item.itemId))
+    .sort((a, b) => comparePriority(a.state!, b.state!))
+    .slice(0, Math.max(warmUp, 0));
+  return [...warm, ...planned];
+}
+
 /** ¿Es una palabra con la que el usuario tiene problemas? */
 export function isStruggling(state: LearningState | null): boolean {
   if (!state) return false;

@@ -65,20 +65,22 @@ Navegación principal: **Inicio · Estudiar · Mis palabras · Progreso**. Adem�
 pantalla: botón flotante **+ Palabra** (elige el conjunto en el mismo diálogo) y búsqueda rápida
 con **Ctrl+K / ⌘K** (pantallas, conjuntos y palabras).
 
-| Ruta                                                                            | Pantalla                                                        |
-| ------------------------------------------------------------------------------- | --------------------------------------------------------------- |
-| `/login`, `/registro`                                                           | Acceso (públicas)                                               |
-| `/inicio` (inicio)                                                              | Qué estudiar hoy: recomendación, meta diaria, racha, continuar  |
-| `/estudiar` (`?set=`)                                                           | Lanzador de todos los modos: elige palabras y modo              |
-| `/estudiar/flashcards`, `/estudiar/cuestionario`                                | Flashcards y cuestionario con todo el vocabulario               |
-| `/estudiar/emparejar` (`?set=`)                                                 | Juego de emparejar (todo o un conjunto)                         |
-| `/estudiar/ahorcado`, `/estudiar/lluvia`, `/estudiar/verdadero-falso` (`?set=`) | Juegos rápidos (no cambian el progreso; récord en el navegador) |
-| `/sets`                                                                         | Mis palabras (conjuntos)                                        |
-| `/sets/:setId`                                                                  | Conjunto: pestañas Palabras y Avance                            |
-| `/sets/:setId/flashcards`                                                       | Flashcards de un conjunto                                       |
-| `/sets/:setId/quiz`                                                             | Cuestionario                                                    |
-| `/review` (`?mode=`, `?empezar=1`)                                              | Repaso inteligente / Mis dificultades / Aprendidas              |
-| `/progress`, `/progress/words`                                                  | Progreso (resumen, grupos, logros) y avance por palabra         |
+| Ruta                                                                            | Pantalla                                                            |
+| ------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| `/login`, `/registro`                                                           | Acceso (públicas)                                                   |
+| `/inicio` (inicio)                                                              | Qué estudiar hoy: recomendación, meta diaria, racha, continuar      |
+| `/estudiar` (`?set=`)                                                           | Lanzador de todos los modos: elige palabras y modo                  |
+| `/estudiar/flashcards`, `/estudiar/cuestionario`                                | Flashcards y cuestionario con todo el vocabulario                   |
+| `/estudiar/emparejar` (`?set=`)                                                 | Juego de emparejar (todo o un conjunto)                             |
+| `/estudiar/ahorcado`, `/estudiar/lluvia`, `/estudiar/verdadero-falso` (`?set=`) | Juegos rápidos (no cambian el progreso; récord en el navegador)     |
+| `/estudiar/historia` (`?plan=1`)                                                | Historia con tus palabras (IA) y su reto                            |
+| `/bandeja`                                                                      | Bandeja: decide qué palabras nuevas aprender ya                     |
+| `/sets`                                                                         | Mis palabras (conjuntos)                                            |
+| `/sets/:setId`                                                                  | Conjunto: pestañas Palabras y Avance                                |
+| `/sets/:setId/flashcards`                                                       | Flashcards de un conjunto                                           |
+| `/sets/:setId/quiz`                                                             | Cuestionario                                                        |
+| `/review` (`?mode=`, `?empezar=1`)                                              | Mi plan de hoy / Repaso inteligente / Mis dificultades / Aprendidas |
+| `/progress`, `/progress/words`                                                  | Progreso (resumen, grupos, logros) y avance por palabra             |
 
 Estados de una palabra: **Nueva → Aprendiendo → Casi aprendida → Aprendida** (más **Difícil**).
 
@@ -91,6 +93,31 @@ letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se regi
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y
 su significado. Si ya hay uno guardado en las notas (línea `💡 Truco: …`) se muestra sin gastar IA.
 Guardarlo solo cambia las notas de esa palabra.
+
+**Qué aprender y cuándo (planificación).** Todo se guarda en el navegador, por usuario
+(`features/planning`); no hay migraciones y borrarlo nunca afecta el progreso:
+
+- **Plan de hoy** (Inicio): eliges palabras sueltas (hasta 30), un conjunto (lo que más le falta) o
+  «Sorpréndeme» (8, mitad nuevas). En Repasar aparece el modo **Mi plan de hoy**: un calentamiento con
+  hasta 5 pendientes urgentes y luego todas las elegidas, estén o no pendientes. Caduca al cambiar de día.
+- **Bandeja** (`/bandeja`): cada palabra nueva se desliza a la derecha (**Aprender ya**), a la
+  izquierda (**Más tarde**: no entra al repaso hasta devolverla) o hacia arriba (**Ya la sé**: si la
+  escribes bien pasa a «Casi aprendida» y se comprueba al día siguiente; si fallas, va a «Aprender
+  ya»). Teclas ← ↑ → y Z para deshacer.
+- **Enfoque de la semana**: desde un conjunto («Enfocar esta semana») o desde el plan; durante 7 días
+  sus palabras nuevas van primero.
+- **Orden y ritmo de las nuevas** (Repasar → «Palabras nuevas»): nuevas por día (5–30) y orden
+  (mezcladas por conjunto —por defecto, para que un conjunto nuevo no quede detrás de los viejos—,
+  más antiguas, más recientes o al azar), con el pronóstico de cuándo llegan las que esperan.
+  Prioridad: plan → «Aprender ya» → enfoque → orden elegido.
+
+**Historia con tus palabras (IA).** Eliges de 3 a 10 palabras, un género (misterio, terror,
+telenovela…), nivel (A2–B2), protagonista opcional y «giro loco». `complete-vocabulary`
+(`kind: "story"`) escribe 3–5 párrafos con cada palabra marcada `{{así}}`, su traducción y 3
+preguntas de comprensión. Se lee como novela visual (toca una palabra para ver su significado; audio
+con la voz del navegador, sin ElevenLabs), luego un reto para devolver cada palabra a su hueco y las
+preguntas. Cada palabra del reto se registra como práctica (a la primera = La sabía). Las historias se
+guardan en el navegador (las 12 últimas): releerlas o repetir el reto no gasta IA.
 La meta diaria y el último conjunto abierto se recuerdan solo en el navegador (`localStorage`).
 
 Todas las rutas salvo `/login` y `/registro` exigen sesión: sin ella se redirige a `/login`
@@ -189,8 +216,10 @@ bajo. No se inventó ningún intento.
 ### Repasar
 
 - **Repaso inteligente** (recomendado): pendientes por prioridad (difíciles, en aprendizaje, por
-  verificar, aprendidas) intercaladas con hasta 20 nuevas; máx. 40 tarjetas, con al menos un cuarto
-  reservado a nuevas.
+  verificar, aprendidas) intercaladas con las nuevas que te queden hoy (límite diario ajustable, 15
+  por defecto) en el orden del planificador; máx. 40 tarjetas, con al menos un cuarto reservado a
+  nuevas.
+- **Mi plan de hoy** (si armaste uno): calentamiento de pendientes urgentes y tus palabras elegidas.
 - **Mis dificultades**: difíciles y palabras con fallos, aunque no estén pendientes (máx. 20).
 - **Aprendidas**: palabras con retención comprobada, las más próximas primero.
 - `?mode=difficult` abre directamente un modo.

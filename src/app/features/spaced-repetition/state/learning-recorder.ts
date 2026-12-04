@@ -15,6 +15,7 @@ import {
   PracticeSource,
   RecordResult,
 } from '../data/learning.repository';
+import { promoteKnownWord } from '../domain/known-word';
 import { LEARNING_CONFIG } from '../srs-algorithm';
 
 export interface AttemptRequest {
@@ -24,6 +25,8 @@ export interface AttemptRequest {
   readonly direction: StudyDirection;
   readonly source: PracticeSource;
   readonly mode: PracticeMode;
+  /** «Ya la sé» de la Bandeja: una palabra nueva escrita bien pasa a «Casi aprendida». */
+  readonly known?: boolean;
 }
 
 /** Recalcular tras un conflicto (otra pestaña escribió antes) como máximo estas veces. */
@@ -87,11 +90,15 @@ export class LearningRecorder {
       : await this.repository.getState(request.itemId);
 
     for (let tries = 0; tries < MAX_TRIES; tries++) {
-      const outcome = applyAttempt(
+      const applied = applyAttempt(
         previous,
         { grade: request.grade, kind: request.kind, direction: request.direction, at },
         this.config,
       );
+      const outcome =
+        request.known && !previous && request.grade !== 'again'
+          ? { ...applied, state: promoteKnownWord(applied.state, at, this.config) }
+          : applied;
       const result = await this.send(request, attemptId, previous, outcome.state);
       if (result === 'recorded') {
         this.known.set(request.itemId, outcome.state);

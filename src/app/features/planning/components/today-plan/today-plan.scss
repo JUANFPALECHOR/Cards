@@ -1,0 +1,215 @@
+@use 'mixins' as *;
+
+.plan {
+  position: relative;
+  display: grid;
+  gap: var(--space-4);
+  overflow: hidden;
+  padding: var(--space-5);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  box-shadow: var(--shadow-sm);
+
+  &.has-plan {
+    border-color: color-mix(in srgb, var(--color-primary) 40%, var(--color-border));
+  }
+}
+
+.glow {
+  position: absolute;
+  inset: -40% -10% auto auto;
+  width: 18rem;
+  height: 18rem;
+  border-radius: 50%;
+  background: radial-gradient(circle, var(--color-primary-soft), transparent 70%);
+  pointer-events: none;
+}
+
+.head {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.head-actions {
+  display: flex;
+  gap: var(--space-1);
+}
+
+.eyebrow {
+  margin: 0;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semibold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  color: var(--color-primary);
+}
+
+.title {
+  margin: var(--space-1) 0 0;
+  font-size: var(--font-size-xl);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.caption {
+  margin: var(--space-1) 0 0;
+  color: var(--color-text-muted);
+}
+
+.bar {
+  height: 0.6rem;
+  overflow: hidden;
+  border-radius: var(--radius-full);
+  background: var(--color-surface-sunken);
+
+  span {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, var(--color-primary), var(--color-success));
+    transition: width var(--duration-base) var(--ease-out);
+  }
+}
+
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid var(--color-border-strong);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-medium);
+
+  &.is-done {
+    border-color: transparent;
+    background: var(--color-success-soft);
+    color: var(--color-on-success-soft);
+  }
+}
+
+.actions,
+.set-chooser {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.options {
+  position: relative;
+  display: grid;
+  gap: var(--space-2);
+
+  @include up(sm) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.option {
+  display: grid;
+  align-content: start;
+  justify-items: start;
+  gap: var(--space-1);
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  background: var(--color-surface);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform var(--duration-fast) var(--ease-out),
+    border-color var(--duration-fast) var(--ease-out);
+
+  span:last-child {
+    font-size: var(--font-size-sm);
+    color: var(--color-text-muted);
+  }
+
+  &.is-open {
+    border-color: var(--color-primary);
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+
+  &:not(:disabled) {
+    @include hover {
+      transform: translateY(-2px);
+      border-color: var(--color-primary);
+    }
+  }
+}
+
+.option-icon {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  margin-bottom: var(--space-1);
+  border-radius: var(--radius-md);
+
+  @each $tone in primary, info, accent {
+    &[data-tone='#{$tone}'] {
+      background: var(--color-#{$tone}-soft);
+      color: var(--color-on-#{$tone}-soft);
+    }
+  }
+}
+
+.set-select {
+  flex: 1 1 14rem;
+}
+
+.focus-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-sm);
+  cursor: pointer;
+}
+
+.inbox {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--color-info-soft);
+  color: var(--color-on-info-soft);
+  font-size: var(--font-size-sm);
+  text-decoration: none;
+
+  span:nth-child(2) {
+    flex: 1;
+  }
+}
+
+.inbox-count {
+  display: grid;
+  place-items: center;
+  min-width: 2rem;
+  height: 2rem;
+  padding: 0 var(--space-1-5);
+  border-radius: var(--radius-full);
+  background: var(--color-info);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-bold);
+}

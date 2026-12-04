@@ -136,7 +136,7 @@ test('valida la entrada y el límite por usuario antes de gastar', async () => {
 
   assert.equal((await ok.handler(request('{'))).status, 400);
   assert.equal((await ok.handler(request({ term: 'a'.repeat(101) }))).status, 400);
-  assert.equal((await ok.handler(request({ term: 'a', pad: 'x'.repeat(2000) }))).status, 400);
+  assert.equal((await ok.handler(request({ term: 'a', pad: 'x'.repeat(5000) }))).status, 400);
   assert.equal((await limited.handler(request())).status, 429);
   assert.equal(ok.calls.length + limited.calls.length, 0);
 });

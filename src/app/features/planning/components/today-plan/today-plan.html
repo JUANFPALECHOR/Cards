@@ -1,0 +1,124 @@
+<section class="plan" [class.has-plan]="planning.plan()" aria-labelledby="plan-title">
+  <span class="glow" aria-hidden="true"></span>
+
+  @if (planning.plan(); as plan) {
+    <div class="head">
+      <div>
+        <p class="eyebrow">Tu plan de hoy · {{ plan.label }}</p>
+        <h2 id="plan-title" class="title">
+          {{ doneCount() }} de {{ planWords().length }} practicadas
+        </h2>
+      </div>
+      <div class="head-actions">
+        <button appButton size="sm" variant="ghost" type="button" (click)="openPicker()">
+          <app-icon name="edit" [size]="16" /> Cambiar
+        </button>
+        <button appButton size="sm" variant="ghost" type="button" (click)="planning.clearPlan()">
+          Quitar
+        </button>
+      </div>
+    </div>
+
+    <div
+      class="bar"
+      role="progressbar"
+      aria-label="Avance del plan de hoy"
+      [attr.aria-valuenow]="percent()"
+      aria-valuemin="0"
+      aria-valuemax="100"
+    >
+      <span [style.width.%]="percent()"></span>
+    </div>
+
+    <ul class="chips">
+      @for (item of planWords(); track item.word.itemId) {
+        <li class="chip" [class.is-done]="item.done" [attr.title]="item.word.translation">
+          @if (item.done) {
+            <app-icon name="check" [size]="14" />
+          }
+          <span lang="en">{{ item.word.term }}</span>
+        </li>
+      }
+    </ul>
+
+    <div class="actions">
+      <a appButton routerLink="/review" [queryParams]="{ mode: 'plan', empezar: 1 }">
+        <app-icon name="play" [size]="18" />
+        {{ doneCount() === 0 ? 'Empezar mi plan' : 'Seguir con mi plan' }}
+      </a>
+      <a appButton variant="secondary" routerLink="/estudiar/historia" [queryParams]="{ plan: 1 }">
+        <app-icon name="book" [size]="18" /> Historia con estas palabras
+      </a>
+    </div>
+  } @else {
+    <div class="head">
+      <div>
+        <p class="eyebrow">Tú decides</p>
+        <h2 id="plan-title" class="title">¿Qué quieres aprender hoy?</h2>
+        <p class="caption">Las palabras que elijas van primero en tu repaso de hoy.</p>
+      </div>
+    </div>
+
+    <div class="options">
+      <button type="button" class="option" (click)="openPicker()">
+        <span class="option-icon" data-tone="primary"><app-icon name="check-circle" /></span>
+        <strong>Elegir palabras</strong>
+        <span>Una por una, hasta {{ maxWords }}</span>
+      </button>
+      <button
+        type="button"
+        class="option"
+        [class.is-open]="choosingSet()"
+        [attr.aria-expanded]="choosingSet()"
+        [disabled]="selectableSets().length === 0"
+        (click)="toggleSetChooser()"
+      >
+        <span class="option-icon" data-tone="info"><app-icon name="stack" /></span>
+        <strong>Un conjunto</strong>
+        <span>Lo que más te falta de él</span>
+      </button>
+      <button type="button" class="option" (click)="surprise()">
+        <span class="option-icon" data-tone="accent"><app-icon name="sparkles" /></span>
+        <strong>Sorpréndeme</strong>
+        <span>{{ wordsLabel(surpriseCount) }} de todo un poco</span>
+      </button>
+    </div>
+
+    @if (choosingSet()) {
+      <div class="set-chooser">
+        <label class="set-select">
+          <span class="sr-only">Conjunto</span>
+          <select class="input" [value]="chosenSet()" (change)="onSetChange($event)">
+            @for (set of selectableSets(); track set.id) {
+              <option [value]="set.id">{{ set.name }} ({{ set.wordCount }})</option>
+            }
+          </select>
+        </label>
+        <label class="focus-check">
+          <input type="checkbox" [checked]="focusWeek()" (change)="focusWeek.set(!focusWeek())" />
+          <span><app-icon name="star" [size]="14" /> Enfocarlo toda la semana</span>
+        </label>
+        <button appButton size="sm" type="button" (click)="planSet()">Listo</button>
+      </div>
+    }
+  }
+
+  @if (inbox() > 0) {
+    <a class="inbox" routerLink="/bandeja">
+      <span class="inbox-count">{{ inbox() }}</span>
+      <span
+        ><strong>Bandeja de entrada</strong> · {{ wordsLabel(inbox()) }} nuevas sin revisar: decide
+        cuáles aprender ya</span
+      >
+      <app-icon name="chevron-right" [size]="18" />
+    </a>
+  }
+</section>
+
+<app-word-picker
+  [open]="pickerOpen()"
+  [words]="words()"
+  [initial]="planning.planIds()"
+  (closed)="pickerOpen.set(false)"
+  (picked)="onPicked($event)"
+/>

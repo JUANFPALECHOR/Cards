@@ -34,16 +34,16 @@ import { StudyCard } from '../../../flashcards/models/study-card';
 import { ReviewCompanion } from '../../components/review-companion/review-companion';
 import { NextStep } from '../../../study-hub/domain/next-step';
 import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
+import { NewWordsSettings } from '../../../planning/components/new-words-settings/new-words-settings';
+import { PLAN_WARM_UP, inboxOf, orderNewWords } from '../../../planning/domain/planning';
+import { PlanningStore } from '../../../planning/state/planning.store';
 import { LearningOverview, LearningRepository, QueueEntry } from '../../data/learning.repository';
-import {
-  MAX_DIFFICULT_CARDS,
-  MAX_REVIEW_CARDS,
-  NEW_ITEMS_PER_REVIEW,
-} from '../../domain/learning-config';
+import { MAX_DIFFICULT_CARDS, MAX_REVIEW_CARDS } from '../../domain/learning-config';
 import {
   ReviewMode,
   buildDifficultQueue,
   buildLearnedQueue,
+  buildPlanQueue,
   buildSmartQueue,
 } from '../../domain/review-queue';
 import { LearningRecorder } from '../../state/learning-recorder';
@@ -51,8 +51,12 @@ import { SessionGains } from '../../state/session-gains';
 
 type PageStatus = 'loading' | 'ready' | 'error';
 type Phase = 'setup' | 'session' | 'summary';
+/** Los modos de la base de datos más «Mi plan de hoy» (las palabras que elegiste). */
+type PageMode = ReviewMode | 'plan';
 
-const MODES: readonly ReviewMode[] = ['smart', 'difficult', 'learned'];
+const MODES: readonly PageMode[] = ['plan', 'smart', 'difficult', 'learned'];
+/** Se piden todas las nuevas: el orden y el límite diario los decide el planificador. */
+const NEW_FETCH_LIMIT = 500;
 
 /**
  * Repasar, con tres modos:
@@ -76,6 +80,7 @@ const MODES: readonly ReviewMode[] = ['smart', 'difficult', 'learned'];
     SegmentedControl,
     FlashcardSession,
     NextStepCard,
+    NewWordsSettings,
     SessionSummary,
     StudySetup,
   ],
@@ -91,14 +96,22 @@ export class ReviewPage {
   private readonly learning = inject(LearningRepository);
   private readonly recorder = inject(LearningRecorder);
   private readonly toast = inject(ToastService);
+  protected readonly planning = inject(PlanningStore);
 
   protected readonly status = signal<PageStatus>('loading');
   protected readonly error = signal<string | null>(null);
   protected readonly overview = signal<LearningOverview | null>(null);
   protected readonly candidates = signal<readonly QueueEntry[]>([]);
-  protected readonly selectedMode = linkedSignal<ReviewMode>(() => parseMode(this.mode()));
+  /** Sin ?mode=, si hay un plan para hoy se abre ese modo. */
+  protected readonly selectedMode = linkedSignal<PageMode>(() =>
+    parseMode(this.mode(), this.planning.plan() !== null),
+  );
   /** Modo de los candidatos cargados (evita mostrar una cola de otro modo mientras carga). */
-  private readonly loadedMode = signal<ReviewMode | null>(null);
+  private readonly loadedMode = signal<PageMode | null>(null);
+  /** Palabras del plan de hoy con su estado (solo en el modo plan). */
+  private readonly planned = signal<readonly QueueEntry[]>([]);
+  /** Palabras nuevas de la sesión actual (cuentan para el límite diario al responderlas). */
+  private sessionNew = new Set<string>();
 
   protected readonly phase = signal<Phase>('setup');
   protected readonly direction = signal<StudyDirection>('en_es');
@@ -110,16 +123,42 @@ export class ReviewPage {
     this.selectedMode() === 'difficult' ? 'difficult' : 'new',
   );
   /** Modo que debe empezar en cuanto su cola termine de cargar. */
-  private pendingStart: ReviewMode | null = null;
+  private pendingStart: PageMode | null = null;
+
+  /** Nuevas en el orden del planificador (plan, «Aprender ya», enfoque y tu preferencia). */
+  private readonly orderedFresh = computed(() =>
+    orderNewWords(
+      this.candidates().filter((entry) => entry.state === null),
+      {
+        prefs: this.planning.prefs(),
+        triage: this.planning.triage(),
+        focusSetId: this.planning.focus()?.setId ?? null,
+        planIds: this.planning.planIds(),
+        seed: this.planning.today(),
+      },
+    ),
+  );
+  /** Nuevas esperando turno (sin las que dejaste para más tarde). */
+  protected readonly waitingNew = computed(() => this.orderedFresh().length);
+  protected readonly inboxCount = computed(
+    () =>
+      inboxOf(
+        this.candidates().filter((entry) => entry.state === null),
+        this.planning.triage(),
+      ).length,
+  );
 
   protected readonly queue = computed(() => {
     const candidates = this.candidates();
     switch (this.loadedMode()) {
       case 'smart':
-        return buildSmartQueue(candidates, new Date(), {
-          maxCards: MAX_REVIEW_CARDS,
-          newLimit: NEW_ITEMS_PER_REVIEW,
-        });
+        return buildSmartQueue(
+          [...candidates.filter((entry) => entry.state !== null), ...this.orderedFresh()],
+          new Date(),
+          { maxCards: MAX_REVIEW_CARDS, newLimit: this.planning.allowance() },
+        );
+      case 'plan':
+        return buildPlanQueue(this.planned(), candidates, new Date(), PLAN_WARM_UP);
       case 'difficult':
         return buildDifficultQueue(candidates, MAX_DIFFICULT_CARDS);
       case 'learned':
@@ -135,6 +174,14 @@ export class ReviewPage {
 
   protected readonly modeNote = computed(() => {
     switch (this.selectedMode()) {
+      case 'plan': {
+        const warm = this.queue().length - this.planned().length;
+        const intro =
+          warm > 0
+            ? `Calientas con ${pluralize(warm, 'pendiente urgente', 'pendientes urgentes')} y luego vienen`
+            : 'Vienen';
+        return `${intro} las ${this.planned().length} palabras que elegiste para hoy, estén o no pendientes.`;
+      }
       case 'smart': {
         const fresh = this.newInQueue();
         const extra = fresh > 0 ? `, intercaladas con ${pluralize(fresh, 'nueva', 'nuevas')}` : '';
@@ -158,10 +205,22 @@ export class ReviewPage {
     return overview.nextDueAt ? capitalize(formatDueDay(overview.nextDueAt)) : 'Sin programar';
   });
 
-  protected readonly modeOptions = computed((): SegmentOption<ReviewMode>[] => {
+  protected readonly modeOptions = computed((): SegmentOption<PageMode>[] => {
     const overview = this.overview();
     const counts = overview?.counts;
+    const plan = this.planning.plan();
+    const planOption: SegmentOption<PageMode>[] = plan
+      ? [
+          {
+            value: 'plan',
+            label: 'Mi plan de hoy',
+            icon: 'star',
+            description: `${plan.label} · ${pluralize(plan.itemIds.length, 'palabra', 'palabras')}`,
+          },
+        ]
+      : [];
     return [
+      ...planOption,
       {
         value: 'smart',
         label: 'Repaso inteligente',
@@ -208,18 +267,23 @@ export class ReviewPage {
     void this.load();
   }
 
-  protected selectMode(mode: ReviewMode): void {
+  protected selectMode(mode: PageMode): void {
     this.selectedMode.set(mode);
   }
 
   /** El siguiente paso lleva a esta misma pantalla: se recarga para buscar más repasos. */
   protected onNextStep(step: NextStep): void {
     if (step.link !== '/review') return;
-    const mode = parseMode(step.queryParams?.['mode']);
+    const mode = parseMode(step.queryParams?.['mode'], false);
     if (mode === this.selectedMode()) this.reload();
   }
 
   protected start(): void {
+    this.sessionNew = new Set(
+      this.queue()
+        .filter((entry) => entry.state === null)
+        .map((entry) => entry.itemId),
+    );
     this.cards.set(
       this.queue().map((entry) => ({
         id: entry.itemId,
@@ -237,6 +301,7 @@ export class ReviewPage {
   }
 
   protected onAnswered({ card, grade }: CardAnswer): void {
+    if (this.sessionNew.delete(card.id)) this.planning.markIntroduced(card.id);
     this.recorder
       .record({
         itemId: card.id,
@@ -282,14 +347,25 @@ export class ReviewPage {
   }
 
   /** Carga los candidatos del modo; con `rethrow` el error lo gestiona la carga completa. */
-  private async loadQueue(mode: ReviewMode, rethrow = false): Promise<void> {
+  private async loadQueue(mode: PageMode, rethrow = false): Promise<void> {
     const request = ++this.request;
     this.phase.set('setup');
     try {
-      const candidates = await this.learning.getQueue(mode, NEW_ITEMS_PER_REVIEW);
+      const [candidates, planned] = await Promise.all([
+        this.learning.getQueue(mode === 'plan' ? 'smart' : mode, NEW_FETCH_LIMIT),
+        mode === 'plan' ? this.learning.getEntries(this.planning.planIds()) : Promise.resolve([]),
+      ]);
       if (request !== this.request) return;
-      candidates.forEach((entry) => this.recorder.remember(entry.itemId, entry.state));
+      [...candidates, ...planned].forEach((entry) =>
+        this.recorder.remember(entry.itemId, entry.state),
+      );
+      if (mode !== 'difficult' && mode !== 'learned' && candidates.length < NEW_FETCH_LIMIT) {
+        this.planning.prune(
+          new Set(candidates.filter((entry) => entry.state === null).map((entry) => entry.itemId)),
+        );
+      }
       this.candidates.set(candidates);
+      this.planned.set(planned);
       this.loadedMode.set(mode);
       if (this.pendingStart === mode) {
         this.pendingStart = null;
@@ -305,8 +381,10 @@ export class ReviewPage {
   }
 }
 
-function parseMode(value: string | undefined): ReviewMode {
-  return MODES.includes(value as ReviewMode) ? (value as ReviewMode) : 'smart';
+function parseMode(value: string | undefined, hasPlan: boolean): PageMode {
+  if (value === 'plan') return hasPlan ? 'plan' : 'smart';
+  if (MODES.includes(value as PageMode)) return value as PageMode;
+  return hasPlan ? 'plan' : 'smart';
 }
 
 function capitalize(text: string): string {

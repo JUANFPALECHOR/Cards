@@ -47,17 +47,33 @@
                   (valueChange)="selectMode($event)"
                 />
 
+                @if (selectedMode() === 'smart' && !queueLoading()) {
+                  <app-new-words-settings [waiting]="waitingNew()" [inbox]="inboxCount()" />
+                }
+
                 @if (queueLoading()) {
                   <app-skeleton height="14rem" radius="var(--radius-xl)" />
                 } @else if (queue().length === 0) {
                   @switch (selectedMode()) {
+                    @case ('plan') {
+                      <app-empty-state
+                        icon="star"
+                        title="Tu plan de hoy está vacío"
+                        description="Las palabras que elegiste ya no existen. Arma otro plan desde Inicio."
+                      >
+                        <a appButton routerLink="/inicio">Armar mi plan</a>
+                      </app-empty-state>
+                    }
                     @case ('smart') {
                       <app-empty-state
                         tone="success"
                         icon="check"
                         title="¡Estás al día!"
                         [description]="
-                          'No tienes palabras pendientes ni nuevas. Próximo repaso: ' +
+                          (waitingNew() > 0
+                            ? 'Ya entraron tus palabras nuevas de hoy (puedes subir el límite arriba). '
+                            : 'No tienes palabras pendientes ni nuevas. ') +
+                          'Próximo repaso: ' +
                           (nextDueLabel() ?? 'sin programar').toLocaleLowerCase('es') +
                           '.'
                         "

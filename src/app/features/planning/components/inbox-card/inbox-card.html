@@ -1,0 +1,42 @@
+<div
+  class="card"
+  [class.is-dragging]="dragging()"
+  [class.is-flying]="flying()"
+  [style.transform]="transform()"
+  [attr.data-hint]="hint()"
+  [style.--strength]="strength()"
+  [attr.tabindex]="interactive() ? 0 : -1"
+  role="button"
+  [attr.aria-label]="
+    'Palabra ' +
+    entry().term +
+    (revealed() ? ': ' + entry().translation : '. Pulsa para ver el significado')
+  "
+  (pointerdown)="onPointerDown($event)"
+  (pointermove)="onPointerMove($event)"
+  (pointerup)="onPointerUp($event)"
+  (pointercancel)="onPointerUp($event)"
+  (keydown.enter)="onKeyToggle($event)"
+  (keydown.space)="onKeyToggle($event)"
+>
+  <span class="stamp now" aria-hidden="true">Aprender ya</span>
+  <span class="stamp later" aria-hidden="true">Más tarde</span>
+  <span class="stamp known" aria-hidden="true">¡Ya la sé!</span>
+
+  <span class="set">{{ entry().setName }}</span>
+  <p class="term" lang="en">{{ entry().term }}</p>
+  @if (entry().pronunciation; as pronunciation) {
+    <p class="pronunciation">{{ pronunciation }}</p>
+  }
+
+  @if (revealed()) {
+    <div class="meaning">
+      <p class="translation">{{ entry().translation }}</p>
+      @if (entry().example; as example) {
+        <p class="example" lang="en">“{{ example }}”</p>
+      }
+    </div>
+  } @else {
+    <p class="tap"><app-icon name="eye" [size]="16" /> Toca para ver el significado</p>
+  }
+</div>

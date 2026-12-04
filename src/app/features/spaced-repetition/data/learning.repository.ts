@@ -86,6 +86,8 @@ type WordRow = {
   review_states: StateRow | StateRow[] | null;
 };
 
+type EntryRow = WordRow & { example: string | null; pronunciation_es: string | null };
+
 /** Persistencia del aprendizaje: intentos, estado por palabra y colas de Repasar. */
 @Injectable({ providedIn: 'root' })
 export class LearningRepository {
@@ -168,6 +170,36 @@ export class LearningRepository {
         state: state ? stateFromRow(state) : null,
       };
     });
+  }
+
+  /** Palabras concretas (p. ej. las del plan de hoy), estén o no pendientes. */
+  async getEntries(itemIds: readonly string[]): Promise<QueueEntry[]> {
+    if (itemIds.length === 0) return [];
+    await this.session.ensure();
+    const rows = unwrap(
+      await this.supabase
+        .from('vocabulary_items')
+        .select(
+          'id, set_id, term, translation, example, pronunciation_es, study_sets(name), review_states(*)',
+        )
+        .in('id', [...itemIds]),
+    );
+    const entries = ((rows ?? []) as unknown as EntryRow[]).map((row) => {
+      const state = one(row.review_states);
+      return {
+        itemId: row.id,
+        setId: row.set_id,
+        setName: one(row.study_sets)?.name ?? '',
+        term: row.term,
+        translation: row.translation,
+        example: row.example,
+        pronunciation: row.pronunciation_es,
+        state: state ? stateFromRow(state) : null,
+      };
+    });
+    // Mismo orden que se pidió.
+    const order = new Map(itemIds.map((id, index) => [id, index]));
+    return entries.sort((a, b) => (order.get(a.itemId) ?? 0) - (order.get(b.itemId) ?? 0));
   }
 
   /** Candidatos del modo indicado (el orden final lo decide review-queue.ts). */

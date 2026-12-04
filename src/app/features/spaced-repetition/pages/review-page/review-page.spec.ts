@@ -85,7 +85,10 @@ describe('ReviewPage', () => {
     TestBed.configureTestingModule({
       providers: [
         provideRouter([]),
-        { provide: LearningRepository, useValue: { getOverview, getQueue, getWords } },
+        {
+          provide: LearningRepository,
+          useValue: { getOverview, getQueue, getWords, getEntries: vi.fn().mockResolvedValue([]) },
+        },
         { provide: LearningRecorder, useValue: { record, remember: vi.fn() } },
       ],
     });
@@ -112,13 +115,13 @@ describe('ReviewPage', () => {
     expect(element.textContent).toContain('2 pendientes');
     expect(element.querySelector('app-review-stats')).toBeNull();
     expect(element.textContent).toContain('3 tarjetas por orden de prioridad');
-    expect(getQueue).toHaveBeenCalledWith('smart', 20);
+    expect(getQueue).toHaveBeenCalledWith('smart', 500);
   });
 
   it('?mode=difficult abre «Mis dificultades»', async () => {
     const { element } = await render('difficult');
 
-    expect(getQueue).toHaveBeenCalledWith('difficult', 20);
+    expect(getQueue).toHaveBeenCalledWith('difficult', 500);
     expect(element.textContent).toContain('1 tarjeta por orden de prioridad');
     expect(element.textContent).toContain('Solo las palabras que más te cuestan');
   });
@@ -126,7 +129,7 @@ describe('ReviewPage', () => {
   it('?empezar=1 arranca la sesión directamente', async () => {
     const { element } = await render('difficult', '1');
 
-    expect(getQueue).toHaveBeenLastCalledWith('difficult', 20);
+    expect(getQueue).toHaveBeenLastCalledWith('difficult', 500);
     expect(element.querySelector('app-flashcard-session')).not.toBeNull();
   });
 

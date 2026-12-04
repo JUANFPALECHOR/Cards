@@ -1,0 +1,29 @@
+@if (current(); as q) {
+  <section class="quiz" aria-labelledby="quiz-title">
+    <p class="step">Pregunta {{ index() + 1 }} de {{ questions().length }}</p>
+    <h2 id="quiz-title" class="question">{{ q.question }}</h2>
+    <div class="options">
+      @for (option of q.options; track $index; let i = $index) {
+        <button
+          type="button"
+          class="option"
+          [class.is-right]="chosen() !== null && i === q.answer"
+          [class.is-wrong]="chosen() === i && i !== q.answer"
+          [disabled]="chosen() !== null"
+          (click)="choose(i)"
+        >
+          <span class="letter">{{ 'ABCD'[i] }}</span> {{ option }}
+        </button>
+      }
+    </div>
+    @if (chosen() !== null) {
+      <p class="feedback" role="status">
+        {{ chosen() === q.answer ? '¡Exacto! 🎯' : 'Uy, no era esa. ¡La próxima!' }}
+      </p>
+      <button type="button" class="next" (click)="next()">
+        {{ last() ? 'Ver mi resultado' : 'Siguiente' }}
+        <app-icon name="chevron-right" [size]="20" />
+      </button>
+    }
+  </section>
+}

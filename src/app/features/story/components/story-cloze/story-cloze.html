@@ -1,0 +1,92 @@
+<section class="cloze" aria-labelledby="cloze-title">
+  <header class="hud">
+    <h2 id="cloze-title" class="title">🧩 Devuelve cada palabra a su lugar</h2>
+    <div class="meters">
+      <div
+        class="bar"
+        role="progressbar"
+        aria-label="Palabras recuperadas"
+        [attr.aria-valuenow]="percent()"
+        aria-valuemin="0"
+        aria-valuemax="100"
+      >
+        <span [style.width.%]="percent()"></span>
+      </div>
+      <span class="count">{{ solved().size }}/{{ blanks().length }}</span>
+      @if (combo() >= 2) {
+        <span class="combo" aria-live="polite">🔥 x{{ combo() }}</span>
+      }
+    </div>
+  </header>
+
+  <div class="text">
+    @for (segments of paragraphs(); track $index; let p = $index) {
+      <p class="en" lang="en">
+        @for (segment of segments; track $index; let s = $index) {
+          @if (segment.kind === 'word') {
+            @if (blankAt(p, s); as blank) {
+              @if (solved().has(blank.id)) {
+                <span
+                  class="filled"
+                  [class.is-pop]="justSolved() === blank.id"
+                  [class.was-hard]="failed().has(blank.id)"
+                  >{{ segment.text }}</span
+                >
+              } @else {
+                <button
+                  type="button"
+                  class="slot"
+                  [class.is-active]="selected() === blank.id"
+                  [attr.aria-label]="'Hueco ' + (blank.id + 1)"
+                  (click)="select(blank)"
+                >
+                  {{ blank.id + 1 }}
+                </button>
+              }
+            } @else if (isSolvedWord(segment.word)) {
+              <span class="filled">{{ segment.text }}</span>
+            } @else {
+              <span class="hidden" aria-label="palabra escondida">•••</span>
+            }
+          } @else {
+            <span>{{ segment.text }}</span>
+          }
+        }
+      </p>
+      @if (hintFor() === p) {
+        <p class="hint">{{ story().paragraphs[p].es }}</p>
+      }
+    }
+  </div>
+
+  @if (!complete()) {
+    <div class="bank" role="group" aria-label="Fichas de palabras">
+      <p class="bank-label">
+        Hueco {{ selected() + 1 }}: ¿qué palabra va?
+        <button type="button" class="hint-toggle" (click)="toggleHint()">
+          <app-icon name="bulb" [size]="14" /> Pista en español
+        </button>
+      </p>
+      <div class="chips">
+        @for (chip of chips(); track chip.id) {
+          <button
+            type="button"
+            class="chip"
+            [class.is-wrong]="wrongChip() === chip.id"
+            lang="en"
+            (click)="pick(chip)"
+          >
+            {{ chip.word.term }}
+          </button>
+        }
+      </div>
+    </div>
+  } @else {
+    <div class="complete">
+      <p class="complete-title">✨ ¡Historia restaurada!</p>
+      <button type="button" class="go" (click)="finish()">
+        Siguiente: ¿entendiste la historia? <app-icon name="chevron-right" [size]="20" />
+      </button>
+    </div>
+  }
+</section>

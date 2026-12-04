@@ -1,4 +1,5 @@
 // Lógica pura de la función `complete-vocabulary`: sin APIs de Deno ni de red, para probarla aislada.
+import { type StoryRequest, parseStoryRequest } from './story.ts';
 
 export interface AiConfig {
   /** Identificador de OpenRouter; se cambia con el secreto OPENROUTER_MODEL, sin tocar Angular. */
@@ -18,7 +19,8 @@ export const DEFAULT_CONFIG: AiConfig = {
 };
 
 export const TERM_MAX = 100;
-export const BODY_MAX = 1000;
+/** Tope del cuerpo: una historia lleva hasta 10 palabras con su traducción. */
+export const BODY_MAX = 4000;
 const SET_NAME_MAX = 100;
 const SET_DESCRIPTION_MAX = 200;
 
@@ -83,8 +85,11 @@ export const TRANSLATION_MAX = 200;
 
 export function parseRequest(
   body: unknown,
-): CompletionRequest | 'invalid-request' | 'term-too-long' {
+): CompletionRequest | StoryRequest | 'invalid-request' | 'term-too-long' {
   if (typeof body !== 'object' || body === null) return 'invalid-request';
+  if ((body as { kind?: unknown }).kind === 'story') {
+    return parseStoryRequest(body as Record<string, unknown>);
+  }
   const { term, setId } = body as { term?: unknown; setId?: unknown };
   if (typeof term !== 'string') return 'invalid-request';
   const text = term.normalize('NFC').replace(/\s+/g, ' ').trim();
@@ -230,7 +235,7 @@ export function parseMnemonic(
 }
 
 /** Contenido JSON del primer mensaje de OpenRouter, o el código de error. */
-function parseJsonContent(body: unknown): Record<string, unknown> | 'invalid-response' {
+export function parseJsonContent(body: unknown): Record<string, unknown> | 'invalid-response' {
   const choice = (body as { choices?: unknown[] } | null)?.choices?.[0] as
     { finish_reason?: unknown; message?: { content?: unknown } } | undefined;
   if (!choice || choice.finish_reason === 'length' || choice.finish_reason === 'error') {

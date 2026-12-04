@@ -54,6 +54,20 @@ const PAGES: readonly Omit<PaletteItem, 'key' | 'group' | 'queryParams'>[] = [
     link: ['/estudiar/emparejar'],
   },
   {
+    id: 'p-story',
+    label: 'Historia con tus palabras',
+    detail: 'La IA escribe una historia con tus palabras',
+    icon: 'book',
+    link: ['/estudiar/historia'],
+  },
+  {
+    id: 'p-inbox',
+    label: 'Bandeja',
+    detail: 'Decide qué palabras nuevas aprender ya',
+    icon: 'stack',
+    link: ['/bandeja'],
+  },
+  {
     id: 'p-hangman',
     label: 'Ahorcado',
     detail: 'Juego: adivina la palabra',

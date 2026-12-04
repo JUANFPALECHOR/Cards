@@ -1,0 +1,150 @@
+@if (phase() === 'setup' || phase() === 'writing') {
+  <a class="back-link" routerLink="/estudiar">
+    <app-icon name="arrow-left" [size]="18" /> Estudiar
+  </a>
+} @else {
+  <button type="button" class="back-link as-button" (click)="backToSetup()">
+    <app-icon name="arrow-left" [size]="18" /> Mis historias
+  </button>
+}
+
+@switch (status()) {
+  @case ('loading') {
+    <app-skeleton height="24rem" radius="var(--radius-xl)" />
+  }
+  @case ('error') {
+    <app-empty-state
+      tone="danger"
+      icon="alert"
+      title="No pudimos cargar tus palabras"
+      [description]="loadError()"
+    >
+      <button appButton variant="secondary" type="button" (click)="reload()">Reintentar</button>
+    </app-empty-state>
+  }
+  @case ('ready') {
+    @if (words().length < minWords) {
+      <app-empty-state
+        icon="book"
+        title="Necesitas más palabras"
+        [description]="'Para una historia hacen falta al menos ' + minWords + ' palabras.'"
+      >
+        <a appButton routerLink="/sets">Agregar palabras</a>
+      </app-empty-state>
+    } @else {
+      @switch (phase()) {
+        @case ('setup') {
+          <header class="hero">
+            <span class="hero-art" aria-hidden="true">📚✨</span>
+            <p class="eyebrow">Modo historia</p>
+            <h1>Tus palabras, <span>tu historia</span></h1>
+            <p class="description">
+              La IA escribe una mini-historia con las palabras que elijas. La lees, la escuchas y
+              después juegas a devolver cada palabra a su lugar.
+            </p>
+          </header>
+
+          @if (aiError(); as message) {
+            <p class="inline-note" data-tone="warning" role="alert">
+              <app-icon name="alert" [size]="18" />
+              <span>No se pudo escribir la historia. {{ message }}</span>
+            </p>
+          }
+
+          <app-story-setup
+            [words]="words()"
+            [preselected]="preselected()"
+            (create)="create($event)"
+          />
+
+          @if (library.stories().length > 0) {
+            <section class="library" aria-labelledby="library-title">
+              <h2 id="library-title" class="library-title">
+                <app-icon name="book" [size]="20" /> Tus historias
+                <span>releerlas no gasta IA</span>
+              </h2>
+              <ul>
+                @for (saved of library.stories(); track saved.id) {
+                  <li
+                    class="saved"
+                    [style.--a]="genreOf(saved).colors[0]"
+                    [style.--b]="genreOf(saved).colors[1]"
+                  >
+                    <button type="button" class="saved-open" (click)="open(saved)">
+                      <span class="saved-emoji" aria-hidden="true">{{ saved.story.emoji }}</span>
+                      <span class="saved-text">
+                        <strong lang="en">{{ saved.story.title }}</strong>
+                        <span
+                          >{{ genreOf(saved).label }} · {{ saved.params.words.length }} palabras ·
+                          {{ dateLabel(saved) }}</span
+                        >
+                      </span>
+                    </button>
+                    <button
+                      type="button"
+                      class="saved-remove"
+                      [attr.aria-label]="'Borrar ' + saved.story.title"
+                      (click)="library.remove(saved.id)"
+                    >
+                      <app-icon name="trash" [size]="16" />
+                    </button>
+                  </li>
+                }
+              </ul>
+            </section>
+          }
+        }
+        @case ('writing') {
+          @if (pending(); as params) {
+            <app-story-writing [genre]="genre()" [words]="params.words" />
+          }
+        }
+        @case ('read') {
+          @if (story(); as s) {
+            <app-story-reader
+              [story]="s"
+              [words]="storyWords()"
+              [genre]="genre()"
+              (finished)="startCloze()"
+            />
+          }
+        }
+        @case ('cloze') {
+          @if (story(); as s) {
+            <app-story-cloze
+              [story]="s"
+              [words]="storyWords()"
+              [genre]="genre()"
+              (finished)="onCloze($event)"
+            />
+          }
+        }
+        @case ('quiz') {
+          @if (story(); as s) {
+            <app-story-quiz
+              [questions]="s.questions"
+              [genre]="genre()"
+              (finished)="onQuiz($event)"
+            />
+          }
+        }
+        @case ('result') {
+          @if (story(); as s) {
+            <app-story-result
+              [genre]="genre()"
+              [title]="s.title"
+              [stars]="stars()"
+              [points]="points()"
+              [quizRight]="quizRight()"
+              [quizTotal]="s.questions.length"
+              [results]="cloze()?.results ?? []"
+              (again)="backToSetup()"
+              (retry)="retry()"
+              (reread)="open(current()!)"
+            />
+          }
+        }
+      }
+    }
+  }
+}

@@ -3,6 +3,7 @@ import { FunctionsFetchError, FunctionsHttpError } from '@supabase/supabase-js';
 import { SessionService } from '../../../core/session/session.service';
 import { AppError, AppErrorKind } from '../../../core/supabase/app-error';
 import { SUPABASE } from '../../../core/supabase/supabase.client';
+import { Story, StoryParams } from '../../story/domain/story';
 
 export interface VocabularySuggestion {
   readonly translation: string;
@@ -57,6 +58,40 @@ export class VocabularyAiRepository {
       example,
       note,
       warning: typeof warning === 'string' ? warning : null,
+    };
+  }
+
+  /** Mini-historia con las palabras elegidas (kind = story). Una llamada, sin reintentos. */
+  async story(params: StoryParams): Promise<Story> {
+    await this.session.ensure();
+    const { data, error } = await this.supabase.functions.invoke<Partial<Story>>(
+      'complete-vocabulary',
+      {
+        body: {
+          kind: 'story',
+          words: params.words.map(({ term, translation }) => ({ term, translation })),
+          genre: params.genre,
+          level: params.level,
+          hero: params.hero,
+          twist: params.twist,
+        },
+      },
+    );
+    if (error) throw new AppError(await errorKind(error), undefined, error);
+    if (
+      !data ||
+      typeof data.title !== 'string' ||
+      !Array.isArray(data.paragraphs) ||
+      data.paragraphs.length === 0
+    ) {
+      throw new AppError('ai-unavailable');
+    }
+    return {
+      title: data.title,
+      titleEs: typeof data.titleEs === 'string' ? data.titleEs : '',
+      emoji: typeof data.emoji === 'string' ? data.emoji : '📖',
+      paragraphs: data.paragraphs,
+      questions: Array.isArray(data.questions) ? data.questions : [],
     };
   }
 

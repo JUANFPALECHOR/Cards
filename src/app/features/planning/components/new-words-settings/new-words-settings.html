@@ -1,0 +1,60 @@
+<details class="settings">
+  <summary>
+    <span class="summary-icon"><app-icon name="sparkles" [size]="18" /></span>
+    <span class="summary-text">
+      <strong>Palabras nuevas</strong>
+      <span>{{ summary() }}</span>
+    </span>
+    <span class="summary-edit">Ajustar <app-icon name="chevron-down" [size]="16" /></span>
+  </summary>
+
+  <div class="body">
+    <fieldset class="daily">
+      <legend>Nuevas por día</legend>
+      <div class="chips">
+        @for (option of dailyOptions; track option) {
+          <button
+            type="button"
+            class="chip"
+            [class.is-selected]="planning.prefs().dailyNew === option"
+            [attr.aria-pressed]="planning.prefs().dailyNew === option"
+            (click)="setDaily(option)"
+          >
+            {{ option }}
+          </button>
+        }
+      </div>
+    </fieldset>
+
+    <label class="order">
+      <span>Orden</span>
+      <select class="input" [value]="planning.prefs().order" (change)="setOrder($event)">
+        @for (option of orderOptions; track option[0]) {
+          <option [value]="option[0]">{{ option[1] }}</option>
+        }
+      </select>
+    </label>
+
+    <p class="hint">
+      Antes que todo van las palabras de tu plan de hoy, luego las que marcaste «Aprender ya» y
+      después las del conjunto en enfoque.
+    </p>
+  </div>
+</details>
+
+@if (focusLabel() || inbox() > 0) {
+  <div class="extras">
+    @if (focusLabel(); as label) {
+      <span class="pill focus">
+        <app-icon name="star" [size]="14" /> {{ label }}
+        <button type="button" class="pill-action" (click)="planning.clearFocus()">Quitar</button>
+      </span>
+    }
+    @if (inbox() > 0) {
+      <a class="pill inbox" routerLink="/bandeja">
+        <app-icon name="stack" [size]="14" /> Bandeja: {{ inbox() }} por revisar
+        <app-icon name="chevron-right" [size]="14" />
+      </a>
+    }
+  </div>
+}
