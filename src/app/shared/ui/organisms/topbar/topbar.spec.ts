@@ -1,13 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { THEME_STORAGE } from '../../../../core/theme/theme.service';
-import { MemoryStorage } from '../../../../../testing/memory-storage';
 import { Topbar } from './topbar';
 
 describe('Topbar', () => {
   beforeEach(() => {
     TestBed.configureTestingModule({
-      providers: [provideRouter([]), { provide: THEME_STORAGE, useValue: new MemoryStorage() }],
+      providers: [provideRouter([])],
     });
   });
 

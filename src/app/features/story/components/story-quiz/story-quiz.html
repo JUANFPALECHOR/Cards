@@ -18,7 +18,7 @@
     </div>
     @if (chosen() !== null) {
       <p class="feedback" role="status">
-        {{ chosen() === q.answer ? '¡Exacto! 🎯' : 'Uy, no era esa. ¡La próxima!' }}
+        {{ chosen() === q.answer ? '¡Exacto!' : 'Uy, no era esa. ¡La próxima!' }}
       </p>
       <button type="button" class="next" (click)="next()">
         {{ last() ? 'Ver mi resultado' : 'Siguiente' }}

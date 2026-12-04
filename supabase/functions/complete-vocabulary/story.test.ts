@@ -3,7 +3,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { type HandlerDeps, createHandler } from './handler.ts';
 import { DEFAULT_CONFIG, parseRequest } from './logic.ts';
-import { buildStoryBody, parseStory, parseStoryRequest } from './story.ts';
+import { buildStoryBody, matchTarget, parseStory, parseStoryRequest } from './story.ts';
 
 const WORDS = [
   { term: 'luggage', translation: 'equipaje' },
@@ -14,7 +14,6 @@ const WORDS = [
 const STORY = {
   title: 'The Talking Suitcase',
   titleEs: 'La maleta que hablaba',
-  emoji: '🧳',
   paragraphs: [
     { en: 'My {{luggage}} started talking at gate 12.', es: 'Mi equipaje empezó a hablar.' },
     {
@@ -75,20 +74,48 @@ test('el cuerpo usa salida estructurada y nombra el género y el nivel', () => {
 
 test('limpia marcas ajenas y llaves sueltas, y descarta preguntas mal formadas', () => {
   const story = parseStory(STORY, WORDS);
-  assert.ok(typeof story === 'object');
+  assert.ok(!('invalid' in story));
   assert.equal(
     story.paragraphs[1].en,
-    'After a long {{Delay}}, it ate my {{boarding pass}} and airport. Oops',
+    'After a long {{Delay|delay}}, it ate my {{boarding pass|boarding pass}} and airport. Oops',
   );
   assert.deepEqual([...story.used].sort(), ['boarding pass', 'delay', 'luggage']);
   assert.equal(story.questions.length, 1);
 });
 
-test('rechaza una historia que casi no usa las palabras', () => {
+test('acepta formas flexionadas y marca las palabras usadas sin marcar', () => {
+  assert.equal(matchTarget('delays', WORDS)?.term, 'delay');
+  assert.equal(matchTarget('Delayed', WORDS)?.term, 'delay');
+  assert.equal(matchTarget('boarding passes', WORDS)?.term, 'boarding pass');
+  assert.equal(matchTarget('lug', WORDS), null);
+  const story = parseStory(
+    {
+      title: 'T',
+      titleEs: 'T',
+      paragraphs: [
+        { en: 'Two {{delays}} later, nobody cared.', es: 'x' },
+        { en: 'Her luggage was gone. Check the boarding pass!', es: 'y' },
+      ],
+      questions: [],
+    },
+    WORDS,
+  );
+  assert.ok(!('invalid' in story));
+  assert.equal(story.paragraphs[0].en, 'Two {{delays|delay}} later, nobody cared.');
+  assert.equal(
+    story.paragraphs[1].en,
+    'Her {{luggage|luggage}} was gone. Check the {{boarding pass|boarding pass}}!',
+  );
+  assert.equal(story.used.length, 3);
+});
+
+test('rechaza una historia que casi no usa las palabras e indica el motivo', () => {
   const words = [
     ...WORDS,
     { term: 'gate', translation: 'puerta' },
     { term: 'aisle', translation: 'pasillo' },
+    { term: 'seat', translation: 'asiento' },
+    { term: 'crew', translation: 'tripulación' },
   ];
   const lazy = {
     ...STORY,
@@ -97,8 +124,8 @@ test('rechaza una historia que casi no usa las palabras', () => {
       { en: 'The end.', es: 'Fin.' },
     ],
   };
-  assert.equal(parseStory(lazy, words), 'invalid-response');
-  assert.equal(parseStory({ ...STORY, title: '' }, WORDS), 'invalid-response');
+  assert.deepEqual(parseStory(lazy, words), { invalid: 'few-words:1/7' });
+  assert.deepEqual(parseStory({ ...STORY, title: '' }, WORDS), { invalid: 'no-title' });
 });
 
 test('el flujo completo devuelve la historia validada', async () => {

@@ -24,7 +24,8 @@ import { NextStepCard } from '../../../study-hub/components/next-step/next-step'
 import { GameIntro } from '../../components/game-intro/game-intro';
 import { GameResult, GameStat } from '../../components/game-result/game-result';
 import { GameWordsService } from '../../data/game-words.service';
-import { GameWord, readBest, recordBest } from '../../domain/game-word';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
+import { GameWord } from '../../domain/game-word';
 import {
   RAIN_LIVES,
   matchesTranslation,
@@ -87,7 +88,8 @@ export class WordRainPage {
   protected readonly score = signal(0);
   protected readonly caught = signal(0);
   protected readonly missedWords = signal<readonly GameWord[]>([]);
-  protected readonly best = signal(readBest('rain'));
+  private readonly settings = inject(UserSettingsStore);
+  protected readonly best = computed(() => this.settings.gameRecords()['rain'] ?? 0);
   protected readonly newRecord = signal(false);
   protected readonly elapsed = signal(0);
 
@@ -249,8 +251,7 @@ export class WordRainPage {
 
   private finish(): void {
     this.stopLoop();
-    const { best, isNew } = recordBest('rain', this.score());
-    this.best.set(best);
+    const { isNew } = this.settings.recordGame('rain', this.score());
     this.newRecord.set(isNew);
     this.phase.set('over');
   }

@@ -5,10 +5,8 @@ import {
   inboxOf,
   isFocusActive,
   isPlanActive,
-  newAllowance,
   orderNewWords,
   planFromSet,
-  pruneTriage,
   roundRobin,
   seededShuffle,
   surprisePick,
@@ -79,18 +77,6 @@ describe('orden de las palabras nuevas', () => {
 });
 
 describe('límites, plan y enfoque', () => {
-  it('cuenta las nuevas que ya entraron hoy', () => {
-    const prefs = { ...DEFAULT_NEW_WORDS_PREFS, dailyNew: 10 };
-    expect(
-      newAllowance(prefs, { date: '2026-12-04', itemIds: ['a', 'b', 'c'] }, '2026-12-04'),
-    ).toBe(7);
-    // Lo de ayer no cuenta.
-    expect(newAllowance(prefs, { date: '2026-12-03', itemIds: ['a'] }, '2026-12-04')).toBe(10);
-    expect(
-      newAllowance(prefs, { date: '2026-12-04', itemIds: Array(12).fill('x') }, '2026-12-04'),
-    ).toBe(0);
-  });
-
   it('pronostica cuántos días tardan en llegar las que esperan', () => {
     expect(forecastDays(0, 10)).toBe(0);
     expect(forecastDays(47, 15)).toBe(4);
@@ -105,7 +91,7 @@ describe('límites, plan y enfoque', () => {
       false,
     );
     expect(isPlanActive({ date: '2026-12-04', itemIds: [], label: 'x' }, '2026-12-04')).toBe(false);
-    const focus = { setId: 's', setName: 'S', until: '2026-12-10T00:00:00Z' };
+    const focus = { setId: 's', until: '2026-12-10T00:00:00Z' };
     expect(isFocusActive(focus, new Date('2026-12-09T00:00:00Z'))).toBe(true);
     expect(isFocusActive(focus, new Date('2026-12-11T00:00:00Z'))).toBe(false);
   });
@@ -135,11 +121,7 @@ describe('límites, plan y enfoque', () => {
 });
 
 describe('bandeja', () => {
-  it('muestra las nuevas sin decisión y limpia decisiones viejas', () => {
+  it('muestra las nuevas sin decisión', () => {
     expect(ids(inboxOf(WORDS, { a1: 'now', b1: 'later' }))).toEqual(['a2', 'a3', 'a4', 'b2']);
-    const triage = { a1: 'now' as const, gone: 'later' as const };
-    expect(pruneTriage(triage, new Set(['a1']))).toEqual({ a1: 'now' });
-    // Sin cambios devuelve el mismo objeto (evita escrituras inútiles).
-    expect(pruneTriage(triage, new Set(['a1', 'gone']))).toBe(triage);
   });
 });

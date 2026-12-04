@@ -1,3 +1,5 @@
+import { IconName } from '../../../shared/ui/atoms/icon/icon';
+
 /**
  * «Historia con tus palabras»: tipos, géneros y la lógica pura del reto (huecos y puntuación).
  * La historia la escribe la IA (Edge Function `complete-vocabulary`, kind = "story").
@@ -10,7 +12,7 @@ export type StoryLevel = 'easy' | 'medium' | 'hard';
 export interface GenreInfo {
   readonly id: StoryGenre;
   readonly label: string;
-  readonly emoji: string;
+  readonly icon: IconName;
   readonly tagline: string;
   /** Degradado de la portada. */
   readonly colors: readonly [string, string];
@@ -20,56 +22,56 @@ export const GENRES: readonly GenreInfo[] = [
   {
     id: 'mystery',
     label: 'Misterio',
-    emoji: '🕵️',
+    icon: 'search',
     tagline: 'Pistas, sospechosos y un giro',
     colors: ['#1e3a8a', '#7c3aed'],
   },
   {
     id: 'scifi',
     label: 'Ciencia ficción',
-    emoji: '🚀',
+    icon: 'rocket',
     tagline: 'Robots, naves y viajes en el tiempo',
     colors: ['#0f766e', '#2563eb'],
   },
   {
     id: 'comedy',
     label: 'Comedia',
-    emoji: '😂',
+    icon: 'smile',
     tagline: 'Enredos absurdos',
     colors: ['#f59e0b', '#ef4444'],
   },
   {
     id: 'horror',
     label: 'Terror',
-    emoji: '👻',
+    icon: 'ghost',
     tagline: 'Miedo de fogata, sin sangre',
     colors: ['#111827', '#7f1d1d'],
   },
   {
     id: 'adventure',
     label: 'Aventura',
-    emoji: '🏴‍☠️',
+    icon: 'compass',
     tagline: 'Mapas, peligro y tesoros',
     colors: ['#166534', '#ca8a04'],
   },
   {
     id: 'fantasy',
     label: 'Fantasía',
-    emoji: '🐉',
+    icon: 'wand',
     tagline: 'Magia y animales que hablan',
     colors: ['#6d28d9', '#db2777'],
   },
   {
     id: 'romance',
     label: 'Romance',
-    emoji: '💘',
+    icon: 'heart',
     tagline: 'Comedia romántica',
     colors: ['#be185d', '#f97316'],
   },
   {
     id: 'telenovela',
     label: 'Telenovela',
-    emoji: '🌹',
+    icon: 'mask',
     tagline: 'Gemelos, secretos y traiciones',
     colors: ['#9f1239', '#7e22ce'],
   },
@@ -99,7 +101,6 @@ export interface StoryQuestion {
 export interface Story {
   readonly title: string;
   readonly titleEs: string;
-  readonly emoji: string;
   readonly paragraphs: readonly { readonly en: string; readonly es: string }[];
   readonly questions: readonly StoryQuestion[];
 }
@@ -124,7 +125,10 @@ export type Segment =
   | { readonly kind: 'text'; readonly text: string }
   | { readonly kind: 'word'; readonly text: string; readonly word: StoryWord };
 
-/** Párrafo → trozos de texto y palabras objetivo (marcadas con {{…}} por la IA). */
+/**
+ * Párrafo → trozos de texto y palabras objetivo. La IA marca cada uso como {{texto|palabra}}
+ * (el texto puede estar conjugado: «delayed» para «delay»); {{texto}} solo vale si es exacto.
+ */
 export function segmentsOf(paragraph: string, words: readonly StoryWord[]): Segment[] {
   const byTerm = new Map(words.map((word) => [word.term.toLocaleLowerCase('en'), word]));
   return paragraph
@@ -132,9 +136,10 @@ export function segmentsOf(paragraph: string, words: readonly StoryWord[]): Segm
     .filter((part) => part.length > 0)
     .map((part): Segment => {
       const inner = /^\{\{([^{}]+)\}\}$/.exec(part)?.[1];
-      const word = inner ? byTerm.get(inner.trim().toLocaleLowerCase('en')) : undefined;
-      if (inner && word) return { kind: 'word', text: inner, word };
-      return { kind: 'text', text: inner ?? part };
+      if (!inner) return { kind: 'text', text: part };
+      const [shown, term] = inner.split('|');
+      const word = byTerm.get((term ?? shown).trim().toLocaleLowerCase('en'));
+      return word ? { kind: 'word', text: shown.trim(), word } : { kind: 'text', text: shown };
     });
 }
 

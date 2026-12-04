@@ -54,8 +54,8 @@
   position: absolute;
   top: 0;
   right: 0;
-  font-size: 3rem;
-  opacity: 0.9;
+  display: flex;
+  color: var(--color-primary);
   animation: bob 3s var(--ease-in-out) infinite;
 
   @include down(sm) {
@@ -117,7 +117,8 @@
 }
 
 .saved-emoji {
-  font-size: 1.75rem;
+  display: flex;
+  color: var(--a);
 }
 
 .saved-text {

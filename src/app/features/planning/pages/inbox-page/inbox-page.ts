@@ -211,12 +211,12 @@ export class InboxPage {
     this.status.set('loading');
     this.error.set(null);
     try {
-      const candidates = await this.learning.getQueue('smart', NEW_FETCH_LIMIT);
+      const [candidates] = await Promise.all([
+        this.learning.getQueue('smart', NEW_FETCH_LIMIT),
+        this.planning.refresh(),
+      ]);
       const fresh = candidates.filter((entry) => entry.state === null);
       fresh.forEach((entry) => this.recorder.remember(entry.itemId, null));
-      if (candidates.length < NEW_FETCH_LIMIT) {
-        this.planning.prune(new Set(fresh.map((entry) => entry.itemId)));
-      }
       this.entries.set(fresh);
       this.status.set('ready');
     } catch (error) {

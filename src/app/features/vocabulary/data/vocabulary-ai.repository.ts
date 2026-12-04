@@ -89,7 +89,6 @@ export class VocabularyAiRepository {
     return {
       title: data.title,
       titleEs: typeof data.titleEs === 'string' ? data.titleEs : '',
-      emoji: typeof data.emoji === 'string' ? data.emoji : '📖',
       paragraphs: data.paragraphs,
       questions: Array.isArray(data.questions) ? data.questions : [],
     };

@@ -126,15 +126,22 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
       return fail(code);
     }
 
+    // Motivo de rechazo de una historia (sin su texto), para poder diagnosticarlo en el registro.
+    let reason: string | undefined;
+    const story = request.kind === 'story' ? storyResult(payload, request.words) : null;
+    if (story && 'invalid' in story) reason = story.invalid;
     const result =
       request.kind === 'story'
-        ? storyResult(payload, request.words)
+        ? story && !('invalid' in story)
+          ? story
+          : ('invalid-response' as const)
         : request.kind === 'mnemonic'
           ? parseMnemonic(payload)
           : parseCompletion(payload);
     const usage = (payload as { usage?: Record<string, unknown> } | null)?.usage;
     deps.log({
       outcome: typeof result === 'string' ? result : 'completed',
+      ...(reason && { reason }),
       kind: request.kind ?? 'card',
       model: config.model,
       promptTokens: usage?.['prompt_tokens'],
@@ -148,5 +155,5 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
 
 function storyResult(payload: unknown, words: Parameters<typeof parseStory>[1]) {
   const record = parseJsonContent(payload);
-  return typeof record === 'string' ? record : parseStory(record, words);
+  return typeof record === 'string' ? { invalid: 'not-json' } : parseStory(record, words);
 }

@@ -110,8 +110,6 @@ export class ReviewPage {
   private readonly loadedMode = signal<PageMode | null>(null);
   /** Palabras del plan de hoy con su estado (solo en el modo plan). */
   private readonly planned = signal<readonly QueueEntry[]>([]);
-  /** Palabras nuevas de la sesión actual (cuentan para el límite diario al responderlas). */
-  private sessionNew = new Set<string>();
 
   protected readonly phase = signal<Phase>('setup');
   protected readonly direction = signal<StudyDirection>('en_es');
@@ -147,6 +145,14 @@ export class ReviewPage {
         this.planning.triage(),
       ).length,
   );
+
+  /** Nombre del conjunto en enfoque, tomado de las palabras cargadas. */
+  protected readonly focusName = computed(() => {
+    const focus = this.planning.focus();
+    return focus
+      ? (this.candidates().find((entry) => entry.setId === focus.setId)?.setName ?? null)
+      : null;
+  });
 
   protected readonly queue = computed(() => {
     const candidates = this.candidates();
@@ -279,11 +285,6 @@ export class ReviewPage {
   }
 
   protected start(): void {
-    this.sessionNew = new Set(
-      this.queue()
-        .filter((entry) => entry.state === null)
-        .map((entry) => entry.itemId),
-    );
     this.cards.set(
       this.queue().map((entry) => ({
         id: entry.itemId,
@@ -301,7 +302,6 @@ export class ReviewPage {
   }
 
   protected onAnswered({ card, grade }: CardAnswer): void {
-    if (this.sessionNew.delete(card.id)) this.planning.markIntroduced(card.id);
     this.recorder
       .record({
         itemId: card.id,
@@ -354,16 +354,12 @@ export class ReviewPage {
       const [candidates, planned] = await Promise.all([
         this.learning.getQueue(mode === 'plan' ? 'smart' : mode, NEW_FETCH_LIMIT),
         mode === 'plan' ? this.learning.getEntries(this.planning.planIds()) : Promise.resolve([]),
+        this.planning.refresh(),
       ]);
       if (request !== this.request) return;
       [...candidates, ...planned].forEach((entry) =>
         this.recorder.remember(entry.itemId, entry.state),
       );
-      if (mode !== 'difficult' && mode !== 'learned' && candidates.length < NEW_FETCH_LIMIT) {
-        this.planning.prune(
-          new Set(candidates.filter((entry) => entry.state === null).map((entry) => entry.itemId)),
-        );
-      }
       this.candidates.set(candidates);
       this.planned.set(planned);
       this.loadedMode.set(mode);

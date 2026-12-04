@@ -35,7 +35,7 @@
       @switch (phase()) {
         @case ('setup') {
           <header class="hero">
-            <span class="hero-art" aria-hidden="true">📚✨</span>
+            <span class="hero-art"><app-icon name="book" [size]="48" /></span>
             <p class="eyebrow">Modo historia</p>
             <h1>Tus palabras, <span>tu historia</span></h1>
             <p class="description">
@@ -71,7 +71,9 @@
                     [style.--b]="genreOf(saved).colors[1]"
                   >
                     <button type="button" class="saved-open" (click)="open(saved)">
-                      <span class="saved-emoji" aria-hidden="true">{{ saved.story.emoji }}</span>
+                      <span class="saved-emoji"
+                        ><app-icon [name]="genreOf(saved).icon" [size]="22"
+                      /></span>
                       <span class="saved-text">
                         <strong lang="en">{{ saved.story.title }}</strong>
                         <span
@@ -84,7 +86,7 @@
                       type="button"
                       class="saved-remove"
                       [attr.aria-label]="'Borrar ' + saved.story.title"
-                      (click)="library.remove(saved.id)"
+                      (click)="removeStory(saved.id)"
                     >
                       <app-icon name="trash" [size]="16" />
                     </button>

@@ -39,7 +39,7 @@
       <section class="test" [attr.data-result]="t.result" aria-labelledby="test-title">
         @switch (t.result) {
           @case ('pending') {
-            <h2 id="test-title" class="test-title">¿Seguro? Demuéstralo 😎</h2>
+            <h2 id="test-title" class="test-title">¿Seguro? Demuéstralo</h2>
             <p class="test-prompt">
               @if (t.reverse) {
                 Escribe en inglés: <strong>{{ t.entry.translation }}</strong>
@@ -67,7 +67,7 @@
             </form>
           }
           @case ('passed') {
-            <p class="burst" aria-hidden="true">🎉</p>
+            <p class="burst"><app-icon name="trophy" [size]="44" /></p>
             <h2 id="test-title" class="test-title">¡Crack! Te la sabías</h2>
             <p class="test-prompt">
               <strong lang="en">{{ t.entry.term }}</strong> pasa a «Casi aprendida». Mañana te la
@@ -76,7 +76,7 @@
             <button appButton type="button" (click)="closeTest()">Siguiente</button>
           }
           @case ('failed') {
-            <p class="burst" aria-hidden="true">💪</p>
+            <p class="burst is-retry"><app-icon name="target" [size]="44" /></p>
             <h2 id="test-title" class="test-title">Casi…</h2>
             <p class="test-prompt">
               Era <strong>{{ t.reverse ? t.entry.term : t.entry.translation }}</strong

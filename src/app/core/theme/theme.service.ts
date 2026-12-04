@@ -1,46 +1,31 @@
-import {
-  DOCUMENT,
-  Injectable,
-  InjectionToken,
-  computed,
-  effect,
-  inject,
-  signal,
-} from '@angular/core';
+import { DOCUMENT, Injectable, computed, effect, inject, signal } from '@angular/core';
+import { UserSettingsStore } from '../settings/user-settings.store';
 
 export type Theme = 'light' | 'dark';
-
-/** Debe coincidir con el script inline de index.html. */
-export const THEME_STORAGE_KEY = 'el-theme';
 
 const BROWSER_BAR_COLOR: Record<Theme, string> = {
   light: '#f6f6fb',
   dark: '#101120',
 };
 
-/** Almacenamiento de la preferencia. Inyectable para poder sustituirlo en pruebas. */
-export const THEME_STORAGE = new InjectionToken<Storage | null>('THEME_STORAGE', {
-  providedIn: 'root',
-  factory: () => getStorage(inject(DOCUMENT)),
-});
-
 /**
- * Tema claro/oscuro. Sin preferencia guardada sigue al sistema operativo;
- * en cuanto el usuario elige uno, se persiste en localStorage.
+ * Tema claro/oscuro. Sin elección sigue al sistema operativo; la elección del usuario se guarda en
+ * su cuenta (user_settings), no en el navegador. Sin sesión, la elección dura solo la visita.
  */
 @Injectable({ providedIn: 'root' })
 export class ThemeService {
   private readonly document = inject(DOCUMENT);
-  private readonly storage = inject(THEME_STORAGE);
+  private readonly settings = inject(UserSettingsStore);
   private readonly darkQuery = this.document.defaultView?.matchMedia?.(
     '(prefers-color-scheme: dark)',
   );
 
-  private readonly preference = signal<Theme | null>(readPreference(this.storage));
+  /** Elección hecha en esta visita (cubre el tiempo antes de cargar los ajustes y sin sesión). */
+  private readonly chosen = signal<Theme | null>(null);
   private readonly systemPrefersDark = signal(this.darkQuery?.matches ?? false);
 
   readonly theme = computed<Theme>(
-    () => this.preference() ?? (this.systemPrefersDark() ? 'dark' : 'light'),
+    () => this.chosen() ?? this.settings.theme() ?? (this.systemPrefersDark() ? 'dark' : 'light'),
   );
 
   constructor() {
@@ -48,6 +33,11 @@ export class ThemeService {
     this.darkQuery?.addEventListener('change', (event) =>
       this.systemPrefersDark.set(event.matches),
     );
+    // Al cambiar de usuario manda lo guardado en su cuenta.
+    effect(() => {
+      this.settings.loaded();
+      this.chosen.set(null);
+    });
     effect(() => this.apply(this.theme()));
   }
 
@@ -56,12 +46,8 @@ export class ThemeService {
   }
 
   setTheme(theme: Theme): void {
-    this.preference.set(theme);
-    try {
-      this.storage?.setItem(THEME_STORAGE_KEY, theme);
-    } catch {
-      // Almacenamiento no disponible (p. ej. modo privado): el tema solo dura la sesión.
-    }
+    this.chosen.set(theme);
+    void this.settings.update({ theme });
   }
 
   private apply(theme: Theme): void {
@@ -69,22 +55,5 @@ export class ThemeService {
     this.document
       .querySelector('meta[name="theme-color"]')
       ?.setAttribute('content', BROWSER_BAR_COLOR[theme]);
-  }
-}
-
-function getStorage(document: Document): Storage | null {
-  try {
-    return document.defaultView?.localStorage ?? null;
-  } catch {
-    return null;
-  }
-}
-
-function readPreference(storage: Storage | null): Theme | null {
-  try {
-    const value = storage?.getItem(THEME_STORAGE_KEY);
-    return value === 'light' || value === 'dark' ? value : null;
-  } catch {
-    return null;
   }
 }

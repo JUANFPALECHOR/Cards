@@ -132,8 +132,12 @@
                     <p class="word-reason">{{ reasonOf(word) }}</p>
                   </div>
                   <p class="word-stats">
-                    <span>{{ word.state.successes }} ✓</span>
-                    <span>{{ word.state.failures }} ✗</span>
+                    <span aria-hidden="true"
+                      ><app-icon name="check" [size]="14" /> {{ word.state.successes }}</span
+                    >
+                    <span aria-hidden="true"
+                      ><app-icon name="close" [size]="14" /> {{ word.state.failures }}</span
+                    >
                     <span class="sr-only">
                       {{ word.state.successes }} aciertos y {{ word.state.failures }} errores.
                     </span>

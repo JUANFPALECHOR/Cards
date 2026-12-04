@@ -6,9 +6,8 @@ import { filter, map } from 'rxjs';
 import { ToastService } from '../../../../core/feedback/toast.service';
 import { toAppError } from '../../../../core/supabase/app-error';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
-import { readPref } from '../../../../shared/utils/local-prefs';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
 import { StudySetsRepository } from '../../../study-sets/data/study-sets.repository';
-import { LAST_SET_PREF, LastSetPref } from '../../../study-sets/models/last-set';
 import { StudySet } from '../../../study-sets/models/study-set';
 import { VocabularyRepository } from '../../data/vocabulary.repository';
 import { VocabularyEvents } from '../../state/vocabulary-events';
@@ -82,6 +81,7 @@ export class QuickAddWord {
   private readonly vocabulary = inject(VocabularyRepository);
   private readonly events = inject(VocabularyEvents);
   private readonly toast = inject(ToastService);
+  private readonly settings = inject(UserSettingsStore);
 
   private readonly url = toSignal(
     this.router.events.pipe(
@@ -145,7 +145,7 @@ export class QuickAddWord {
   /** El conjunto abierto en pantalla, si no el último visitado, si no el más reciente. */
   private preferredSet(sets: readonly StudySet[]): string | null {
     const fromUrl = /^\/sets\/([^/?]+)/.exec(this.url())?.[1];
-    const last = readPref<LastSetPref | null>(LAST_SET_PREF, null)?.id;
+    const last = this.settings.settings().lastSetId;
     for (const candidate of [fromUrl, last]) {
       if (candidate && sets.some((set) => set.id === candidate)) return candidate;
     }

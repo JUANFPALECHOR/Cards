@@ -19,7 +19,8 @@ import { NextStepCard } from '../../../study-hub/components/next-step/next-step'
 import { GameIntro } from '../../components/game-intro/game-intro';
 import { GameResult, GameStat } from '../../components/game-result/game-result';
 import { GameWordsService } from '../../data/game-words.service';
-import { GameWord, readBest, recordBest } from '../../domain/game-word';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
+import { GameWord } from '../../domain/game-word';
 import {
   HANGMAN_LIVES,
   HANGMAN_ROUNDS,
@@ -67,7 +68,8 @@ export class HangmanPage {
   protected readonly livesList = Array.from({ length: HANGMAN_LIVES });
   protected readonly minWords = MIN_WORDS;
   protected readonly keyRows = KEY_ROWS;
-  protected readonly best = signal(readBest('hangman'));
+  private readonly settings = inject(UserSettingsStore);
+  protected readonly best = computed(() => this.settings.gameRecords()['hangman'] ?? 0);
   protected readonly newRecord = signal(false);
 
   private deck: GameWord[] = [];
@@ -137,8 +139,7 @@ export class HangmanPage {
   protected next(): void {
     if (this.roundState() === 'playing') return;
     if (this.roundIndex() + 1 >= this.totalRounds()) {
-      const { best, isNew } = recordBest('hangman', this.score());
-      this.best.set(best);
+      const { isNew } = this.settings.recordGame('hangman', this.score());
       this.newRecord.set(isNew);
       this.phase.set('over');
       return;

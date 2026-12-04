@@ -44,18 +44,11 @@ export const PLAN_WARM_UP = 5;
 /** Conjunto prioritario durante unos días: sus palabras nuevas entran primero. */
 export interface FocusSet {
   readonly setId: string;
-  readonly setName: string;
   /** ISO: hasta cuándo dura el enfoque. */
   readonly until: string;
 }
 
 export const FOCUS_DAYS = 7;
-
-/** Palabras nuevas introducidas hoy (para respetar el límite diario). */
-export interface NewIntroduced {
-  readonly date: string;
-  readonly itemIds: readonly string[];
-}
 
 /** Lo mínimo que necesita el planificador de cada palabra nueva. */
 export interface PlannableWord {
@@ -153,16 +146,6 @@ export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
   return result;
 }
 
-/** ¿Cuántas nuevas pueden entrar todavía hoy? */
-export function newAllowance(
-  prefs: NewWordsPrefs,
-  introduced: NewIntroduced,
-  today: string,
-): number {
-  const used = introduced.date === today ? introduced.itemIds.length : 0;
-  return Math.max(0, prefs.dailyNew - used);
-}
-
 /** Días que tardarán en entrar las palabras en espera a tu ritmo diario. */
 export function forecastDays(waiting: number, dailyNew: number): number {
   if (waiting <= 0) return 0;
@@ -210,12 +193,6 @@ export function surprisePick<T extends PlannableWord & { readonly isNew: boolean
 /** Palabras que esperan en la Bandeja: nuevas y sin decisión. */
 export function inboxOf<T extends PlannableWord>(newWords: readonly T[], triage: TriageMap): T[] {
   return newWords.filter((word) => triage[word.itemId] === undefined);
-}
-
-/** Quita decisiones de palabras que ya no son nuevas (o se borraron). */
-export function pruneTriage(triage: TriageMap, newIds: ReadonlySet<string>): TriageMap {
-  const entries = Object.entries(triage).filter(([id]) => newIds.has(id));
-  return entries.length === Object.keys(triage).length ? triage : Object.fromEntries(entries);
 }
 
 /** Palabra con su estado, tal como la ve el planificador en Inicio y en la Bandeja. */

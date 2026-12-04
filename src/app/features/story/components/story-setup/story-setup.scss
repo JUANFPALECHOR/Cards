@@ -81,7 +81,8 @@
 }
 
 .genre-emoji {
-  font-size: 1.75rem;
+  display: flex;
+  margin-bottom: var(--space-1);
 }
 
 .genre-tag {

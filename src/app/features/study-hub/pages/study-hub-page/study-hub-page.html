@@ -35,7 +35,12 @@
       </app-empty-state>
     } @else {
       <a class="story-banner" routerLink="/estudiar/historia">
-        <span class="story-banner-art" aria-hidden="true">🕵️🚀👻</span>
+        <span class="story-banner-art">
+          <app-icon name="search" [size]="26" /><app-icon name="rocket" [size]="26" /><app-icon
+            name="ghost"
+            [size]="26"
+          />
+        </span>
         <span class="story-banner-text">
           <span class="story-banner-tag">Nuevo · con IA</span>
           <strong>Historia con tus palabras</strong>

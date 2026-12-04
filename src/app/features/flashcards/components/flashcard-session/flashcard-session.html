@@ -33,7 +33,7 @@
   <ol class="hints" aria-live="polite" aria-label="Pistas">
     @for (hint of shownHints(); track hint.kind) {
       <li>
-        <span class="hint-label">💡 {{ hint.label }}</span>
+        <span class="hint-label"><app-icon name="bulb" [size]="14" /> {{ hint.label }}</span>
         <span class="hint-text" [attr.lang]="hint.kind === 'example' ? 'en' : languages().answer">{{
           hint.text
         }}</span>
@@ -69,7 +69,8 @@
         [disabled]="!canHint()"
         (click)="showHint()"
       >
-        💡 {{ hintLevel() === 0 ? 'Pista' : canHint() ? 'Otra pista' : 'Sin más pistas' }}
+        <app-icon name="bulb" [size]="16" />
+        {{ hintLevel() === 0 ? 'Pista' : canHint() ? 'Otra pista' : 'Sin más pistas' }}
       </button>
       <button appButton size="lg" type="button" class="reveal" (click)="reveal($event)">
         Mostrar respuesta

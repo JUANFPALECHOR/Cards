@@ -58,7 +58,9 @@
               >
               <span class="lives" [attr.aria-label]="livesLeft() + ' fallos restantes'">
                 @for (life of livesList; track $index) {
-                  <span class="life" [class.is-lost]="$index >= livesLeft()">♥</span>
+                  <span class="life" [class.is-lost]="$index >= livesLeft()"
+                    ><app-icon name="heart" filled [size]="20"
+                  /></span>
                 }
               </span>
               <span
@@ -117,9 +119,7 @@
               @switch (roundState()) {
                 @case ('won') {
                   <p class="result is-won">
-                    ¡Bien! <strong lang="en">{{ word()?.term }}</strong> · +{{
-                      lastPoints()
-                    }}
+                    ¡Bien! <strong lang="en">{{ word()?.term }}</strong> · +{{ lastPoints() }}
                     puntos
                   </p>
                 }

@@ -38,13 +38,12 @@
 }
 
 .star {
-  font-size: 3.25rem;
-  line-height: 1;
+  display: flex;
   color: var(--color-border-strong);
 
   &.is-on {
     color: #f59e0b;
-    text-shadow: 0 0 18px rgb(245 158 11 / 60%);
+    filter: drop-shadow(0 0 10px rgb(245 158 11 / 60%));
     animation: star 600ms var(--ease-out) both;
     animation-delay: calc(var(--n) * 220ms);
   }

@@ -48,7 +48,11 @@
                 />
 
                 @if (selectedMode() === 'smart' && !queueLoading()) {
-                  <app-new-words-settings [waiting]="waitingNew()" [inbox]="inboxCount()" />
+                  <app-new-words-settings
+                    [waiting]="waitingNew()"
+                    [inbox]="inboxCount()"
+                    [focusName]="focusName()"
+                  />
                 }
 
                 @if (queueLoading()) {

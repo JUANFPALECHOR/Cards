@@ -144,8 +144,14 @@
 }
 
 .burst {
+  display: flex;
   margin: 0;
-  font-size: 3rem;
+  color: var(--color-success);
+
+  &.is-retry {
+    color: var(--color-warning);
+  }
+
   animation: pop 500ms var(--ease-out);
 }
 

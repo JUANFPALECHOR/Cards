@@ -20,12 +20,11 @@ import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { pluralize } from '../../../../shared/utils/text';
 import { VocabularyPanel } from '../../../vocabulary/components/vocabulary-panel/vocabulary-panel';
-import { writePref } from '../../../../shared/utils/local-prefs';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
 import { BOARD_SIZE } from '../../../match-game/domain/match-game';
 import { SetProgress } from '../../components/set-progress/set-progress';
 import { StudySetFormDialog } from '../../components/study-set-form-dialog/study-set-form-dialog';
 import { StudySetsRepository } from '../../data/study-sets.repository';
-import { LAST_SET_PREF, LastSetPref } from '../../models/last-set';
 import { StudySet, StudySetInput } from '../../models/study-set';
 import { StudySetsStore } from '../../state/study-sets.store';
 import { PlanningStore } from '../../../planning/state/planning.store';
@@ -60,6 +59,7 @@ export class StudySetDetailPage {
   private readonly router = inject(Router);
   private readonly title = inject(Title);
   private readonly planning = inject(PlanningStore);
+  private readonly settings = inject(UserSettingsStore);
 
   protected readonly set = signal<StudySet | null>(null);
   protected readonly isFocused = computed(
@@ -98,7 +98,7 @@ export class StudySetDetailPage {
       this.planning.clearFocus();
       this.toast.success('Quitaste el enfoque de este conjunto.');
     } else {
-      this.planning.setFocus(setId, setName);
+      this.planning.setFocus(setId);
       this.toast.success(`¡Listo! Esta semana las palabras nuevas de «${setName}» van primero.`);
     }
   }
@@ -160,7 +160,9 @@ export class StudySetDetailPage {
       this.wordCount.set(set.wordCount);
       this.title.setTitle(`${set.name} · English Learning`);
       // Para «Continuar donde quedaste» en Inicio.
-      writePref<LastSetPref>(LAST_SET_PREF, { id: set.id, name: set.name });
+      if (this.settings.settings().lastSetId !== set.id) {
+        void this.settings.update({ lastSetId: set.id });
+      }
       this.status.set('ready');
     } catch (error) {
       const appError = toAppError(error);

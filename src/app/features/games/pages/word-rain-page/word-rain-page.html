@@ -55,7 +55,9 @@
             <div class="hud">
               <span class="lives" [attr.aria-label]="lives() + ' vidas'">
                 @for (life of livesList; track $index) {
-                  <span class="life" [class.is-lost]="$index >= lives()">♥</span>
+                  <span class="life" [class.is-lost]="$index >= lives()"
+                    ><app-icon name="heart" filled [size]="20"
+                  /></span>
                 }
               </span>
               <span

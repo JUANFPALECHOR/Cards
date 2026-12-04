@@ -22,7 +22,7 @@ export interface GameStat {
         <strong>{{ score() }}</strong> puntos
       </p>
       @if (isNewRecord()) {
-        <p class="record">🏆 ¡Nuevo récord!</p>
+        <p class="record"><app-icon name="trophy" [size]="18" /> ¡Nuevo récord!</p>
       } @else if (best() > 0) {
         <p class="best"><app-icon name="star" [size]="16" /> Tu récord: {{ best() }} puntos</p>
       }

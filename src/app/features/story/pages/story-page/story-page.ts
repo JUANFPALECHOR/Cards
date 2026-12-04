@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { ToastService } from '../../../../core/feedback/toast.service';
 import { toAppError } from '../../../../core/supabase/app-error';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
@@ -63,6 +64,7 @@ export class StoryPage {
   private readonly recorder = inject(LearningRecorder);
   private readonly ai = inject(VocabularyAiRepository);
   private readonly planning = inject(PlanningStore);
+  private readonly toast = inject(ToastService);
   protected readonly library = inject(StoryLibrary);
 
   protected readonly status = signal<PageStatus>('loading');
@@ -104,6 +106,14 @@ export class StoryPage {
     void this.load();
   }
 
+  protected async removeStory(id: string): Promise<void> {
+    try {
+      await this.library.remove(id);
+    } catch (error) {
+      this.toast.error(toAppError(error).message);
+    }
+  }
+
   protected reload(): void {
     void this.load();
   }
@@ -124,7 +134,7 @@ export class StoryPage {
     try {
       const story = await this.ai.story(params);
       if (usedWords(story, params.words).length === 0) throw new Error('Historia sin palabras.');
-      this.open(this.library.add(params, story));
+      this.open(await this.library.add(params, story));
     } catch (error) {
       this.aiError.set(toAppError(error).message);
       this.phase.set('setup');
@@ -186,7 +196,7 @@ export class StoryPage {
     this.status.set('loading');
     this.loadError.set(null);
     try {
-      const words = await this.learning.getWords();
+      const [words] = await Promise.all([this.learning.getWords(), this.library.load()]);
       words.forEach((word) => this.recorder.remember(word.itemId, word.state));
       this.words.set(words);
       this.status.set('ready');

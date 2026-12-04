@@ -3,7 +3,9 @@
   <fieldset class="block">
     <legend class="block-title">
       <span class="num">1</span> Elige el género
-      <button type="button" class="link" (click)="surpriseGenre()">🎲 Al azar</button>
+      <button type="button" class="link" (click)="surpriseGenre()">
+        <app-icon name="shuffle" [size]="16" /> Al azar
+      </button>
     </legend>
     <div class="genres">
       @for (item of genres; track item.id) {
@@ -16,7 +18,7 @@
           [style.--b]="item.colors[1]"
           (click)="genre.set(item.id)"
         >
-          <span class="genre-emoji" aria-hidden="true">{{ item.emoji }}</span>
+          <span class="genre-emoji"><app-icon [name]="item.icon" [size]="26" /></span>
           <strong>{{ item.label }}</strong>
           <span class="genre-tag">{{ item.tagline }}</span>
         </button>
@@ -100,7 +102,8 @@
       </label>
       <label class="twist">
         <input type="checkbox" [checked]="twist()" (change)="twist.set(!twist())" />
-        <span><strong>🌀 Giro loco</strong> · un final que no te esperas</span>
+        <app-icon name="twist" [size]="18" />
+        <span><strong>Giro loco</strong> · un final que no te esperas</span>
       </label>
     </div>
   </fieldset>
@@ -112,7 +115,7 @@
     [style.--a]="selectedGenre().colors[0]"
     [style.--b]="selectedGenre().colors[1]"
   >
-    <span aria-hidden="true">{{ selectedGenre().emoji }}</span>
+    <app-icon [name]="selectedGenre().icon" [size]="22" />
     {{ ready() ? 'Crear mi historia' : 'Elige al menos ' + min + ' palabras' }}
     <app-icon name="sparkles" [size]="20" />
   </button>

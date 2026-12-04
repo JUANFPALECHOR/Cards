@@ -36,7 +36,7 @@ export class MnemonicCache {
 type Status = 'idle' | 'loading' | 'ready' | 'error';
 
 /**
- * «💡 Truco para recordar»: una asociación divertida creada con IA que une el sonido de la palabra
+ * «Truco para recordar»: una asociación divertida creada con IA que une el sonido de la palabra
  * en inglés con su significado. Si ya hay uno guardado en las notas se muestra sin llamar a la IA.
  * Guardarlo es opcional y solo toca las notas de la palabra.
  */
@@ -49,7 +49,7 @@ type Status = 'idle' | 'loading' | 'ready' | 'error';
     @switch (status()) {
       @case ('idle') {
         <button appButton variant="ghost" size="sm" type="button" class="trigger" (click)="load()">
-          💡 Truco para recordar
+          <app-icon name="bulb" [size]="16" /> Truco para recordar
         </button>
       }
       @case ('loading') {
@@ -66,7 +66,7 @@ type Status = 'idle' | 'loading' | 'ready' | 'error';
       }
       @case ('ready') {
         <div class="box" role="status">
-          <p class="title">💡 Truco para recordar</p>
+          <p class="title"><app-icon name="bulb" [size]="16" /> Truco para recordar</p>
           <p class="text" lang="es">{{ text() }}</p>
           <div class="actions">
             @if (saved()) {

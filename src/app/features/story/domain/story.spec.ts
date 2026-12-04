@@ -9,7 +9,6 @@ const WORDS = [
 const STORY: Story = {
   title: 'T',
   titleEs: 'T',
-  emoji: '🧳',
   paragraphs: [
     { en: 'My {{Luggage}} waited. Another {{delay}}!', es: '' },
     { en: 'The {{luggage}} ran to {{unknown}}.', es: '' },
@@ -26,6 +25,12 @@ describe('historia', () => {
       { kind: 'word', text: 'delay', word: WORDS[1] },
       { kind: 'text', text: '!' },
     ]);
+    // Forma conjugada marcada por la función: {{texto|palabra}}.
+    expect(segmentsOf('Two {{delays|delay}} later', WORDS)[1]).toEqual({
+      kind: 'word',
+      text: 'delays',
+      word: WORDS[1],
+    });
     // Una marca que no es palabra elegida queda como texto normal.
     expect(segmentsOf('to {{unknown}}.', WORDS)[1]).toEqual({ kind: 'text', text: 'unknown' });
   });

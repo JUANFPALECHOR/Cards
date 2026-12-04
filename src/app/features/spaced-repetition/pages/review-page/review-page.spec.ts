@@ -1,3 +1,4 @@
+import { PlanningRepository } from '../../../planning/data/planning.repository';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { LearningOverview, LearningRepository, QueueEntry } from '../../data/learning.repository';
@@ -90,6 +91,14 @@ describe('ReviewPage', () => {
           useValue: { getOverview, getQueue, getWords, getEntries: vi.fn().mockResolvedValue([]) },
         },
         { provide: LearningRecorder, useValue: { record, remember: vi.fn() } },
+        {
+          provide: PlanningRepository,
+          useValue: {
+            triage: vi.fn().mockResolvedValue({}),
+            startedSince: vi.fn().mockResolvedValue(0),
+            decide: vi.fn(),
+          },
+        },
       ],
     });
   });

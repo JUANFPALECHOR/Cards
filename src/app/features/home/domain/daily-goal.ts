@@ -2,7 +2,6 @@
 export const DAILY_GOAL_OPTIONS = [10, 20, 30, 50] as const;
 export type DailyGoal = (typeof DAILY_GOAL_OPTIONS)[number];
 export const DEFAULT_DAILY_GOAL: DailyGoal = 20;
-export const DAILY_GOAL_PREF = 'daily-goal';
 
 export function parseDailyGoal(value: unknown): DailyGoal {
   return DAILY_GOAL_OPTIONS.includes(value as DailyGoal)

@@ -20,7 +20,8 @@ import { NextStepCard } from '../../../study-hub/components/next-step/next-step'
 import { GameIntro } from '../../components/game-intro/game-intro';
 import { GameResult, GameStat } from '../../components/game-result/game-result';
 import { GameWordsService } from '../../data/game-words.service';
-import { GameWord, readBest, recordBest } from '../../domain/game-word';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
+import { GameWord } from '../../domain/game-word';
 import {
   TF_SECONDS,
   TfQuestion,
@@ -83,7 +84,8 @@ export class TrueFalsePage {
   protected readonly correct = signal(0);
   protected readonly mistakes = signal<readonly TfQuestion[]>([]);
   protected readonly remainingMs = signal(TF_SECONDS * 1000);
-  protected readonly best = signal(readBest('true-false'));
+  private readonly settings = inject(UserSettingsStore);
+  protected readonly best = computed(() => this.settings.gameRecords()['true-false'] ?? 0);
   protected readonly newRecord = signal(false);
 
   protected readonly secondsLeft = computed(() => Math.ceil(this.remainingMs() / 1000));
@@ -172,8 +174,7 @@ export class TrueFalsePage {
   private finish(): void {
     this.stopTimers();
     this.feedback.set(null);
-    const { best, isNew } = recordBest('true-false', this.score());
-    this.best.set(best);
+    const { isNew } = this.settings.recordGame('true-false', this.score());
     this.newRecord.set(isNew);
     this.phase.set('over');
   }

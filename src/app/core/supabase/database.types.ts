@@ -1,9 +1,3 @@
-// Tipos generados desde el esquema de Supabase (proyecto Cards).
-// Regenerar tras cada migración:
-//   supabase gen types typescript --project-id bsdcswwsspidnhsfuxei > src/app/core/supabase/database.types.ts
-// Nota: las columnas de funciones RPC aparecen como no nulas aunque puedan serlo
-// (p. ej. get_study_queue.state en palabras nuevas); los repositorios lo tratan explícitamente.
-
 export type Json = string | number | boolean | null | { [key: string]: Json | undefined } | Json[];
 
 export type Database = {
@@ -28,6 +22,7 @@ export type Database = {
           text: string;
           voice_id: string;
         };
+        ComputedFields: never;
         Insert: {
           cache_key: string;
           characters: number;
@@ -71,6 +66,7 @@ export type Database = {
           source: string;
           status_after: string | null;
         };
+        ComputedFields: never;
         Insert: {
           client_attempt_id?: string | null;
           direction: string;
@@ -140,6 +136,7 @@ export type Database = {
           updated_at: string;
           version: number;
         };
+        ComputedFields: never;
         Insert: {
           attempts?: number;
           box: number;
@@ -210,6 +207,46 @@ export type Database = {
           },
         ];
       };
+      stories: {
+        Row: {
+          best_stars: number | null;
+          created_at: string;
+          genre: string;
+          hero: string | null;
+          id: string;
+          level: string;
+          owner_id: string;
+          story: NonNullable<Json>;
+          twist: boolean;
+          words: NonNullable<Json>;
+        };
+        ComputedFields: never;
+        Insert: {
+          best_stars?: number | null;
+          created_at?: string;
+          genre: string;
+          hero?: string | null;
+          id?: string;
+          level: string;
+          owner_id?: string;
+          story: NonNullable<Json>;
+          twist?: boolean;
+          words: NonNullable<Json>;
+        };
+        Update: {
+          best_stars?: number | null;
+          created_at?: string;
+          genre?: string;
+          hero?: string | null;
+          id?: string;
+          level?: string;
+          owner_id?: string;
+          story?: NonNullable<Json>;
+          twist?: boolean;
+          words?: NonNullable<Json>;
+        };
+        Relationships: [];
+      };
       study_sets: {
         Row: {
           created_at: string;
@@ -219,6 +256,7 @@ export type Database = {
           owner_id: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           description?: string | null;
@@ -237,11 +275,80 @@ export type Database = {
         };
         Relationships: [];
       };
+      user_settings: {
+        Row: {
+          created_at: string;
+          daily_goal: number | null;
+          daily_new: number;
+          focus_set_id: string | null;
+          focus_until: string | null;
+          game_records: NonNullable<Json>;
+          last_set_id: string | null;
+          new_words_order: string;
+          owner_id: string;
+          plan_date: string | null;
+          plan_item_ids: string[];
+          plan_label: string | null;
+          theme: string | null;
+          updated_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          daily_goal?: number | null;
+          daily_new?: number;
+          focus_set_id?: string | null;
+          focus_until?: string | null;
+          game_records?: NonNullable<Json>;
+          last_set_id?: string | null;
+          new_words_order?: string;
+          owner_id?: string;
+          plan_date?: string | null;
+          plan_item_ids?: string[];
+          plan_label?: string | null;
+          theme?: string | null;
+          updated_at?: string;
+        };
+        Update: {
+          created_at?: string;
+          daily_goal?: number | null;
+          daily_new?: number;
+          focus_set_id?: string | null;
+          focus_until?: string | null;
+          game_records?: NonNullable<Json>;
+          last_set_id?: string | null;
+          new_words_order?: string;
+          owner_id?: string;
+          plan_date?: string | null;
+          plan_item_ids?: string[];
+          plan_label?: string | null;
+          theme?: string | null;
+          updated_at?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_settings_focus_set_id_owner_id_fkey';
+            columns: ['focus_set_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'study_sets';
+            referencedColumns: ['id', 'owner_id'];
+          },
+          {
+            foreignKeyName: 'user_settings_last_set_id_owner_id_fkey';
+            columns: ['last_set_id', 'owner_id'];
+            isOneToOne: false;
+            referencedRelation: 'study_sets';
+            referencedColumns: ['id', 'owner_id'];
+          },
+        ];
+      };
       vocabulary_items: {
         Row: {
           created_at: string;
           example: string | null;
           id: string;
+          inbox_decided_at: string | null;
+          inbox_decision: string | null;
           notes: string | null;
           owner_id: string;
           pronunciation_es: string | null;
@@ -250,10 +357,13 @@ export type Database = {
           translation: string;
           updated_at: string;
         };
+        ComputedFields: never;
         Insert: {
           created_at?: string;
           example?: string | null;
           id?: string;
+          inbox_decided_at?: string | null;
+          inbox_decision?: string | null;
           notes?: string | null;
           owner_id?: string;
           pronunciation_es?: string | null;
@@ -266,6 +376,8 @@ export type Database = {
           created_at?: string;
           example?: string | null;
           id?: string;
+          inbox_decided_at?: string | null;
+          inbox_decision?: string | null;
           notes?: string | null;
           owner_id?: string;
           pronunciation_es?: string | null;
@@ -398,3 +510,120 @@ export type Database = {
     };
   };
 };
+
+type DatabaseWithoutInternals = Omit<Database, '__InternalSupabase'>;
+
+type DefaultSchema = DatabaseWithoutInternals[Extract<keyof Database, 'public'>];
+
+export type Tables<
+  DefaultSchemaTableNameOrOptions extends
+    | keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+        DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? (DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'] &
+      DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Views'])[TableName] extends {
+      Row: infer R;
+    }
+    ? R
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof (DefaultSchema['Tables'] & DefaultSchema['Views'])
+    ? (DefaultSchema['Tables'] & DefaultSchema['Views'])[DefaultSchemaTableNameOrOptions] extends {
+        Row: infer R;
+      }
+      ? R
+      : never
+    : never;
+
+export type TablesInsert<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Insert: infer I;
+    }
+    ? I
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Insert: infer I;
+      }
+      ? I
+      : never
+    : never;
+
+export type TablesUpdate<
+  DefaultSchemaTableNameOrOptions extends
+    keyof DefaultSchema['Tables'] | { schema: keyof DatabaseWithoutInternals },
+  TableName extends (DefaultSchemaTableNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables']
+    : never) = never,
+> = DefaultSchemaTableNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaTableNameOrOptions['schema']]['Tables'][TableName] extends {
+      Update: infer U;
+    }
+    ? U
+    : never
+  : DefaultSchemaTableNameOrOptions extends keyof DefaultSchema['Tables']
+    ? DefaultSchema['Tables'][DefaultSchemaTableNameOrOptions] extends {
+        Update: infer U;
+      }
+      ? U
+      : never
+    : never;
+
+export type Enums<
+  DefaultSchemaEnumNameOrOptions extends
+    keyof DefaultSchema['Enums'] | { schema: keyof DatabaseWithoutInternals },
+  EnumName extends (DefaultSchemaEnumNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums']
+    : never) = never,
+> = DefaultSchemaEnumNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[DefaultSchemaEnumNameOrOptions['schema']]['Enums'][EnumName]
+  : DefaultSchemaEnumNameOrOptions extends keyof DefaultSchema['Enums']
+    ? DefaultSchema['Enums'][DefaultSchemaEnumNameOrOptions]
+    : never;
+
+export type CompositeTypes<
+  PublicCompositeTypeNameOrOptions extends
+    keyof DefaultSchema['CompositeTypes'] | { schema: keyof DatabaseWithoutInternals },
+  CompositeTypeName extends (PublicCompositeTypeNameOrOptions extends {
+    schema: keyof DatabaseWithoutInternals;
+  }
+    ? keyof DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes']
+    : never) = never,
+> = PublicCompositeTypeNameOrOptions extends {
+  schema: keyof DatabaseWithoutInternals;
+}
+  ? DatabaseWithoutInternals[PublicCompositeTypeNameOrOptions['schema']]['CompositeTypes'][CompositeTypeName]
+  : PublicCompositeTypeNameOrOptions extends keyof DefaultSchema['CompositeTypes']
+    ? DefaultSchema['CompositeTypes'][PublicCompositeTypeNameOrOptions]
+    : never;
+
+export const Constants = {
+  public: {
+    Enums: {},
+  },
+} as const;

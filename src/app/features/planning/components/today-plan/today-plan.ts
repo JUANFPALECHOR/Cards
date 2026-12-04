@@ -112,7 +112,7 @@ export class TodayPlanCard {
       picked.map((word) => word.itemId),
       set.name,
     );
-    if (this.focusWeek()) this.planning.setFocus(set.id, set.name);
+    if (this.focusWeek()) this.planning.setFocus(set.id);
     this.choosingSet.set(false);
   }
 

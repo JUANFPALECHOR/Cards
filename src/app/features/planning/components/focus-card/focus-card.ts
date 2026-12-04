@@ -40,8 +40,10 @@ export class FocusCard {
     const total = Object.values(counts).reduce((sum, value) => sum + value, 0);
     const mastered = counts.provisional + counts.learned;
     const left = focusDaysLeft(focus, new Date());
+    const name = this.words().find((word) => word.setId === focus.setId)?.setName ?? 'Tu conjunto';
     return {
       focus,
+      name,
       total,
       mastered,
       segments: statusSegments(counts),

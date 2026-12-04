@@ -30,6 +30,7 @@
 }
 
 .life {
+  display: inline-flex;
   color: var(--color-status-difficult);
   font-size: var(--font-size-lg);
   transition: opacity var(--duration-base) var(--ease-out);

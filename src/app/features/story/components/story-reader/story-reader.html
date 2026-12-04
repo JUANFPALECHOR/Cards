@@ -1,7 +1,7 @@
 <article class="story">
   <header class="cover">
-    <span class="cover-emoji" aria-hidden="true">{{ story().emoji }}</span>
-    <p class="cover-genre">{{ genre().emoji }} {{ genre().label }}</p>
+    <span class="cover-emoji"><app-icon [name]="genre().icon" [size]="56" /></span>
+    <p class="cover-genre">{{ genre().label }}</p>
     <h2 class="cover-title" lang="en">{{ story().title }}</h2>
     <p class="cover-es">{{ story().titleEs }}</p>
   </header>
@@ -64,7 +64,9 @@
       <button type="button" class="skip" (click)="showAll()">Mostrar todo</button>
     } @else {
       <p class="ready">¿Las encontraste todas? Ahora viene lo bueno…</p>
-      <button type="button" class="next is-final" (click)="finished.emit()">🧩 ¡Al reto!</button>
+      <button type="button" class="next is-final" (click)="finished.emit()">
+        <app-icon name="puzzle" [size]="20" /> ¡Al reto!
+      </button>
     }
   </footer>
 </article>

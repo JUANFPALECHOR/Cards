@@ -26,8 +26,7 @@
 }
 
 .cover-emoji {
-  font-size: 4rem;
-  line-height: 1;
+  display: flex;
   filter: drop-shadow(0 6px 12px rgb(0 0 0 / 30%));
   animation: bob 3s var(--ease-in-out) infinite;
 }

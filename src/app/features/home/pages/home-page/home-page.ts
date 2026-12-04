@@ -9,18 +9,18 @@ import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { SegmentedBar } from '../../../../shared/ui/molecules/segmented-bar/segmented-bar';
 import { addDays, startOfLocalDay, toLocalDateKey } from '../../../../shared/utils/dates';
-import { readPref } from '../../../../shared/utils/local-prefs';
 import { pluralize } from '../../../../shared/utils/text';
 import { computeStreak } from '../../../progress/domain/progress-stats';
 import { statusSegments, totalOf } from '../../../progress/domain/status-segments';
 import { recommendNextStep } from '../../../study-hub/domain/next-step';
 import { SampleSetService } from '../../../study-sets/data/sample-set.service';
-import { LAST_SET_PREF, LastSetPref } from '../../../study-sets/models/last-set';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
 import { StudySet } from '../../../study-sets/models/study-set';
 import { HomeData, HomeRepository } from '../../data/home.repository';
 import { GoalTile } from '../../components/goal-tile/goal-tile';
 import { FocusCard } from '../../../planning/components/focus-card/focus-card';
 import { TodayPlanCard } from '../../../planning/components/today-plan/today-plan';
+import { PlanningStore } from '../../../planning/state/planning.store';
 import { HomeHero } from '../../components/home-hero/home-hero';
 
 type PageStatus = 'loading' | 'ready' | 'error';
@@ -63,6 +63,8 @@ export class HomePage {
   private readonly toast = inject(ToastService);
   private readonly router = inject(Router);
   protected readonly auth = inject(AuthService);
+  private readonly settings = inject(UserSettingsStore);
+  private readonly planning = inject(PlanningStore);
 
   protected readonly status = signal<PageStatus>('loading');
   protected readonly error = signal<string | null>(null);
@@ -113,8 +115,8 @@ export class HomePage {
   /** Último conjunto abierto; si ya no existe, el más reciente. */
   protected readonly continueSet = computed((): StudySet | null => {
     const sets = this.data()?.sets ?? [];
-    const last = readPref<LastSetPref | null>(LAST_SET_PREF, null);
-    return sets.find((set) => set.id === last?.id) ?? sets[0] ?? null;
+    const last = this.settings.settings().lastSetId;
+    return sets.find((set) => set.id === last) ?? sets[0] ?? null;
   });
 
   protected readonly checklist = computed(() => {
@@ -180,7 +182,8 @@ export class HomePage {
     this.status.set('loading');
     this.error.set(null);
     try {
-      this.data.set(await this.repository.load());
+      const [data] = await Promise.all([this.repository.load(), this.planning.refresh()]);
+      this.data.set(data);
       this.status.set('ready');
     } catch (error) {
       this.error.set(toAppError(error).message);

@@ -30,20 +30,25 @@
       crossorigin
     />
     <script>
-      // Aplica el tema antes del primer pintado para evitar un destello del tema equivocado.
-      // Debe coincidir con ThemeService (clave 'el-theme' y colores de la barra del navegador).
+      // Aplica el tema del sistema antes del primer pintado. La elección del usuario vive en su
+      // cuenta (user_settings) y ThemeService la aplica al cargar. Colores iguales a ThemeService.
       (function () {
-        var theme = null;
-        try {
-          theme = localStorage.getItem('el-theme');
-        } catch (e) {}
-        if (theme !== 'light' && theme !== 'dark') {
-          theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-        }
+        var theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
         document.documentElement.setAttribute('data-theme', theme);
         document
           .querySelector('meta[name="theme-color"]')
           .setAttribute('content', theme === 'dark' ? '#101120' : '#f6f6fb');
+        // Limpia preferencias que versiones anteriores guardaban en el navegador.
+        try {
+          var stale = [];
+          for (var i = 0; i < localStorage.length; i++) {
+            var key = localStorage.key(i);
+            if (key === 'el-theme' || key.indexOf('english-learning:') === 0) stale.push(key);
+          }
+          stale.forEach(function (key) {
+            localStorage.removeItem(key);
+          });
+        } catch (e) {}
       })();
     </script>
   </head>

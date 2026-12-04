@@ -7,6 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
+import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { GenreInfo, StoryWord } from '../../domain/story';
 
 const MESSAGES = [
@@ -23,6 +24,7 @@ const MESSAGES = [
 @Component({
   selector: 'app-story-writing',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Icon],
   templateUrl: './story-writing.html',
   styleUrl: './story-writing.scss',
   host: { '[style.--a]': 'genre().colors[0]', '[style.--b]': 'genre().colors[1]' },

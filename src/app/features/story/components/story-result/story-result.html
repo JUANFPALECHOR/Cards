@@ -12,7 +12,9 @@
 
   <div class="stars" role="img" [attr.aria-label]="stars() + ' de 3 estrellas'">
     @for (star of starList; track star) {
-      <span class="star" [class.is-on]="star <= stars()" [style.--n]="star">★</span>
+      <span class="star" [class.is-on]="star <= stars()" [style.--n]="star"
+        ><app-icon name="star" filled [size]="52"
+      /></span>
     }
   </div>
   <h2 id="result-title" class="headline">{{ headline() }}</h2>

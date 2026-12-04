@@ -1,9 +1,9 @@
 <div class="stage" role="status" aria-live="polite">
   <div class="book" aria-hidden="true">
-    <span class="emoji">{{ genre().emoji }}</span>
+    <span class="emoji"><app-icon [name]="genre().icon" [size]="40" /></span>
     <span class="page left"></span>
     <span class="page right"></span>
-    <span class="quill">✒️</span>
+    <span class="quill"><app-icon name="feather" [size]="28" /></span>
   </div>
   <ul class="words" aria-hidden="true">
     @for (word of words(); track word.itemId; let i = $index) {

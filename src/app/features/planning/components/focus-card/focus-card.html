@@ -4,7 +4,7 @@
     <div class="main">
       <p class="eyebrow">Enfoque de la semana · {{ v.daysLabel }}</p>
       <h2 id="focus-title" class="title">
-        <a [routerLink]="['/sets', v.focus.setId]">{{ v.focus.setName }}</a>
+        <a [routerLink]="['/sets', v.focus.setId]">{{ v.name }}</a>
       </h2>
       <p class="caption">
         {{ v.mastered }} de {{ v.total }} dominadas · sus palabras nuevas van primero en Repasar

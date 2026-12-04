@@ -1,6 +1,8 @@
 <section class="cloze" aria-labelledby="cloze-title">
   <header class="hud">
-    <h2 id="cloze-title" class="title">🧩 Devuelve cada palabra a su lugar</h2>
+    <h2 id="cloze-title" class="title">
+      <app-icon name="puzzle" [size]="22" /> Devuelve cada palabra a su lugar
+    </h2>
     <div class="meters">
       <div
         class="bar"
@@ -12,9 +14,11 @@
       >
         <span [style.width.%]="percent()"></span>
       </div>
-      <span class="count">{{ solved().size }}/{{ blanks().length }}</span>
+      <strong>{{ solved().size }}/{{ blanks().length }}</strong>
       @if (combo() >= 2) {
-        <span class="combo" aria-live="polite">🔥 x{{ combo() }}</span>
+        <span class="combo" aria-live="polite"
+          ><app-icon name="flame" [size]="16" /> x{{ combo() }}</span
+        >
       }
     </div>
   </header>
@@ -83,7 +87,9 @@
     </div>
   } @else {
     <div class="complete">
-      <p class="complete-title">✨ ¡Historia restaurada!</p>
+      <p class="complete-title">
+        <app-icon name="check-circle" [size]="26" /> ¡Historia restaurada!
+      </p>
       <button type="button" class="go" (click)="finish()">
         Siguiente: ¿entendiste la historia? <app-icon name="chevron-right" [size]="20" />
       </button>

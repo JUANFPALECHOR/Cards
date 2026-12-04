@@ -2,8 +2,6 @@ import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Router, provideRouter } from '@angular/router';
 import { AuthService } from '../../../../core/auth/auth.service';
 import { AppError } from '../../../../core/supabase/app-error';
-import { THEME_STORAGE } from '../../../../core/theme/theme.service';
-import { MemoryStorage } from '../../../../../testing/memory-storage';
 import { createAuthStub } from '../../../../../testing/auth-stub';
 import { AuthPage, AuthMode } from './auth-page';
 
@@ -40,11 +38,7 @@ describe('AuthPage', () => {
     auth = createAuthStub(null);
     navigate = vi.fn().mockResolvedValue(true);
     TestBed.configureTestingModule({
-      providers: [
-        provideRouter([]),
-        { provide: AuthService, useValue: auth },
-        { provide: THEME_STORAGE, useValue: new MemoryStorage() },
-      ],
+      providers: [provideRouter([]), { provide: AuthService, useValue: auth }],
     });
     vi.spyOn(TestBed.inject(Router), 'navigateByUrl').mockImplementation(navigate as never);
   });

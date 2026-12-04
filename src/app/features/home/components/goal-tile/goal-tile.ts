@@ -1,14 +1,13 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from '@angular/core';
-import { readPref, writePref } from '../../../../shared/utils/local-prefs';
+import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
+import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
 import {
   DAILY_GOAL_OPTIONS,
-  DAILY_GOAL_PREF,
   DailyGoal,
   dailyGoalProgress,
   parseDailyGoal,
 } from '../../domain/daily-goal';
 
-/** Meta diaria con anillo de avance. La meta elegida se recuerda en este navegador. */
+/** Meta diaria con anillo de avance. La meta elegida se guarda en tu cuenta. */
 @Component({
   selector: 'app-goal-tile',
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -19,7 +18,10 @@ export class GoalTile {
   readonly answersToday = input.required<number>();
 
   protected readonly goalOptions = DAILY_GOAL_OPTIONS;
-  protected readonly goal = signal<DailyGoal>(parseDailyGoal(readPref(DAILY_GOAL_PREF, null)));
+  private readonly settings = inject(UserSettingsStore);
+  protected readonly goal = computed<DailyGoal>(() =>
+    parseDailyGoal(this.settings.settings().dailyGoal),
+  );
   protected readonly editingGoal = signal(false);
   protected readonly progress = computed(() => dailyGoalProgress(this.answersToday(), this.goal()));
   /** Circunferencia del anillo (r = 42). */
@@ -29,8 +31,7 @@ export class GoalTile {
   );
 
   protected setGoal(goal: DailyGoal): void {
-    this.goal.set(goal);
-    writePref(DAILY_GOAL_PREF, goal);
+    void this.settings.update({ dailyGoal: goal });
     this.editingGoal.set(false);
   }
 }

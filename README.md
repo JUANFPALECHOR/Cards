@@ -72,7 +72,7 @@ con **Ctrl+K / ⌘K** (pantallas, conjuntos y palabras).
 | `/estudiar` (`?set=`)                                                           | Lanzador de todos los modos: elige palabras y modo                  |
 | `/estudiar/flashcards`, `/estudiar/cuestionario`                                | Flashcards y cuestionario con todo el vocabulario                   |
 | `/estudiar/emparejar` (`?set=`)                                                 | Juego de emparejar (todo o un conjunto)                             |
-| `/estudiar/ahorcado`, `/estudiar/lluvia`, `/estudiar/verdadero-falso` (`?set=`) | Juegos rápidos (no cambian el progreso; récord en el navegador)     |
+| `/estudiar/ahorcado`, `/estudiar/lluvia`, `/estudiar/verdadero-falso` (`?set=`) | Juegos rápidos (no cambian el progreso; récord en tu cuenta)        |
 | `/estudiar/historia` (`?plan=1`)                                                | Historia con tus palabras (IA) y su reto                            |
 | `/bandeja`                                                                      | Bandeja: decide qué palabras nuevas aprender ya                     |
 | `/sets`                                                                         | Mis palabras (conjuntos)                                            |
@@ -84,18 +84,18 @@ con **Ctrl+K / ⌘K** (pantallas, conjuntos y palabras).
 
 Estados de una palabra: **Nueva → Aprendiendo → Casi aprendida → Aprendida** (más **Difícil**).
 
-**Pistas antes de rendirse.** En flashcards y Repasar, «💡 Pista» (tecla P) revela poco a poco la
+**Pistas antes de rendirse.** En flashcards y Repasar, «Pista» (tecla P) revela poco a poco la
 primera letra, la frase de ejemplo (con la palabra oculta en ES→EN) y más letras. En el cuestionario:
 letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se registra como
 **Me costó**, no como **La sabía**.
 
-**Truco para recordar (IA).** Al girar una flashcard, «💡 Truco para recordar» pide a
+**Truco para recordar (IA).** Al girar una flashcard, «Truco para recordar» pide a
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y
-su significado. Si ya hay uno guardado en las notas (línea `💡 Truco: …`) se muestra sin gastar IA.
+su significado. Si ya hay uno guardado en las notas (línea `Truco: …`; también se reconoce el formato antiguo con emoji) se muestra sin gastar IA.
 Guardarlo solo cambia las notas de esa palabra.
 
-**Qué aprender y cuándo (planificación).** Todo se guarda en el navegador, por usuario
-(`features/planning`); no hay migraciones y borrarlo nunca afecta el progreso:
+**Qué aprender y cuándo (planificación).** Todo se guarda en la base de datos (`user_settings` y
+`vocabulary_items.inbox_decision`), así que es igual en cualquier dispositivo (`features/planning`):
 
 - **Plan de hoy** (Inicio): eliges palabras sueltas (hasta 30), un conjunto (lo que más le falta) o
   «Sorpréndeme» (8, mitad nuevas). En Repasar aparece el modo **Mi plan de hoy**: un calentamiento con
@@ -117,8 +117,13 @@ telenovela…), nivel (A2–B2), protagonista opcional y «giro loco». `complet
 preguntas de comprensión. Se lee como novela visual (toca una palabra para ver su significado; audio
 con la voz del navegador, sin ElevenLabs), luego un reto para devolver cada palabra a su hueco y las
 preguntas. Cada palabra del reto se registra como práctica (a la primera = La sabía). Las historias se
-guardan en el navegador (las 12 últimas): releerlas o repetir el reto no gasta IA.
-La meta diaria y el último conjunto abierto se recuerdan solo en el navegador (`localStorage`).
+guardan en la tabla `stories` (se muestran las 12 últimas): releerlas o repetir el reto no gasta IA.
+Si la IA conjuga una palabra («delayed»), la marca queda como `{{delayed|delay}}`.
+
+**Nada se guarda en el navegador.** Tema, meta diaria, último conjunto, récords de juegos, plan,
+enfoque e historias viven en la base de datos. Lo único que queda en el navegador es la sesión de
+inicio de sesión de Supabase (sin ella habría que iniciar sesión en cada recarga). Al cargar, la app
+borra las preferencias que versiones anteriores guardaban en `localStorage`.
 
 Todas las rutas salvo `/login` y `/registro` exigen sesión: sin ella se redirige a `/login`
 (recordando la ruta pedida en `returnUrl`, solo si es interna). Quien ya tiene sesión y abre
@@ -147,9 +152,11 @@ Todas las rutas salvo `/login` y `/registro` exigen sesión: sin ella se redirig
 | Tabla                 | Contenido                                                                                                                                                    |
 | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | `study_sets`          | Conjuntos (nombre único por usuario, descripción opcional).                                                                                                  |
-| `vocabulary_items`    | Palabra en inglés, traducción, ejemplo, notas y pronunciación aproximada (`pronunciation_es`), opcionales.                                                   |
+| `vocabulary_items`    | Palabra en inglés, traducción, ejemplo, notas, pronunciación aproximada (`pronunciation_es`) y decisión de la Bandeja (`inbox_decision`: now/later).         |
 | `review_events`       | Historial inmutable de intentos: grado (`again`/`hard`/`good`), tipo de pregunta, dirección, origen, modo, estado resultante e id de intento (idempotencia). |
 | `review_states`       | Estado de aprendizaje por palabra: estado, dominio, dificultad, rachas, retención, estadísticas por dirección, intervalo y próximo repaso. Sin fila = nueva. |
+| `user_settings`       | Una fila por usuario: tema, meta diaria, orden y ritmo de nuevas, último conjunto, enfoque semanal, plan de hoy y récords de juegos.                         |
+| `stories`             | Historias generadas con IA: género, nivel, palabras y texto (JSON). Se pueden borrar.                                                                        |
 | `pronunciation_audio` | Índice de audios generados (caché, bloqueo de duplicados y consumo). Solo la usa la Edge Function.                                                           |
 
 Borrados en cascada: conjunto → palabras → historial y estado de aprendizaje. Las estadísticas no se

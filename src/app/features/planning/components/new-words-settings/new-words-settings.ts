@@ -27,6 +27,8 @@ export class NewWordsSettings {
   readonly waiting = input.required<number>();
   /** Nuevas sin revisar en la Bandeja. */
   readonly inbox = input(0);
+  /** Nombre del conjunto en enfoque (si se conoce). */
+  readonly focusName = input<string | null>(null);
 
   protected readonly planning = inject(PlanningStore);
   protected readonly dailyOptions = DAILY_NEW_OPTIONS;
@@ -52,7 +54,8 @@ export class NewWordsSettings {
     const focus = this.planning.focus();
     if (!focus) return null;
     const left = focusDaysLeft(focus, new Date());
-    return `${focus.setName} va primero · ${pluralize(left, 'día', 'días')} más`;
+    const name = this.focusName() ?? 'Tu conjunto en enfoque';
+    return `${name} va primero · ${pluralize(left, 'día', 'días')} más`;
   });
 
   protected setDaily(dailyNew: number): void {

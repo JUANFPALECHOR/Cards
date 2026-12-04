@@ -70,7 +70,8 @@
         </app-form-field>
         @if (letterHintText(); as hint) {
           <p class="letter-hint" aria-live="polite">
-            💡 <span [attr.lang]="languages().answer">{{ hint }}</span>
+            <app-icon name="bulb" [size]="16" />
+            <span [attr.lang]="languages().answer">{{ hint }}</span>
           </p>
         }
         @if (!feedback()) {
@@ -83,7 +84,7 @@
       <div class="hint-row">
         @if (canHint()) {
           <button appButton variant="ghost" size="sm" type="button" (click)="showHint()">
-            💡
+            <app-icon name="bulb" [size]="16" />
             {{
               q.type === 'multiple-choice'
                 ? '50/50: descartar dos opciones'
