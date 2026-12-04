@@ -18,7 +18,7 @@
                   class="word"
                   [class.is-open]="active() === p + '-' + s"
                   [attr.aria-expanded]="active() === p + '-' + s"
-                  (click)="tapWord(p + '-' + s, segment.word.term)"
+                  (click)="tapWord(p + '-' + s, segment.word.itemId, segment.word.term)"
                 >
                   {{ segment.text }}
                   @if (active() === p + '-' + s) {
@@ -33,14 +33,38 @@
             }
           </p>
           @if (translated().has(p)) {
-            <p class="es">{{ paragraph.es }}</p>
+            <p class="es">
+              @for (segment of paragraph.esSegments; track $index) {
+                @if (segment.kind === 'word') {
+                  <mark class="es-word" [class.is-active]="activeItem() === segment.word.itemId">{{
+                    segment.text
+                  }}</mark>
+                } @else {
+                  <span>{{ segment.text }}</span>
+                }
+              }
+            </p>
           }
           <div class="tools">
-            @if (speech) {
-              <button type="button" class="tool" (click)="listen(paragraph.en)">
-                <app-icon name="volume" [size]="16" /> Escuchar
-              </button>
-            }
+            <button
+              type="button"
+              class="tool"
+              [class.is-on]="audio.state()?.paragraph === p"
+              [attr.aria-pressed]="audio.state()?.paragraph === p"
+              (click)="listen(p)"
+            >
+              @switch (audio.state()?.paragraph === p ? audio.state()?.phase : null) {
+                @case ('loading') {
+                  <app-icon name="clock" [size]="16" /> Cargando…
+                }
+                @case ('playing') {
+                  <app-icon name="stop" [size]="16" /> Detener
+                }
+                @default {
+                  <app-icon name="volume" [size]="16" /> Escuchar
+                }
+              }
+            </button>
             <button
               type="button"
               class="tool"

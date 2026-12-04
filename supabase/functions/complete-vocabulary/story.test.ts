@@ -109,6 +109,24 @@ test('acepta formas flexionadas y marca las palabras usadas sin marcar', () => {
   assert.equal(story.used.length, 3);
 });
 
+test('marca en español el equivalente de cada palabra y limpia marcas inválidas', () => {
+  const story = parseStory(
+    {
+      title: 'T',
+      titleEs: 'T',
+      paragraphs: [
+        { en: 'My {{luggage}} talked.', es: 'Mi {{equipaje|luggage}} habló {{mucho|nope}}.' },
+        { en: 'Another {{delay}}.', es: 'Otro {{retraso|Delays}} y {roto}.' },
+      ],
+      questions: [],
+    },
+    WORDS,
+  );
+  assert.ok(!('invalid' in story));
+  assert.equal(story.paragraphs[0].es, 'Mi {{equipaje|luggage}} habló mucho.');
+  assert.equal(story.paragraphs[1].es, 'Otro {{retraso|delay}} y roto.');
+});
+
 test('rechaza una historia que casi no usa las palabras e indica el motivo', () => {
   const words = [
     ...WORDS,

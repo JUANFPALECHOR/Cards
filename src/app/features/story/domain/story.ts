@@ -205,3 +205,52 @@ export function storyPoints(
     firstTry * 100 + (blanks - firstTry) * 40 + quizRight * 150 + Math.max(0, bestCombo - 1) * 25
   );
 }
+
+/** Traducción principal de una palabra («banco / orilla» → «banco»). */
+export function mainTranslation(word: StoryWord): string {
+  return word.translation.split(/[/;]/)[0].trim() || word.translation;
+}
+
+const INFLECTED = '(?:s|es|d|ed|ing)?';
+const escapeRegExp = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+
+/**
+ * Traducción al español lista para mostrar: cada palabra objetivo aparece en español y resaltada.
+ * Si la IA dejó la palabra en inglés (marcada o no), se muestra tu traducción en su lugar.
+ */
+export function spanishSegments(es: string, words: readonly StoryWord[]): Segment[] {
+  const result: Segment[] = [];
+  for (const segment of segmentsOf(es, words)) {
+    if (segment.kind === 'word') {
+      const english = new RegExp(`^${escapeRegExp(segment.word.term)}${INFLECTED}$`, 'i');
+      result.push(
+        english.test(segment.text) ? { ...segment, text: mainTranslation(segment.word) } : segment,
+      );
+      continue;
+    }
+    result.push(...replaceEnglish(segment.text, words));
+  }
+  return result;
+}
+
+/** Palabras objetivo que quedaron en inglés dentro de un texto en español. */
+function replaceEnglish(text: string, words: readonly StoryWord[]): Segment[] {
+  if (words.length === 0) return [{ kind: 'text', text }];
+  const byTerm = new Map(words.map((word) => [word.term.toLocaleLowerCase('en'), word]));
+  const terms = [...words]
+    .map((word) => word.term)
+    .sort((a, b) => b.length - a.length)
+    .map(escapeRegExp);
+  const pattern = new RegExp(`\\b(${terms.join('|')})${INFLECTED}\\b`, 'gi');
+  const segments: Segment[] = [];
+  let last = 0;
+  for (const match of text.matchAll(pattern)) {
+    const word = byTerm.get(match[1].toLocaleLowerCase('en'));
+    if (!word || match.index === undefined) continue;
+    if (match.index > last) segments.push({ kind: 'text', text: text.slice(last, match.index) });
+    segments.push({ kind: 'word', text: mainTranslation(word), word });
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) segments.push({ kind: 'text', text: text.slice(last) });
+  return segments;
+}

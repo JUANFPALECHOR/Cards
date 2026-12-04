@@ -35,16 +35,43 @@ export class PronunciationRepository {
   private readonly session = inject(SessionService);
 
   async getAudio(itemId: string): Promise<AudioSource> {
+    return this.request({ itemId });
+  }
+
+  /**
+   * Audio de una frase de una historia, con la misma voz. `parts` dice cuántas frases tiene el
+   * párrafo (la función lo divide en trozos de hasta 200 caracteres).
+   */
+  async getStoryAudio(
+    storyId: string,
+    paragraph: number,
+    part: number,
+  ): Promise<AudioSource & { readonly parts: number }> {
+    const source = await this.request({ storyId, paragraph, part });
+    if (typeof source.parts !== 'number' || source.parts < 1) {
+      throw new AppError('audio-unavailable');
+    }
+    return { url: source.url, expiresAt: source.expiresAt, parts: source.parts };
+  }
+
+  private async request(
+    body: Record<string, unknown>,
+  ): Promise<AudioSource & { readonly parts?: number }> {
     await this.session.ensure();
     for (let attempt = 0; ; attempt++) {
       const { data, error } = await this.supabase.functions.invoke<{
         url?: unknown;
         expiresIn?: unknown;
-      }>('pronounce', { body: { itemId } });
+        parts?: unknown;
+      }>('pronounce', { body });
 
       if (!error) {
         if (typeof data?.url === 'string' && typeof data.expiresIn === 'number') {
-          return { url: data.url, expiresAt: Date.now() + data.expiresIn * 1000 };
+          return {
+            url: data.url,
+            expiresAt: Date.now() + data.expiresIn * 1000,
+            ...(typeof data.parts === 'number' && { parts: data.parts }),
+          };
         }
         throw new AppError('audio-unavailable');
       }

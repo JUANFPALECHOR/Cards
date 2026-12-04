@@ -1,0 +1,15 @@
+// Pista del reto: traducción del párrafo con el equivalente de la palabra subrayado.
+
+.hint {
+  margin: calc(var(--space-2) * -1) 0 0;
+  padding-left: var(--space-3);
+  border-left: 3px solid var(--b);
+  color: var(--color-text-muted);
+}
+
+.hint-word {
+  background: none;
+  color: var(--color-text);
+  font-weight: 700;
+  text-decoration: underline var(--b) 2px;
+}

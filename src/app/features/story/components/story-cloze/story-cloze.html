@@ -58,7 +58,15 @@
         }
       </p>
       @if (hintFor() === p) {
-        <p class="hint">{{ story().paragraphs[p].es }}</p>
+        <p class="hint">
+          @for (segment of translations()[p]; track $index) {
+            @if (segment.kind === 'word') {
+              <mark class="hint-word">{{ segment.text }}</mark>
+            } @else {
+              <span>{{ segment.text }}</span>
+            }
+          }
+        </p>
       }
     }
   </div>

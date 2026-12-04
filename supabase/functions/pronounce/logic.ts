@@ -58,6 +58,63 @@ export function parseItemId(body: unknown): string | null {
   return typeof itemId === 'string' && UUID.test(itemId) ? itemId.toLowerCase() : null;
 }
 
+/** Petición de audio de una historia: frase `part` del párrafo `paragraph` de la historia `storyId`. */
+export interface StoryAudioRequest {
+  readonly storyId: string;
+  readonly paragraph: number;
+  readonly part: number;
+}
+
+export function parseStoryAudio(body: unknown): StoryAudioRequest | null {
+  if (typeof body !== 'object' || body === null) return null;
+  const { storyId, paragraph, part } = body as Record<string, unknown>;
+  const index = (value: unknown) =>
+    typeof value === 'number' && Number.isInteger(value) && value >= 0 && value < 50;
+  if (typeof storyId !== 'string' || !UUID.test(storyId) || !index(paragraph) || !index(part)) {
+    return null;
+  }
+  return { storyId: storyId.toLowerCase(), paragraph: paragraph as number, part: part as number };
+}
+
+/**
+ * Párrafo de una historia → trozos de hasta TEXT_MAX caracteres para leerlos en voz alta.
+ * Quita las marcas de palabras ({{delays|delay}} → «delays»), corta por frases y une las cortas;
+ * una frase demasiado larga se corta en comas o espacios. Mismo texto, mismos trozos (y caché).
+ */
+export function speechParts(paragraph: string): string[] {
+  const plain = paragraph
+    .replace(/\{\{([^{}|]*)(?:\|[^{}]*)?\}\}/g, '$1')
+    .replace(/[{}]/g, '')
+    .normalize('NFC')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!plain) return [];
+  const sentences = plain.split(/(?<=[.!?…]["”’)]?)\s+/).flatMap((sentence) => cut(sentence));
+  const parts: string[] = [];
+  for (const sentence of sentences) {
+    const last = parts.at(-1);
+    if (last && last.length + 1 + sentence.length <= TEXT_MAX)
+      parts[parts.length - 1] = `${last} ${sentence}`;
+    else parts.push(sentence);
+  }
+  return parts.filter((part) => /\p{L}/u.test(part));
+}
+
+function cut(sentence: string): string[] {
+  const pieces: string[] = [];
+  let rest = sentence;
+  while (rest.length > TEXT_MAX) {
+    const window = rest.slice(0, TEXT_MAX);
+    const comma = window.lastIndexOf(', ');
+    const space = window.lastIndexOf(' ');
+    const at = comma > TEXT_MAX / 2 ? comma + 1 : space > 0 ? space : TEXT_MAX;
+    pieces.push(rest.slice(0, at).trim());
+    rest = rest.slice(at).trim();
+  }
+  if (rest) pieces.push(rest);
+  return pieces;
+}
+
 /**
  * Texto que se envía a ElevenLabs. Se conservan mayúsculas (siglas como «VPN» se leen distinto)
  * y solo se unifican espacios y la forma Unicode, para que el mismo texto dé la misma clave.

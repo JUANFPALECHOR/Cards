@@ -104,6 +104,7 @@
         @case ('read') {
           @if (story(); as s) {
             <app-story-reader
+              [storyId]="current()!.id"
               [story]="s"
               [words]="storyWords()"
               [genre]="genre()"

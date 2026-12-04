@@ -113,12 +113,22 @@ Guardarlo solo cambia las notas de esa palabra.
 
 **Historia con tus palabras (IA).** Eliges de 3 a 10 palabras, un género (misterio, terror,
 telenovela…), nivel (A2–B2), protagonista opcional y «giro loco». `complete-vocabulary`
-(`kind: "story"`) escribe 3–5 párrafos con cada palabra marcada `{{así}}`, su traducción y 3
-preguntas de comprensión. Se lee como novela visual (toca una palabra para ver su significado; audio
-con la voz del navegador, sin ElevenLabs), luego un reto para devolver cada palabra a su hueco y las
-preguntas. Cada palabra del reto se registra como práctica (a la primera = La sabía). Las historias se
-guardan en la tabla `stories` (se muestran las 12 últimas): releerlas o repetir el reto no gasta IA.
-Si la IA conjuga una palabra («delayed»), la marca queda como `{{delayed|delay}}`.
+(`kind: "story"`) escribe 3–5 párrafos y 3 preguntas de comprensión. Cada uso de una palabra va
+marcado `{{forma en el texto|palabra}}` (acepta conjugaciones: `{{delayed|delay}}`), también en la
+traducción al español (`{{equipaje|luggage}}`), que debe quedar 100 % en español. Si una historia
+antigua dejó la palabra en inglés dentro del español, la app muestra tu traducción en su lugar.
+
+- **Lectura:** toca una palabra para ver su significado y oírla; «Ver en español» muestra el párrafo
+  traducido con tus palabras resaltadas (y se ilumina la que tocaste).
+- **Audio:** misma voz de ElevenLabs que las palabras (función `pronounce`). Una palabra usa su audio
+  de siempre; «Escuchar» lee el párrafo en frases de hasta 200 caracteres (`{ storyId, paragraph,
+part }`, solo historias del propio usuario) que suenan seguidas. Cada frase se genera una vez y se
+  reutiliza; cuenta para los límites de `pronounce` (40 audios nuevos por usuario y día, 15 000
+  caracteres al mes en total). Un párrafo cuesta unos 200–300 créditos de ElevenLabs la primera vez.
+- **Reto:** devuelves cada palabra a su hueco (con pista en español), luego las preguntas. Cada
+  palabra del reto se registra como práctica (a la primera = La sabía).
+- Las historias se guardan en la tabla `stories` (se muestran las 12 últimas): releerlas, repetir el
+  reto o volver a escuchar no gasta IA ni créditos.
 
 **Nada se guarda en el navegador.** Tema, meta diaria, último conjunto, récords de juegos, plan,
 enfoque e historias viven en la base de datos. Lo único que queda en el navegador es la sesión de

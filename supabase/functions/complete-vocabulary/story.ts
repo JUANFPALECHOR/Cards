@@ -94,7 +94,7 @@ Rules:
 - Make it genuinely fun: a strong opening line, vivid images, some dialogue, rising tension and a surprising or funny ending. If "hero" is given, it is the protagonist's name. If "twist" is true, add a wildly unexpected but logical plot twist.
 - Keep it suitable for everyone: no explicit sex, gore, hate or real people.
 - title: catchy English title. titleEs: its Spanish translation. Never use emojis anywhere.
-- paragraphs: each item has "en" (the paragraph, with the braces) and "es" (a natural Spanish translation, without braces).
+- paragraphs: each item has "en" (the paragraph, with the braces) and "es" (a natural Spanish translation). "es" must be 100% Spanish: translate the target words too, using the student's "translation" (adapted for gender/number), and never leave an English word in it. Wrap the Spanish words that translate each target word as {{spanish text|english target word}}, e.g. "Mi {{equipaje|luggage}} empezó a hablar." Use the target word exactly as given after the bar. Never wrap anything else.
 - questions: exactly 3 multiple-choice comprehension questions in Spanish about the plot (not about vocabulary), each with 3 short Spanish options; "answer" is the index (0, 1 or 2) of the correct option. Vary the position of the correct answer.`;
 
 const STORY_SCHEMA = {
@@ -199,6 +199,23 @@ export function matchTarget(text: string, words: readonly StoryWord[]): StoryWor
 const escape = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 /**
+ * Traducción con el equivalente de cada palabra marcado como {{texto en español|palabra}}.
+ * Las marcas que no apuntan a una palabra objetivo se quitan (queda el texto).
+ */
+function markSpanish(es: string, words: readonly StoryWord[]): string {
+  return es
+    .split(/(\{\{[^{}]{1,200}\}\})/)
+    .map((part) => {
+      const inner = /^\{\{([^{}]+)\}\}$/.exec(part)?.[1];
+      if (inner === undefined) return part.replace(/[{}]/g, '');
+      const [shown, target] = inner.split('|').map((piece) => piece.trim());
+      const word = target ? matchTarget(target, words) : null;
+      return word && shown ? `{{${shown}|${word.term}}}` : (shown ?? '');
+    })
+    .join('');
+}
+
+/**
  * Valida la historia. Las marcas se normalizan a {{texto|palabra}}; las que no son palabras
  * objetivo se quitan, y una palabra objetivo que la IA usó sin marcar se marca en su primer uso.
  */
@@ -233,7 +250,7 @@ export function parseStory(
         return `{{${inner}|${word.term}}}`;
       })
       .join('');
-    paragraphs.push({ en: marked, es: es.replace(/[{}]/g, '') });
+    paragraphs.push({ en: marked, es: markSpanish(es, words) });
   }
   if (paragraphs.length < 2) return { invalid: `paragraphs:${paragraphs.length}` };
 

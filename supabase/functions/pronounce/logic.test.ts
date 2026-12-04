@@ -109,3 +109,30 @@ test('CORS: solo refleja orígenes permitidos', () => {
     undefined,
   );
 });
+
+test('historias: valida la petición y divide el párrafo en frases de hasta 200 caracteres', async () => {
+  const { parseStoryAudio, speechParts, TEXT_MAX } = await import('./logic.ts');
+  const id = '6704E229-8E15-40A3-9395-6046B31480F0';
+  assert.deepEqual(parseStoryAudio({ storyId: id, paragraph: 1, part: 0 }), {
+    storyId: id.toLowerCase(),
+    paragraph: 1,
+    part: 0,
+  });
+  assert.equal(parseStoryAudio({ storyId: 'x', paragraph: 0, part: 0 }), null);
+  assert.equal(parseStoryAudio({ storyId: id, paragraph: -1, part: 0 }), null);
+  assert.equal(parseStoryAudio({ storyId: id, paragraph: 0, part: 1.5 }), null);
+
+  // Las marcas se leen como texto normal y las frases cortas se juntan.
+  assert.deepEqual(speechParts('Two {{delays|delay}} later. My {{luggage}} sang!'), [
+    'Two delays later. My luggage sang!',
+  ]);
+  const long = `${'The detective walked slowly through the dark station, '.repeat(6)}and stopped.`;
+  const parts = speechParts(`${long} Then she smiled.`);
+  assert.ok(parts.length >= 2);
+  assert.ok(parts.every((part) => part.length <= TEXT_MAX && part.length > 0));
+  assert.equal(
+    parts.join(' ').replace(/\s+/g, ' '),
+    `${long} Then she smiled.`.replace(/\s+/g, ' '),
+  );
+  assert.deepEqual(speechParts('  {{}} '), []);
+});

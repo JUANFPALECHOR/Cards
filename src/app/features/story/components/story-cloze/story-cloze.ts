@@ -10,7 +10,15 @@ import {
 } from '@angular/core';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { shuffle } from '../../../../shared/utils/random';
-import { Blank, GenreInfo, Story, StoryWord, blanksOf, segmentsOf } from '../../domain/story';
+import {
+  Blank,
+  GenreInfo,
+  Story,
+  StoryWord,
+  blanksOf,
+  segmentsOf,
+  spanishSegments,
+} from '../../domain/story';
 
 export interface ClozeResult {
   /** Por palabra: ¿la acertaste a la primera? */
@@ -32,7 +40,7 @@ interface Chip {
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Icon],
   templateUrl: './story-cloze.html',
-  styleUrl: './story-cloze.scss',
+  styleUrls: ['./story-cloze.scss', './story-cloze-hint.scss'],
   host: { '[style.--a]': 'genre().colors[0]', '[style.--b]': 'genre().colors[1]' },
 })
 export class StoryCloze {
@@ -44,6 +52,10 @@ export class StoryCloze {
   protected readonly blanks = computed(() => blanksOf(this.story(), this.words()));
   protected readonly paragraphs = computed(() =>
     this.story().paragraphs.map((paragraph) => segmentsOf(paragraph.en, this.words())),
+  );
+  /** Traducciones con el equivalente de cada palabra (para la pista). */
+  protected readonly translations = computed(() =>
+    this.story().paragraphs.map((paragraph) => spanishSegments(paragraph.es, this.words())),
   );
   protected readonly chips = signal<readonly Chip[]>([]);
   protected readonly solved = signal<ReadonlySet<number>>(new Set());

@@ -10,6 +10,8 @@ import {
   mapProviderError,
   normalizeText,
   parseItemId,
+  parseStoryAudio,
+  speechParts,
   providerErrorDetail,
   readConfig,
   storagePath,
@@ -90,15 +92,36 @@ Deno.serve(async (req) => {
   } catch {
     return fail('invalid-request');
   }
-  const itemId = parseItemId(body);
-  if (!itemId) return fail('invalid-request');
-  const { data: item, error: itemError } = await userClient
-    .from('vocabulary_items')
-    .select('term')
-    .eq('id', itemId)
-    .maybeSingle();
-  if (itemError || !item) return fail('item-not-found');
-  const text = normalizeText(item.term);
+  //    O una frase de una historia del usuario (stories, RLS): tampoco texto libre.
+  let source: string;
+  let parts: number | undefined;
+  const storyAudio = parseStoryAudio(body);
+  if (storyAudio) {
+    const { data: story, error: storyError } = await userClient
+      .from('stories')
+      .select('story')
+      .eq('id', storyAudio.storyId)
+      .maybeSingle();
+    const paragraphs = (story?.story as { paragraphs?: { en?: unknown }[] } | undefined)
+      ?.paragraphs;
+    const en = paragraphs?.[storyAudio.paragraph]?.en;
+    if (storyError || typeof en !== 'string') return fail('item-not-found');
+    const pieces = speechParts(en);
+    if (storyAudio.part >= pieces.length) return fail('invalid-request');
+    source = pieces[storyAudio.part];
+    parts = pieces.length;
+  } else {
+    const itemId = parseItemId(body);
+    if (!itemId) return fail('invalid-request');
+    const { data: item, error: itemError } = await userClient
+      .from('vocabulary_items')
+      .select('term')
+      .eq('id', itemId)
+      .maybeSingle();
+    if (itemError || !item) return fail('item-not-found');
+    source = item.term;
+  }
+  const text = normalizeText(source);
   if (!text) return fail('invalid-request');
 
   // 3. ¿Ya existe? Si no, se reserva la generación (límites y concurrencia en una sola transacción).
@@ -119,7 +142,7 @@ Deno.serve(async (req) => {
     return fail('storage-error');
   }
 
-  if (claim === 'ready') return signedUrlResponse(path, true, json, fail);
+  if (claim === 'ready') return signedUrlResponse(path, true, json, fail, parts);
   if (claim === 'pending') return fail('generating');
   if (claim === 'daily-limit' || claim === 'monthly-limit') {
     log({ outcome: claim, user: user.id });
@@ -158,12 +181,13 @@ Deno.serve(async (req) => {
   log({
     outcome: 'generated',
     characters: text.length,
+    kind: storyAudio ? 'story' : 'word',
     providerCost: generated.cost,
     bytes: generated.audio.byteLength,
     requestId: generated.requestId,
     ms: Date.now() - started,
   });
-  return signedUrlResponse(path, false, json, fail);
+  return signedUrlResponse(path, false, json, fail, parts);
 });
 
 async function signedUrlResponse(
@@ -171,6 +195,7 @@ async function signedUrlResponse(
   cached: boolean,
   json: (status: number, body: Record<string, unknown>) => Response,
   fail: (code: ErrorCode) => Response,
+  parts?: number,
 ): Promise<Response> {
   const { data, error } = await admin.storage
     .from(BUCKET)
@@ -180,7 +205,12 @@ async function signedUrlResponse(
     return fail('storage-error');
   }
   if (cached) log({ outcome: 'cached' });
-  return json(200, { url: data.signedUrl, expiresIn: SIGNED_URL_SECONDS, cached });
+  return json(200, {
+    url: data.signedUrl,
+    expiresIn: SIGNED_URL_SECONDS,
+    cached,
+    ...(parts !== undefined && { parts }),
+  });
 }
 
 type Generation =
