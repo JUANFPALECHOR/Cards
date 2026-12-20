@@ -61,6 +61,13 @@ const PAGES: readonly Omit<PaletteItem, 'key' | 'group' | 'queryParams'>[] = [
     link: ['/estudiar/historia'],
   },
   {
+    id: 'p-music',
+    label: 'Música con letra',
+    detail: 'Escucha una canción y sigue la letra palabra por palabra',
+    icon: 'music',
+    link: ['/estudiar/musica'],
+  },
+  {
     id: 'p-inbox',
     label: 'Bandeja',
     detail: 'Decide qué palabras nuevas aprender ya',

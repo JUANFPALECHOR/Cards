@@ -1,0 +1,65 @@
+<button
+  class="control"
+  type="button"
+  aria-label="Retroceder 5 segundos"
+  title="Retroceder 5 s (flecha izquierda)"
+  (click)="player.seekBy(-5000)"
+>
+  <app-icon name="chevron-left" [size]="20" /><span>5 s</span>
+</button>
+<button
+  class="control play"
+  type="button"
+  [attr.aria-label]="player.playing() ? 'Pausar' : 'Reproducir'"
+  title="Reproducir o pausar (barra espaciadora)"
+  [disabled]="player.status() !== 'ready'"
+  (click)="player.toggle()"
+>
+  <app-icon [name]="player.playing() ? 'pause' : 'play'" [size]="24" filled />
+</button>
+<button
+  class="control"
+  type="button"
+  aria-label="Adelantar 5 segundos"
+  title="Adelantar 5 s (flecha derecha)"
+  (click)="player.seekBy(5000)"
+>
+  <span>5 s</span><app-icon name="chevron-right" [size]="20" />
+</button>
+
+<div class="speed" role="radiogroup" aria-label="Velocidad">
+  @for (speed of speeds; track speed) {
+    <button
+      type="button"
+      role="radio"
+      [attr.aria-checked]="player.rate() === speed"
+      [class.is-selected]="player.rate() === speed"
+      (click)="player.setRate(speed)"
+    >
+      {{ speedLabel(speed) }}
+    </button>
+  }
+</div>
+
+@if (synced()) {
+  <button
+    class="control"
+    type="button"
+    [class.is-on]="looping()"
+    [attr.aria-pressed]="looping()"
+    title="Repetir la línea actual"
+    (click)="toggleLoop.emit()"
+  >
+    <app-icon name="repeat" [size]="18" /><span>Repetir línea</span>
+  </button>
+}
+<button
+  class="control"
+  type="button"
+  [class.is-on]="settingsOpen()"
+  [attr.aria-expanded]="settingsOpen()"
+  aria-controls="sync-settings"
+  (click)="toggleSettings.emit()"
+>
+  <app-icon name="target" [size]="18" /><span>Ajustes</span>
+</button>

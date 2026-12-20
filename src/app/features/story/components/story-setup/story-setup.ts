@@ -8,7 +8,8 @@ import {
   signal,
   untracked,
 } from '@angular/core';
-import { Icon } from '../../../../shared/ui/atoms/icon/icon';
+import { RouterLink } from '@angular/router';
+import { Icon, IconName } from '../../../../shared/ui/atoms/icon/icon';
 import { stripAccents } from '../../../../shared/utils/text';
 import { WordEntry } from '../../../spaced-repetition/data/learning.repository';
 import { learningStatusOf } from '../../../spaced-repetition/domain/learning-state';
@@ -25,24 +26,32 @@ import {
 
 /** Sugerencias visibles debajo de las elegidas. */
 const SUGGESTIONS = 24;
+const RANDOM_WORDS = 6;
 const STATUS_ORDER = { difficult: 0, learning: 1, new: 2, provisional: 3, learned: 4 } as const;
 
 /** Elegir género, palabras, nivel y protagonista antes de que la IA escriba la historia. */
 @Component({
   selector: 'app-story-setup',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [RouterLink, Icon],
   templateUrl: './story-setup.html',
-  styleUrl: './story-setup.scss',
+  styleUrls: ['./story-setup.scss', './story-setup-fields.scss'],
 })
 export class StorySetup {
   readonly words = input.required<readonly WordEntry[]>();
   /** Palabras con las que empieza (el plan de hoy o las que más cuestan). */
   readonly preselected = input<readonly string[]>([]);
+  /** Motivo por el que falló el último intento. */
+  readonly error = input<string | null>(null);
   readonly create = output<StoryParams>();
 
   protected readonly genres = GENRES;
   protected readonly levels = LEVELS;
+  protected readonly levelIcons: Record<StoryLevel, IconName> = {
+    easy: 'feather',
+    medium: 'chart',
+    hard: 'trophy',
+  };
   protected readonly min = STORY_MIN_WORDS;
   protected readonly max = STORY_MAX_WORDS;
 
@@ -51,6 +60,8 @@ export class StorySetup {
   protected readonly hero = signal('');
   protected readonly twist = signal(true);
   protected readonly query = signal('');
+  /** El buscador tiene el foco: se muestran las sugerencias. */
+  protected readonly finding = signal(false);
   protected readonly chosen = signal<readonly string[]>([]);
 
   private readonly byId = computed(() => new Map(this.words().map((word) => [word.itemId, word])));
@@ -97,9 +108,16 @@ export class StorySetup {
     this.chosen.update((ids) => ids.filter((item) => item !== id));
   }
 
-  protected surpriseGenre(): void {
-    const others = GENRES.filter((genre) => genre.id !== this.genre());
-    this.genre.set(others[Math.floor(Math.random() * others.length)].id);
+  /** Al azar: otro género, un nivel y 6 palabras. */
+  protected surprise(): void {
+    this.genre.set(pick(GENRES.filter((genre) => genre.id !== this.genre())).id);
+    this.level.set(pick(LEVELS).id);
+    this.chosen.set(shuffle(this.words().map((word) => word.itemId)).slice(0, RANDOM_WORDS));
+  }
+
+  protected onFinderBlur(event: FocusEvent): void {
+    const finder = event.currentTarget as HTMLElement;
+    if (!finder.contains(event.relatedTarget as Node | null)) this.finding.set(false);
   }
 
   protected onQuery(event: Event): void {
@@ -136,6 +154,19 @@ function defaultPick(words: readonly WordEntry[]): string[] {
     .sort((a, b) => a.rank - b.rank || b.index - a.index)
     .slice(0, 6)
     .map(({ word }) => word.itemId);
+}
+
+function pick<T>(items: readonly T[]): T {
+  return items[Math.floor(Math.random() * items.length)];
+}
+
+function shuffle<T>(items: readonly T[]): T[] {
+  const result = [...items];
+  for (let i = result.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [result[i], result[j]] = [result[j], result[i]];
+  }
+  return result;
 }
 
 function key(text: string): string {

@@ -344,6 +344,47 @@ supabase functions deploy complete-vocabulary --project-ref bsdcswwsspidnhsfuxei
 
 Pruebas de la función (sin red ni claves): `node --test supabase/functions/complete-vocabulary/*.test.ts`.
 
+## Música con letra sincronizada
+
+Ruta `/estudiar/musica` (`?cancion=<id de LRCLIB>` abre una canción). Buscas una canción, se
+reproduce su video de YouTube y la letra avanza sola, palabra por palabra cuando la fuente lo permite.
+
+- **Edge Function `song-sync`** (`search`, `load`, `videos`). La búsqueda solo consulta LRCLIB (gratis,
+  sin cuota de YouTube). Al abrir una canción se elige la mejor letra disponible:
+  1. LRCLIB `lyricsfile` con tiempos por palabra;
+  2. LRCMux (Deezer, KuGou…) con tiempos por palabra;
+  3. LRCLIB `syncedLyrics` (por línea: Angular reparte cada línea entre sus palabras según sus sílabas);
+  4. LRCLIB `plainLyrics` (sin tiempos).
+- **Video:** con el secreto opcional `YOUTUBE_API_KEY` se usa la YouTube Data API (solo videos
+  insertables; ~100 búsquedas al día con la cuota gratuita); sin él, o si se agota la cuota, se lee la
+  página de resultados de YouTube. Los candidatos se ordenan por parecido de duración con la versión de
+  la letra, por canal del artista y por ser audio (los videoclips suelen tener intros).
+- **Caché:** cada canción se prepara una sola vez y queda en `songs` (la escribe solo la función con la
+  clave secreta; los usuarios la leen). El desfase de la letra, el video elegido y las escuchas de cada
+  usuario van en `user_songs` (RLS: solo las suyas).
+- **Sincronización en el navegador:** el reproductor de YouTube informa su posición a saltos; un reloj
+  suavizado (`playback-clock.ts`) extrapola entre informes, así que el resaltado sigue al video al pausar,
+  reanudar, adelantar o retroceder (también desde los controles de YouTube).
+- **Ajustes:** desfase fino (±0,25 s), calibrar tocando la línea cuando empieza, aviso si el video dura
+  distinto que la letra, cambiar de video o pegar un enlace. Si un video no se deja insertar se prueba el
+  siguiente.
+
+- **Tres modos de la letra:** _Escuchar_ (karaoke), _Guardar palabras_ (tocas una palabra, o varias de la
+  misma línea para una expresión, y la guardas en un conjunto existente o en uno nuevo creado en el mismo
+  diálogo, con la línea como ejemplo y autocompletado con IA; las que ya tienes se marcan) y _Completar_
+  (solo con letra sincronizada).
+- **Completa la letra** (`domain/cloze.ts`, `state/cloze-game.ts`): cuatro niveles (Principiante 10 %
+  con la primera letra, Intermedio 25 %, Avanzado 50 %, Experto 100 %). Los huecos se reparten por toda la
+  canción y salen primero las palabras de tu vocabulario. Si la línea del hueco termina sin completarlo,
+  la canción espera. Pista = una letra más (−3 puntos), «No la sé» = 0. Estrellas con el 50/70/90 % de
+  los puntos; con 1 estrella se abre el siguiente nivel. El mejor resultado por canción y nivel va en
+  `song_cloze_scores` (RLS: solo los suyos). Al final puedes guardar las palabras que costaron.
+
+Despliegue: aplicar las migraciones `20261219000100_songs.sql` y `20261219000200_song_cloze_scores.sql`, y
+`supabase functions deploy song-sync --project-ref bsdcswwsspidnhsfuxei`.
+
+Pruebas de la función (sin red): `node --test supabase/functions/song-sync/*.test.ts`.
+
 ## Diseño y accesibilidad
 
 - Tokens en [`shared/styles/`](src/app/shared/styles/): paleta índigo + coral con contraste

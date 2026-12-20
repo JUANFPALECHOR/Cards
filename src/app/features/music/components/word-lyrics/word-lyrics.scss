@@ -1,0 +1,137 @@
+@use 'mixins' as *;
+
+:host {
+  --lyric-muted: color-mix(in srgb, var(--color-text) 45%, transparent);
+  display: block;
+  min-height: 0;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+.scroller {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: var(--space-6) var(--space-5) 45%;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line {
+  padding: var(--space-1) var(--space-3);
+  border-radius: var(--radius-md);
+  color: var(--lyric-muted);
+  font-size: clamp(1.0625rem, 2.2vw, 1.375rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.7;
+  transition: color var(--duration-base) var(--ease-out);
+
+  &[data-state='current'] {
+    color: var(--color-text);
+    background: var(--color-surface-sunken);
+  }
+  &[data-state='past'] {
+    color: color-mix(in srgb, var(--color-text) 70%, transparent);
+  }
+}
+
+:host([data-mode='pick']) .line {
+  color: var(--color-text);
+}
+
+.gap {
+  opacity: 0.45;
+}
+
+.word {
+  padding: 0 0.15em;
+  margin: 0 -0.15em;
+  border: 0;
+  border-radius: var(--radius-sm);
+  background: none;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+  transition: background var(--duration-fast) var(--ease-out);
+
+  @include hover {
+    background: var(--color-primary-soft);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+  }
+  &.is-known {
+    text-decoration: underline dotted var(--color-success);
+    text-decoration-thickness: 2px;
+    text-underline-offset: 0.25em;
+  }
+  &.is-selected {
+    background: var(--color-primary);
+    color: var(--color-on-primary);
+  }
+}
+
+// Hueco: tantas rayitas como letras tiene la palabra.
+.blank {
+  --n: 4;
+  display: inline-block;
+  min-width: calc(var(--n) * 0.6em + 0.4em);
+  padding: 0 0.2em;
+  border-bottom: 2px solid currentColor;
+  border-radius: var(--radius-sm) var(--radius-sm) 0 0;
+  line-height: 1.25;
+  text-align: center;
+
+  &[data-status='pending'] {
+    color: var(--color-primary);
+    background: var(--color-primary-soft);
+  }
+  &.is-active {
+    border-bottom-width: 3px;
+    box-shadow: 0 0 0 2px var(--color-focus-ring);
+    animation: blank-pulse 1.6s var(--ease-in-out) infinite;
+  }
+  &[data-status='correct'] {
+    color: var(--color-success);
+  }
+  &[data-status='hinted'] {
+    color: var(--color-warning);
+  }
+  &[data-status='missed'] {
+    color: var(--color-danger);
+  }
+}
+
+.ghost {
+  opacity: 0.45;
+}
+.bad {
+  color: var(--color-danger);
+  text-decoration: line-through;
+}
+
+@keyframes blank-pulse {
+  50% {
+    box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-focus-ring) 35%, transparent);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .blank.is-active {
+    animation: none;
+  }
+}

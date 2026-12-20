@@ -1,80 +1,123 @@
-<form class="setup" (submit)="$event.preventDefault(); submit()" novalidate>
-  <!-- 1. Género -->
-  <fieldset class="block">
-    <legend class="block-title">
-      <span class="num">1</span> Elige el género
-      <button type="button" class="link" (click)="surpriseGenre()">
-        <app-icon name="shuffle" [size]="16" /> Al azar
-      </button>
-    </legend>
-    <div class="genres">
-      @for (item of genres; track item.id) {
-        <button
-          type="button"
-          class="genre"
-          [class.is-selected]="genre() === item.id"
-          [attr.aria-pressed]="genre() === item.id"
-          [style.--a]="item.colors[0]"
-          [style.--b]="item.colors[1]"
-          (click)="genre.set(item.id)"
-        >
-          <span class="genre-emoji"><app-icon [name]="item.icon" [size]="26" /></span>
-          <strong>{{ item.label }}</strong>
-          <span class="genre-tag">{{ item.tagline }}</span>
-        </button>
-      }
-    </div>
-  </fieldset>
+<form class="stage" (submit)="$event.preventDefault(); submit()" novalidate>
+  <div class="topbar">
+    <a class="back" routerLink="/estudiar" aria-label="Volver a Estudiar">
+      <app-icon name="arrow-left" [size]="20" />
+    </a>
+    <p class="mode"><app-icon name="book-open" [size]="20" /> Modo Historia</p>
+    <button
+      type="button"
+      class="random"
+      title="Elige género, palabras y nivel al azar"
+      (click)="surprise()"
+    >
+      <app-icon name="dice" [size]="20" /> Al azar
+    </button>
+  </div>
 
-  <!-- 2. Palabras -->
-  <fieldset class="block">
-    <legend class="block-title">
-      <span class="num">2</span> Tus palabras
-      <span class="counter" [class.is-ok]="ready()">{{ chosen().length }} / {{ max }}</span>
-    </legend>
-    <p class="hint">Entre {{ min }} y {{ max }}. Aparecerán escondidas en la historia.</p>
-    <ul class="chips chosen">
-      @for (word of chosenWords(); track word.itemId) {
-        <li>
-          <button type="button" class="chip is-on" (click)="remove(word.itemId)">
-            <span lang="en">{{ word.term }}</span>
-            <app-icon name="close" [size]="14" />
-            <span class="sr-only">Quitar</span>
-          </button>
-        </li>
-      } @empty {
-        <li class="hint">Toca palabras de abajo para agregarlas.</li>
-      }
-    </ul>
-    <input
-      class="input search"
-      type="search"
-      placeholder="Buscar más palabras…"
-      aria-label="Buscar palabras"
-      [value]="query()"
-      (input)="onQuery($event)"
-    />
-    <ul class="chips">
-      @for (word of suggestions(); track word.itemId) {
-        <li>
+  <header class="art">
+    <h1><span class="serif">Crea tu</span> <span class="accent">historia</span></h1>
+    <p>
+      Tú eliges las palabras, el género y el estilo. Nosotros la convertimos en una historia única.
+    </p>
+  </header>
+
+  <div class="panels">
+    @if (error(); as message) {
+      <p class="error" role="alert">
+        <app-icon name="alert" [size]="18" />
+        <span>No se pudo escribir la historia. {{ message }}</span>
+      </p>
+    }
+
+    <!-- 1. Género -->
+    <section class="panel" aria-labelledby="story-genre">
+      <span class="num" aria-hidden="true">1</span>
+      <h2 id="story-genre">Elige el género</h2>
+      <div class="genres">
+        @for (item of genres; track item.id) {
           <button
             type="button"
-            class="chip"
-            [disabled]="full()"
-            [title]="word.translation"
-            (click)="add(word.itemId)"
+            class="genre"
+            [class.is-selected]="genre() === item.id"
+            [attr.aria-pressed]="genre() === item.id"
+            [title]="item.tagline"
+            (click)="genre.set(item.id)"
           >
-            <app-icon name="plus" [size]="14" /> <span lang="en">{{ word.term }}</span>
+            <img [src]="'/images/story/' + item.id + '.webp'" alt="" width="588" height="336" />
+            <strong>{{ item.label }}</strong>
+            @if (genre() === item.id) {
+              <span class="tick"><app-icon name="check" [size]="14" /></span>
+            }
           </button>
-        </li>
-      }
-    </ul>
-  </fieldset>
+        }
+      </div>
+    </section>
 
-  <!-- 3. Detalles -->
-  <fieldset class="block">
-    <legend class="block-title"><span class="num">3</span> Los detalles</legend>
-    <div class="details">
+    <!-- 2. Palabras -->
+    <section class="panel words-panel" aria-labelledby="story-words">
+      <span class="num" aria-hidden="true">2</span>
+      <h2 id="story-words">
+        Tus palabras <small>({{ min }} – {{ max }})</small>
+        <span class="counter" aria-live="polite">{{ chosen().length }} / {{ max }}</span>
+      </h2>
+      <ul class="chips">
+        @for (word of chosenWords(); track word.itemId) {
+          <li>
+            <button type="button" class="chip" (click)="remove(word.itemId)">
+              <span lang="en">{{ word.term }}</span>
+              <app-icon name="close" [size]="14" />
+              <span class="sr-only">Quitar</span>
+            </button>
+          </li>
+        } @empty {
+          <li class="empty">Busca abajo y agrega al menos {{ min }} palabras.</li>
+        }
+      </ul>
+      <div class="finder" (focusin)="finding.set(true)" (focusout)="onFinderBlur($event)">
+        <label class="search">
+          <app-icon name="search" [size]="20" />
+          <input
+            #searchInput
+            type="search"
+            placeholder="Buscar más palabras…"
+            aria-label="Buscar más palabras"
+            [value]="query()"
+            (input)="onQuery($event)"
+            (keydown.enter)="$event.preventDefault()"
+            (keydown.escape)="searchInput.blur()"
+          />
+        </label>
+        @if (finding()) {
+          <div class="results" (mousedown)="$event.preventDefault()">
+            @if (full()) {
+              <p>Ya elegiste {{ max }} palabras. Quita una para cambiarla.</p>
+            } @else {
+              <ul class="chips">
+                @for (word of suggestions(); track word.itemId) {
+                  <li>
+                    <button
+                      type="button"
+                      class="chip is-option"
+                      [title]="word.translation"
+                      (click)="add(word.itemId); searchInput.focus()"
+                    >
+                      <app-icon name="plus" [size]="14" /> <span lang="en">{{ word.term }}</span>
+                    </button>
+                  </li>
+                } @empty {
+                  <li class="empty">No encontramos esa palabra en tu vocabulario.</li>
+                }
+              </ul>
+            }
+          </div>
+        }
+      </div>
+    </section>
+
+    <!-- 3. Detalles -->
+    <section class="panel" aria-labelledby="story-details">
+      <span class="num" aria-hidden="true">3</span>
+      <h2 id="story-details">Los detalles</h2>
       <div class="levels" role="radiogroup" aria-label="Nivel de inglés">
         @for (item of levels; track item.id) {
           <button
@@ -85,38 +128,54 @@
             [attr.aria-checked]="level() === item.id"
             (click)="level.set(item.id)"
           >
-            <strong>{{ item.label }}</strong>
-            <span>{{ item.hint }}</span>
+            <app-icon [name]="levelIcons[item.id]" [size]="28" />
+            <span>
+              <strong>{{ item.label }}</strong>
+              <small>{{ item.hint }}</small>
+            </span>
+            @if (level() === item.id) {
+              <span class="tick"><app-icon name="check" [size]="14" /></span>
+            }
           </button>
         }
       </div>
-      <label class="hero">
-        <span>Protagonista <em>(opcional)</em></span>
-        <input
-          class="input"
-          maxlength="40"
-          placeholder="Tu nombre, tu perro, tu jefe…"
-          [value]="hero()"
-          (input)="onHero($event)"
-        />
-      </label>
-      <label class="twist">
-        <input type="checkbox" [checked]="twist()" (change)="twist.set(!twist())" />
-        <app-icon name="twist" [size]="18" />
-        <span><strong>Giro loco</strong> · un final que no te esperas</span>
-      </label>
-    </div>
-  </fieldset>
+      <div class="extras">
+        <label class="hero">
+          <app-icon name="user" [size]="28" />
+          <span>
+            <span><strong>Protagonista</strong> (opcional)</span>
+            <input
+              type="text"
+              maxlength="40"
+              autocomplete="off"
+              placeholder="Tu nombre, tu perro, tu jefe…"
+              [value]="hero()"
+              (input)="onHero($event)"
+            />
+          </span>
+        </label>
+        <label class="twist">
+          <input
+            type="checkbox"
+            class="sr-only"
+            [checked]="twist()"
+            (change)="twist.set(!twist())"
+          />
+          <span class="box" [class.is-on]="twist()"><app-icon name="check" [size]="18" /></span>
+          <app-icon name="sparkles" [size]="26" />
+          <span>
+            <strong>Giro loco</strong>
+            <small>Un final que no te esperas.</small>
+          </span>
+        </label>
+      </div>
+    </section>
+  </div>
 
-  <button
-    type="submit"
-    class="cta"
-    [disabled]="!ready()"
-    [style.--a]="selectedGenre().colors[0]"
-    [style.--b]="selectedGenre().colors[1]"
-  >
-    <app-icon [name]="selectedGenre().icon" [size]="22" />
-    {{ ready() ? 'Crear mi historia' : 'Elige al menos ' + min + ' palabras' }}
-    <app-icon name="sparkles" [size]="20" />
-  </button>
+  <div class="finish">
+    <button type="submit" class="cta" [disabled]="!ready()">
+      <app-icon name="play" [size]="28" />
+      {{ ready() ? 'Crear mi historia' : 'Elige al menos ' + min + ' palabras' }}
+    </button>
+  </div>
 </form>

@@ -11,7 +11,10 @@ import { RouterLink } from '@angular/router';
 import { toAppError } from '../../../../core/supabase/app-error';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
+import { FeatureBanners } from '../../components/feature-banners/feature-banners';
 import { ModeCard, StudyMode } from '../../components/mode-card/mode-card';
+import { QuickGames } from '../../components/quick-games/quick-games';
+import { SmartReviewCard } from '../../components/smart-review-card/smart-review-card';
 import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { currentTimeZone } from '../../../../shared/utils/dates';
@@ -30,15 +33,25 @@ type PageStatus = 'loading' | 'ready' | 'error';
 
 /**
  * Estudiar: un único lanzador para todos los modos.
- *   · Recomendado: Repaso inteligente y Mis dificultades (siempre con todo el vocabulario: el
- *     algoritmo decide qué toca).
+ *   · Arriba, las novedades (Historia y Música) y lo recomendado: Repaso inteligente y Mis
+ *     dificultades (siempre con todo el vocabulario: el algoritmo decide qué toca).
  *   · Practicar a tu manera: eliges las palabras (todas o un conjunto) y el modo.
  * `?set=<id>` preselecciona un conjunto.
  */
 @Component({
   selector: 'app-study-hub-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Button, ModeCard, Icon, Skeleton, EmptyState],
+  imports: [
+    RouterLink,
+    Button,
+    ModeCard,
+    Icon,
+    Skeleton,
+    EmptyState,
+    FeatureBanners,
+    SmartReviewCard,
+    QuickGames,
+  ],
   templateUrl: './study-hub-page.html',
   styleUrl: './study-hub-page.scss',
 })
@@ -68,44 +81,6 @@ export class StudyHubPage {
     () => this.selectedSet()?.wordCount ?? this.totalWords(),
   );
   protected readonly scopeName = computed(() => this.selectedSet()?.name ?? 'Todo mi vocabulario');
-
-  protected readonly recommended = computed((): StudyMode[] => {
-    const overview = this.overview();
-    const due = overview?.dueNow ?? 0;
-    const difficult = overview?.counts.difficult ?? 0;
-    const fresh = overview?.counts.new ?? 0;
-    return [
-      {
-        id: 'smart',
-        title: 'Repaso inteligente',
-        description:
-          'Te muestra cada palabra cuando conviene: primero las que toca repasar y las difíciles, con algunas nuevas.',
-        icon: 'brain',
-        link: '/review',
-        queryParams: null,
-        disabledReason: null,
-        badge:
-          due > 0
-            ? pluralize(due, 'pendiente', 'pendientes')
-            : fresh > 0
-              ? pluralize(fresh, 'nueva', 'nuevas')
-              : 'Al día',
-        tone: 'primary',
-      },
-      {
-        id: 'difficult',
-        title: 'Mis dificultades',
-        description:
-          'Solo las palabras que más te cuestan, para reforzarlas hasta que salgan solas.',
-        icon: 'target',
-        link: '/review',
-        queryParams: { mode: 'difficult' },
-        disabledReason: difficult === 0 ? 'No tienes palabras difíciles. ¡Bien!' : null,
-        badge: pluralize(difficult, 'difícil', 'difíciles'),
-        tone: 'danger',
-      },
-    ];
-  });
 
   protected readonly practiceModes = computed((): StudyMode[] => {
     const set = this.selectedSet();

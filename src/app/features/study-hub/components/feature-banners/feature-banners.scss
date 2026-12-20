@@ -1,0 +1,181 @@
+@use 'mixins' as *;
+
+// Dos tarjetas con un corte en diagonal entre ellas (solo en pantallas anchas).
+:host {
+  --slant: 2.75rem;
+  display: grid;
+  gap: var(--space-4);
+
+  @include up(md) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}
+
+.banner {
+  position: relative;
+  display: flex;
+  min-height: 15rem;
+  overflow: hidden;
+  border-radius: var(--radius-xl);
+  text-decoration: none;
+  isolation: isolate;
+  transition: transform var(--duration-base) var(--ease-out);
+
+  @include hover {
+    transform: translateY(-3px);
+
+    .go {
+      transform: translateX(3px);
+    }
+    .art {
+      transform: rotate(-3deg) scale(1.03);
+    }
+  }
+  &:focus-visible {
+    outline: 3px solid var(--color-focus-ring);
+    outline-offset: 3px;
+  }
+}
+
+@include up(md) {
+  .story {
+    clip-path: polygon(0 0, 100% 0, calc(100% - var(--slant)) 100%, 0 100%);
+  }
+  .music {
+    margin-left: calc(var(--slant) * -1 + var(--space-1));
+    padding-left: var(--slant);
+    clip-path: polygon(var(--slant) 0, 100% 0, 100% 100%, 0 100%);
+  }
+}
+
+.copy {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  max-width: min(56%, 19rem);
+  padding: var(--space-6);
+}
+
+.tag {
+  padding: 0.2rem var(--space-3);
+  border-radius: var(--radius-full);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-bold);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.title {
+  font-size: clamp(1.5rem, 2.6vw, 2rem);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.1;
+  letter-spacing: -0.03em;
+}
+
+.text {
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.go {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  margin-top: auto;
+  border-radius: 50%;
+  transition: transform var(--duration-base) var(--ease-out);
+
+  app-icon {
+    transform: rotate(180deg);
+  }
+}
+
+.art {
+  position: absolute;
+  right: var(--space-3);
+  bottom: var(--space-2);
+  width: 46%;
+  max-width: 16rem;
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+// ---------- Historia ----------
+.story {
+  background: radial-gradient(circle at 85% 20%, #3b1c8c, transparent 55%), #1e1150;
+  color: #fff;
+
+  .tag {
+    background: #c4b5fd;
+    color: #2e1065;
+  }
+  .text {
+    color: rgb(255 255 255 / 0.85);
+  }
+  .go {
+    background: #fff;
+    color: #1e1150;
+  }
+  .copy {
+    max-width: min(52%, 17rem);
+  }
+  .art {
+    right: var(--space-2);
+
+    @include up(md) {
+      right: calc(var(--slant) - var(--space-2));
+    }
+  }
+}
+
+.waves {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke: #7c5cff;
+  stroke-width: 1.5;
+  opacity: 0.45;
+}
+
+// ---------- Música ----------
+.music {
+  background: radial-gradient(circle at 80% 85%, #c6f17a, transparent 60%), #dcfa9c;
+  color: #0f172a;
+
+  .tag {
+    background: #14532d;
+    color: #fff;
+  }
+  .text {
+    color: #1e293b;
+  }
+  .go {
+    background: #0f172a;
+    color: #fff;
+  }
+}
+
+@include down(sm) {
+  .copy {
+    max-width: 68%;
+    padding: var(--space-5);
+  }
+  .art {
+    width: 40%;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .banner,
+  .go,
+  .art {
+    transition: none;
+  }
+}

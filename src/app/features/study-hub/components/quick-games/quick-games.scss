@@ -1,0 +1,410 @@
+@use 'mixins' as *;
+
+// Las cuatro tarjetas en fila necesitan más ancho que el breakpoint lg.
+$wide: 70rem;
+
+// Panel oscuro propio (igual en modo claro y oscuro), con tarjetas inclinadas en pantallas anchas.
+:host {
+  --skew: -6deg;
+  position: relative;
+  display: block;
+  overflow: hidden;
+  padding: var(--space-8) var(--space-5);
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(circle at 78% -10%, rgb(124 58 237 / 0.55), transparent 50%),
+    radial-gradient(circle at 0% 110%, rgb(219 39 119 / 0.28), transparent 45%), #120c2c;
+  color: #fff;
+
+  @include up(md) {
+    padding: var(--space-10) var(--space-8);
+  }
+}
+
+.head {
+  h2 {
+    margin: 0;
+    font-size: clamp(2rem, 4.5vw, 3.25rem);
+    font-weight: 800;
+    font-style: italic;
+    letter-spacing: -0.035em;
+    line-height: 1.1;
+  }
+  p {
+    max-width: 46ch;
+    margin: var(--space-3) 0 0;
+    color: rgb(255 255 255 / 0.75);
+  }
+}
+
+.accent {
+  position: relative;
+  display: inline-block;
+  padding-right: 0.1em;
+  background: linear-gradient(90deg, #d8b4fe, #a855f7);
+  background-clip: text;
+  -webkit-background-clip: text;
+  color: transparent;
+
+  // Trazo bajo la palabra.
+  &::after {
+    content: '';
+    position: absolute;
+    left: 8%;
+    right: 0;
+    bottom: -0.2em;
+    height: 0.14em;
+    border-radius: 999px;
+    background: linear-gradient(90deg, #fb923c, #ec4899 60%, #a855f7);
+    transform: rotate(-2deg);
+  }
+}
+
+.grid {
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+
+  @include up(sm) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  @media (min-width: $wide) {
+    grid-template-columns: minmax(0, 2.15fr) repeat(3, minmax(0, 1fr));
+    gap: var(--space-5);
+    padding: 0 var(--space-3);
+  }
+}
+
+// ---------- Tarjetas ----------
+.card {
+  position: relative;
+  display: flex;
+  min-height: 17rem;
+  overflow: hidden;
+  border-radius: 1.75rem;
+  color: #fff;
+  text-decoration: none;
+  box-shadow:
+    inset 0 0 0 2px var(--edge, rgb(255 255 255 / 0.2)),
+    0 0 32px -6px var(--glow, transparent);
+  transition:
+    transform var(--duration-base) var(--ease-out),
+    box-shadow var(--duration-base) var(--ease-out);
+
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+
+  @media (min-width: $wide) {
+    min-height: 22rem;
+    transform: skewX(var(--skew));
+  }
+}
+
+a.card {
+  @include hover {
+    transform: translateY(-4px);
+    box-shadow:
+      inset 0 0 0 2px #fff,
+      0 0 44px -4px var(--glow, transparent);
+
+    .art {
+      scale: 1.05;
+      rotate: -2deg;
+    }
+    .go,
+    .cta .arrow {
+      translate: 3px 0;
+    }
+  }
+
+  @media (min-width: $wide) {
+    @include hover {
+      transform: translateY(-4px) skewX(var(--skew));
+    }
+  }
+}
+
+.featured {
+  @include up(sm) {
+    grid-column: 1 / -1;
+  }
+  @media (min-width: $wide) {
+    grid-column: auto;
+  }
+}
+
+.card[data-game='match'] {
+  --edge: #e0b3ff;
+  --glow: #b26bff;
+  background: linear-gradient(145deg, #7c4dff, #5b21b6 55%, #3b1480);
+}
+.card[data-game='hangman'] {
+  --edge: #ffc46b;
+  --glow: #ff8a3d;
+  background: linear-gradient(170deg, #fb923c, #ea580c 55%, #9a3412);
+}
+.card[data-game='rain'] {
+  --edge: #7cc4ff;
+  --glow: #3b9dff;
+  background: linear-gradient(170deg, #4f8ff7, #1d4ed8 60%, #1e3a8a);
+}
+.card[data-game='true-false'] {
+  --edge: #ff8af0;
+  --glow: #e64bd3;
+  background: linear-gradient(170deg, #e05cf5, #a21caf 55%, #6b1a72);
+}
+
+.is-disabled {
+  cursor: not-allowed;
+  filter: saturate(0.5);
+  opacity: 0.75;
+}
+
+.inner {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  padding: var(--space-4);
+}
+
+// Cada elemento se endereza por separado: el conjunto sigue el borde inclinado de la tarjeta.
+@media (min-width: $wide) {
+  .art,
+  .copy > *,
+  .glass > * {
+    transform: skewX(calc(var(--skew) * -1));
+  }
+}
+
+.art {
+  display: block;
+  width: 92%;
+  max-width: 12.5rem;
+  margin: var(--space-2) auto var(--space-3);
+  overflow: visible;
+  transition:
+    scale var(--duration-base) var(--ease-out),
+    rotate var(--duration-base) var(--ease-out);
+}
+
+.word {
+  font-size: 42px;
+  font-weight: 800;
+  font-family: inherit;
+}
+.tile-text {
+  font-size: 25px;
+  font-weight: 800;
+  font-family: inherit;
+}
+
+// ---------- Destacada ----------
+.featured .inner {
+  display: grid;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-6);
+
+  @include up(sm) {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+}
+
+.featured .art {
+  width: 100%;
+  max-width: 19rem;
+  margin: 0 auto;
+
+  @media (min-width: $wide) {
+    width: calc(100% + 2.5rem);
+    margin: 0 -1.25rem;
+  }
+}
+
+.copy {
+  max-width: 19rem;
+
+  @media (min-width: $wide) {
+    max-width: 12.5rem;
+  }
+
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-3);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: 0.35rem 0.9rem;
+  border-radius: var(--radius-full);
+  background: rgb(30 16 80 / 0.55);
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+}
+
+.headline {
+  font-size: clamp(1.75rem, 2.7vw, 2.25rem);
+  font-weight: 800;
+  font-style: italic;
+  line-height: 1.05;
+  white-space: nowrap;
+  letter-spacing: -0.03em;
+}
+
+.text {
+  color: rgb(255 255 255 / 0.88);
+  font-size: var(--font-size-sm);
+  line-height: 1.45;
+}
+
+.cta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-2);
+  padding: 0.75rem 1.4rem;
+  border-radius: var(--radius-full);
+  background: #fff;
+  color: #2e1065;
+  white-space: nowrap;
+  font-weight: var(--font-weight-bold);
+  box-shadow: 0 10px 24px -10px rgb(0 0 0 / 0.5);
+}
+
+.arrow {
+  rotate: 180deg;
+  transition: translate var(--duration-base) var(--ease-out);
+}
+
+// ---------- Tarjetas altas ----------
+.glass {
+  display: grid;
+  gap: var(--space-2);
+  margin-top: auto;
+  padding: var(--space-4);
+  border: 1px solid rgb(255 255 255 / 0.2);
+  border-radius: 1.25rem;
+  background: rgb(0 0 0 / 0.22);
+  backdrop-filter: blur(6px);
+}
+
+.name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  line-height: 1.15;
+}
+
+.name-icon {
+  display: grid;
+  flex-shrink: 0;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: var(--radius-md);
+  background: rgb(255 255 255 / 0.18);
+}
+
+.go {
+  display: grid;
+  justify-self: end;
+  place-items: center;
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: 50%;
+  background: rgb(255 255 255 / 0.25);
+  transition: translate var(--duration-base) var(--ease-out);
+
+  .arrow {
+    transition: none;
+  }
+}
+
+.reason {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-md);
+  background: rgb(0 0 0 / 0.3);
+  font-size: var(--font-size-xs);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .card,
+  .art,
+  .go,
+  .arrow {
+    transition: none;
+  }
+}
+
+// Como en el diseño: cada tarjeta gira en 3D junto con su contenido y se solapan un poco.
+@media (min-width: $wide) {
+  .art,
+  .copy > *,
+  .glass > * {
+    transform: none;
+  }
+  :host {
+    perspective: 1600px;
+  }
+  .grid {
+    grid-template-columns: minmax(0, 2.7fr) repeat(3, minmax(0, 1fr));
+    gap: 0;
+    align-items: center;
+    padding: 0;
+  }
+  .card {
+    min-height: 24rem;
+    transform: none;
+  }
+  .card + .card {
+    margin-left: -1.25rem;
+  }
+  .card[data-game='match'] {
+    z-index: 4;
+    min-height: 27rem;
+    transform: rotateY(14deg) rotateZ(-3deg);
+  }
+  .card[data-game='hangman'] {
+    z-index: 3;
+    transform: rotateY(-16deg) rotateZ(-4deg) translateY(-1rem);
+  }
+  .card[data-game='rain'] {
+    z-index: 2;
+    transform: rotateY(-16deg) rotateZ(-3deg);
+  }
+  .card[data-game='true-false'] {
+    z-index: 1;
+    transform: rotateY(-16deg) rotateZ(-2deg) translateY(1rem);
+  }
+  a.card[data-game='match']:hover {
+    transform: rotateY(14deg) rotateZ(-3deg) translateY(-6px);
+  }
+  a.card[data-game='hangman']:hover {
+    transform: rotateY(-16deg) rotateZ(-4deg) translateY(calc(-1rem - 6px));
+  }
+  a.card[data-game='rain']:hover {
+    transform: rotateY(-16deg) rotateZ(-3deg) translateY(-6px);
+  }
+  a.card[data-game='true-false']:hover {
+    transform: rotateY(-16deg) rotateZ(-2deg) translateY(calc(1rem - 6px));
+  }
+  .featured .art {
+    width: calc(100% + 4rem);
+    max-width: none;
+    margin: 0 -3rem 0 -1rem;
+  }
+  .copy {
+    max-width: 14rem;
+  }
+}

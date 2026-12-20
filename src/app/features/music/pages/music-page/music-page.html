@@ -1,0 +1,349 @@
+@if (!lrclibId()) {
+  <!-- ==================== Buscar ==================== -->
+  <header class="hero">
+    <a class="back" routerLink="/estudiar"><app-icon name="arrow-left" [size]="18" /> Estudiar</a>
+    <p class="eyebrow">Aprende con canciones</p>
+    <h1>Música con <span>letra</span></h1>
+    <p class="description">
+      Busca una canción, dale play y sigue la letra mientras suena: cada palabra se ilumina cuando
+      se canta.
+    </p>
+  </header>
+
+  <form class="search" role="search" (submit)="search($event)">
+    <app-search-field
+      label="Buscar canción o artista"
+      placeholder="Canción o artista…"
+      [value]="query()"
+      (valueChange)="onQuery($event)"
+    />
+    <button
+      appButton
+      type="submit"
+      [loading]="searchStatus() === 'searching'"
+      [disabled]="query().trim().length < 2 || searchStatus() === 'searching'"
+    >
+      Buscar
+    </button>
+  </form>
+
+  @switch (searchStatus()) {
+    @case ('searching') {
+      <div class="results" aria-busy="true" aria-label="Buscando canciones">
+        @for (item of [1, 2, 3]; track item) {
+          <app-skeleton height="4.5rem" radius="var(--radius-lg)" />
+        }
+      </div>
+    }
+    @case ('error') {
+      <app-empty-state
+        tone="danger"
+        icon="alert"
+        title="No se pudo buscar"
+        [description]="searchError()"
+      >
+        <button appButton variant="secondary" type="button" (click)="search()">Reintentar</button>
+      </app-empty-state>
+    }
+    @case ('done') {
+      @if (results().length) {
+        <section aria-labelledby="results-title">
+          <h2 id="results-title" class="section-title">Resultados</h2>
+          <ul class="results">
+            @for (result of results(); track result.lrclibId) {
+              <li>
+                <a
+                  class="song-row"
+                  routerLink="/estudiar/musica"
+                  [queryParams]="{ cancion: result.lrclibId }"
+                >
+                  <span class="cover" aria-hidden="true"
+                    ><app-icon name="music" [size]="22"
+                  /></span>
+                  <span class="song-text">
+                    <strong>{{ result.title }}</strong>
+                    <span>
+                      {{ result.artist }}
+                      @if (result.album && result.album !== result.title) {
+                        · {{ result.album }}
+                      }
+                    </span>
+                  </span>
+                  <span class="song-side">
+                    <span class="sync-badge" [attr.data-sync]="result.sync">{{
+                      syncLabels[result.sync]
+                    }}</span>
+                    @if (result.durationMs) {
+                      <span class="song-duration">{{ duration(result.durationMs) }}</span>
+                    }
+                  </span>
+                </a>
+              </li>
+            }
+          </ul>
+        </section>
+      } @else {
+        <app-empty-state
+          icon="search"
+          title="Sin resultados"
+          description="Prueba con el nombre exacto de la canción, o con el artista y la canción juntos."
+        />
+      }
+    }
+  }
+
+  @if (searchStatus() === 'idle') {
+    @if (recent() === null) {
+      <div class="results" aria-busy="true" aria-label="Cargando canciones recientes">
+        @for (item of [1, 2]; track item) {
+          <app-skeleton height="4.5rem" radius="var(--radius-lg)" />
+        }
+      </div>
+    } @else if (recent()!.length) {
+      <section aria-labelledby="recent-title">
+        <h2 id="recent-title" class="section-title">Escuchadas hace poco</h2>
+        <ul class="results">
+          @for (item of recent(); track item.songId) {
+            <li>
+              <a
+                class="song-row"
+                routerLink="/estudiar/musica"
+                [queryParams]="{ cancion: item.lrclibId }"
+              >
+                <span class="cover" aria-hidden="true">
+                  @if (item.coverUrl) {
+                    <img [src]="item.coverUrl" alt="" loading="lazy" width="48" height="48" />
+                  } @else {
+                    <app-icon name="music" [size]="22" />
+                  }
+                </span>
+                <span class="song-text">
+                  <strong>{{ item.title }}</strong>
+                  <span>{{ item.artist }}</span>
+                </span>
+                <span class="song-side">
+                  <span class="sync-badge" [attr.data-sync]="item.syncLevel">{{
+                    syncLabels[item.syncLevel]
+                  }}</span>
+                </span>
+              </a>
+              <button
+                type="button"
+                class="forget"
+                [attr.aria-label]="'Quitar ' + item.title + ' de recientes'"
+                (click)="forget(item, $event)"
+              >
+                <app-icon name="close" [size]="16" />
+              </button>
+            </li>
+          }
+        </ul>
+      </section>
+    } @else {
+      <div class="how">
+        <h2 class="section-title">Cómo funciona</h2>
+        <ol>
+          <li><strong>Busca</strong> por canción o artista.</li>
+          <li>
+            <strong>Elige</strong> una versión: la etiqueta te dice qué tan precisa será la letra.
+          </li>
+          <li>
+            <strong>Escucha y lee</strong>: toca una línea para saltar a ella o repítela para
+            practicarla.
+          </li>
+        </ol>
+        <p class="note">
+          Las letras salen de bases de datos abiertas (LRCLIB y LRCMux) y el video, de YouTube. Cada
+          canción se prepara una sola vez y queda guardada para la próxima.
+        </p>
+      </div>
+    }
+  }
+} @else {
+  <!-- ==================== Reproducir ==================== -->
+  <div class="player-top">
+    <button class="back as-button" type="button" (click)="back()">
+      <app-icon name="arrow-left" [size]="18" /> Otra canción
+    </button>
+  </div>
+
+  @switch (songStatus()) {
+    @case ('loading') {
+      <div class="stage" aria-busy="true" aria-label="Preparando la canción">
+        <div class="stage-video"><app-skeleton height="100%" radius="var(--radius-xl)" /></div>
+        <div class="stage-lyrics">
+          <p class="preparing">Preparando la letra y buscando el video…</p>
+          @for (item of [1, 2, 3, 4]; track item) {
+            <app-skeleton height="1.75rem" radius="var(--radius-md)" />
+          }
+        </div>
+      </div>
+    }
+    @case ('error') {
+      <app-empty-state
+        tone="danger"
+        icon="alert"
+        title="No se pudo abrir la canción"
+        [description]="songError()"
+      >
+        <button appButton variant="secondary" type="button" (click)="retry()">Reintentar</button>
+        <button appButton variant="ghost" type="button" (click)="back()">Buscar otra</button>
+      </app-empty-state>
+    }
+    @case ('ready') {
+      @if (song(); as current) {
+        <header class="song-header">
+          <span class="cover big" aria-hidden="true">
+            @if (current.coverUrl) {
+              <img [src]="current.coverUrl" alt="" width="64" height="64" />
+            } @else {
+              <app-icon name="music" [size]="28" />
+            }
+          </span>
+          <div class="song-text">
+            <h1>{{ current.title }}</h1>
+            <p>{{ current.artist }}</p>
+          </div>
+          <span
+            class="sync-badge big"
+            [attr.data-sync]="syncLevel()"
+            [title]="syncHints[syncLevel()]"
+          >
+            {{ syncLabels[syncLevel()] }}
+          </span>
+        </header>
+
+        <div class="stage">
+          <div class="stage-video">
+            <div class="video-frame">
+              @if (videoId()) {
+                <div #videoHost class="video-host"></div>
+              } @else {
+                <div class="video-empty">
+                  <app-icon name="music" [size]="32" />
+                  <p>No encontramos un video. Pega un enlace en «Ajustes».</p>
+                </div>
+              }
+              @if (player.status() === 'blocked') {
+                <div class="video-empty">
+                  <app-icon name="alert" [size]="28" />
+                  <p>No se pudo cargar YouTube. Revisa tu conexión o si un bloqueador lo impide.</p>
+                </div>
+              }
+            </div>
+
+            <app-player-controls
+              [synced]="synced()"
+              [looping]="loopLine() !== null"
+              [settingsOpen]="showSettings()"
+              (toggleLoop)="toggleLoop()"
+              (toggleSettings)="showSettings.set(!showSettings())"
+            />
+
+            @if (showSettings()) {
+              <div id="sync-settings" class="settings">
+                <app-sync-panel
+                  [offsetMs]="offsetMs()"
+                  [calibrating]="calibrating()"
+                  [synced]="synced()"
+                  [songDurationMs]="current.durationMs"
+                  [videoDurationMs]="player.durationMs()"
+                  [candidates]="candidates()"
+                  [videoId]="videoId()"
+                  [refreshing]="refreshing()"
+                  (offsetChange)="setOffset($event)"
+                  (calibratingChange)="calibrating.set($event)"
+                  (videoChange)="chooseVideo($event)"
+                  (refreshVideos)="refreshVideos()"
+                />
+              </div>
+            }
+
+            <p class="credits">
+              Letra: {{ source(current.lyricsSource) }} · {{ syncHints[syncLevel()] }}
+            </p>
+          </div>
+
+          <div class="stage-lyrics">
+            <app-segmented-control
+              class="modes"
+              legend="Qué hacer con la letra"
+              [options]="modeOptions()"
+              [value]="lyricsMode()"
+              (valueChange)="setMode($event)"
+            />
+            @if (lyricsMode() === 'pick') {
+              <app-word-pick-bar
+                [term]="selectedTerm()"
+                [known]="selectedKnown()"
+                (save)="saveSelection()"
+                (clear)="selection.set(null)"
+              />
+            } @else if (lyricsMode() === 'game') {
+              <app-cloze-panel
+                [game]="game"
+                [records]="records()"
+                [counts]="clozeCounts()"
+                [waiting]="waiting()"
+                [improved]="improved()"
+                [unlockAll]="recordsFailed()"
+                (start)="startGame($event)"
+                (replayLine)="replayLine()"
+                (exit)="exitGame()"
+                (saveWord)="saveBlank($event)"
+              />
+            }
+            @if (lyricsMode() !== 'listen') {
+              <app-word-lyrics
+                class="lyrics"
+                [class.short]="lyricsMode() === 'game'"
+                [lines]="wordLines()"
+                [mode]="lyricsMode() === 'pick' ? 'pick' : 'game'"
+                [current]="synced() ? currentIndex() : -1"
+                [follow]="follow()"
+                [selection]="selection()"
+                [known]="knownTerms()"
+                [blanks]="game.views()"
+                [activeKey]="game.active()?.key ?? null"
+                (wordPick)="onWordPick($event)"
+                (manualScroll)="follow.set(false)"
+              />
+            } @else {
+              @if (calibrating()) {
+                <p class="calibrate-banner" role="status">
+                  <app-icon name="target" [size]="16" /> Toca cada línea justo cuando empiece a
+                  cantarse.
+                </p>
+              }
+              <app-lyrics-view
+                class="lyrics"
+                [timeline]="timeline()"
+                [plain]="current.lines"
+                [time]="lyricsMs()"
+                [follow]="follow()"
+                [calibrating]="calibrating()"
+                [loopLine]="loopLine()"
+                (pick)="onPick($event)"
+                (manualScroll)="follow.set(false)"
+              />
+            }
+            @if (synced() && !follow()) {
+              <button appButton class="follow" size="sm" type="button" (click)="resumeFollow()">
+                <app-icon name="chevron-down" [size]="16" /> Volver a la línea actual
+              </button>
+            }
+          </div>
+        </div>
+      }
+    }
+  }
+}
+
+<app-save-word-dialog
+  [open]="saveOpen()"
+  [term]="saveTerm()"
+  [example]="saveExample()"
+  [songTitle]="song()?.title ?? ''"
+  (closed)="saveOpen.set(false)"
+  (saved)="onWordSaved($event)"
+/>

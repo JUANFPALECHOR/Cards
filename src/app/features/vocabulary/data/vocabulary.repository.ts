@@ -44,6 +44,13 @@ export class VocabularyRepository {
     return (rows as VocabularyRow[]).map(toVocabularyItem);
   }
 
+  /** Solo los términos (para marcar en una letra las palabras que ya guardaste). */
+  async listTerms(): Promise<string[]> {
+    await this.session.ensure();
+    const rows = unwrap(await this.supabase.from('vocabulary_items').select('term'));
+    return (rows ?? []).map((row) => row.term);
+  }
+
   async create(setId: string, input: VocabularyInput): Promise<VocabularyItem> {
     await this.session.ensure();
     const row = unwrap(

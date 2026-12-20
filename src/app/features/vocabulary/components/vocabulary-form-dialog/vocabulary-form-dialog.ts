@@ -37,6 +37,11 @@ import { VocabularyAiButton } from '../vocabulary-ai-button/vocabulary-ai-button
 
 type AiField = 'translation' | 'pronunciation' | 'example' | 'notes';
 
+export interface VocabularyPrefill {
+  readonly term: string;
+  readonly example: string | null;
+}
+
 export interface VocabularySaveRequest {
   readonly input: VocabularyInput;
   /** Tras guardar, dejar el formulario abierto y vacío para agregar otra palabra. */
@@ -60,6 +65,8 @@ export class VocabularyFormDialog {
   readonly resetToken = input(0);
   /** Conjunto de la palabra: pista de contexto para el autocompletado. */
   readonly setId = input<string | null>(null);
+  /** Valores iniciales al agregar (p. ej. una palabra elegida en la letra de una canción). */
+  readonly prefill = input<VocabularyPrefill | null>(null);
 
   readonly save = output<VocabularySaveRequest>();
   readonly dismissed = output<void>();
@@ -150,6 +157,7 @@ export class VocabularyFormDialog {
     effect(() => {
       if (!this.open()) return;
       const item = this.item();
+      const prefill = this.prefill();
       const token = this.resetToken();
       untracked(() => {
         this.submitted.set(false);
@@ -157,10 +165,10 @@ export class VocabularyFormDialog {
         this.aiFilled.set(false);
         this.beforeAi.set(null);
         this.form.reset({
-          term: item?.term ?? '',
+          term: item?.term ?? prefill?.term ?? '',
           pronunciation: item?.pronunciation ?? '',
           translation: item?.translation ?? '',
-          example: item?.example ?? '',
+          example: item?.example ?? prefill?.example ?? '',
           notes: item?.notes ?? '',
         });
         // Tras "Guardar y agregar otra" el foco vuelve al primer campo.

@@ -1,0 +1,203 @@
+@use 'mixins' as *;
+
+:host {
+  --lyric-muted: color-mix(in srgb, var(--color-text) 38%, transparent);
+  --lyric-past: color-mix(in srgb, var(--color-text) 62%, transparent);
+  --lyric-fill: var(--color-primary);
+  display: block;
+  min-height: 0;
+  position: relative;
+  border-radius: var(--radius-xl);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  overflow: hidden;
+}
+
+// Degradados arriba y abajo para que la letra «entre» y «salga».
+:host::before,
+:host::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: var(--space-10);
+  z-index: 1;
+  pointer-events: none;
+}
+:host::before {
+  top: 0;
+  background: linear-gradient(var(--color-surface), transparent);
+}
+:host::after {
+  bottom: 0;
+  background: linear-gradient(transparent, var(--color-surface));
+}
+
+.scroller {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: min(30%, 6rem) var(--space-5) 55%;
+  scrollbar-width: thin;
+
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: -2px;
+  }
+}
+
+.lines {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.line-button {
+  display: block;
+  width: 100%;
+  padding: var(--space-2) var(--space-3);
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  color: var(--lyric-muted);
+  font: inherit;
+  font-size: clamp(1.125rem, 2.4vw, 1.5rem);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.35;
+  text-align: left;
+  white-space: pre-wrap;
+  cursor: pointer;
+  transition:
+    color var(--duration-base) var(--ease-out),
+    transform var(--duration-base) var(--ease-out),
+    background var(--duration-fast) var(--ease-out);
+  transform-origin: left center;
+
+  @include hover {
+    background: var(--color-surface-sunken);
+  }
+  &:focus-visible {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 1px;
+  }
+}
+
+.line[data-state='past'] .line-button {
+  color: var(--lyric-past);
+}
+
+.line[data-state='current'] .line-button {
+  color: var(--lyric-muted);
+  transform: scale(1.04);
+}
+
+.line.is-loop .line-button {
+  box-shadow: inset 3px 0 0 var(--color-primary);
+  background: var(--color-primary-soft);
+}
+
+:host(.is-calibrating) .line-button {
+  @include hover {
+    background: var(--color-warning-soft);
+    outline: 1px dashed var(--color-border-strong);
+  }
+}
+
+// Cada palabra se llena de izquierda a derecha según --p (0–1).
+.word {
+  --p: 0;
+  color: var(--lyric-muted);
+  transition: color var(--duration-fast) linear;
+
+  &.is-done {
+    color: var(--color-text);
+  }
+
+  &.is-active {
+    background: linear-gradient(
+      90deg,
+      var(--lyric-fill) calc(var(--p) * 100%),
+      var(--lyric-muted) calc(var(--p) * 100%)
+    );
+    background-clip: text;
+    -webkit-background-clip: text;
+    color: transparent;
+  }
+}
+
+.gap-icon {
+  opacity: 0.5;
+}
+
+// Tres puntos que se encienden durante una pausa (o antes de empezar).
+.intro {
+  padding: var(--space-2) var(--space-3);
+}
+
+.dots {
+  --p: 0;
+  display: inline-flex;
+  gap: var(--space-2);
+  padding: var(--space-2) 0;
+
+  i {
+    width: 0.65rem;
+    height: 0.65rem;
+    border-radius: 50%;
+    background: var(--lyric-muted);
+    transition: background var(--duration-base) var(--ease-out);
+  }
+}
+.dots i:nth-child(1) {
+  background: color-mix(
+    in srgb,
+    var(--lyric-fill) calc(min(1, var(--p) * 3) * 100%),
+    var(--lyric-muted)
+  );
+}
+.dots i:nth-child(2) {
+  background: color-mix(
+    in srgb,
+    var(--lyric-fill) calc(clamp(0, var(--p) * 3 - 1, 1) * 100%),
+    var(--lyric-muted)
+  );
+}
+.dots i:nth-child(3) {
+  background: color-mix(
+    in srgb,
+    var(--lyric-fill) calc(clamp(0, var(--p) * 3 - 2, 1) * 100%),
+    var(--lyric-muted)
+  );
+}
+
+.plain {
+  display: grid;
+  gap: var(--space-1);
+  padding-top: 0;
+  font-size: var(--font-size-lg);
+  line-height: 1.6;
+
+  p {
+    margin: 0;
+  }
+  .break {
+    height: var(--space-3);
+  }
+}
+
+// Sin sincronización la letra empieza arriba, sin el espacio para centrar.
+.scroller:has(.plain) {
+  padding: var(--space-6) var(--space-5);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .line-button,
+  .word {
+    transition: none;
+  }
+  .line[data-state='current'] .line-button {
+    transform: none;
+  }
+}

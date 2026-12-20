@@ -1,0 +1,69 @@
+<!-- El texto va en [textContent] para que el formato de la plantilla no agregue espacios. -->
+<div
+  #scroller
+  class="scroller"
+  tabindex="0"
+  role="region"
+  [attr.aria-label]="
+    mode() === 'pick'
+      ? 'Letra: toca una palabra para guardarla'
+      : 'Letra con palabras para completar'
+  "
+  (wheel)="onUserScroll()"
+  (touchmove)="onUserScroll()"
+>
+  <ol class="lines">
+    @for (row of rows(); track row.index) {
+      <li class="line" [attr.data-line]="row.index" [attr.data-state]="state(row.index)">
+        @if (row.gap) {
+          <app-icon class="gap" name="music" [size]="16" />
+        } @else {
+          @for (piece of row.pieces; track piece.key) {
+            <span class="piece">
+              <span [textContent]="piece.lead"></span>
+              @if (mode() === 'pick') {
+                @if (piece.core) {
+                  <button
+                    type="button"
+                    class="word"
+                    [class.is-selected]="selected(row.index, piece.index)"
+                    [class.is-known]="piece.known"
+                    [attr.aria-pressed]="selected(row.index, piece.index)"
+                    [attr.title]="piece.known ? 'Ya está en tu vocabulario' : null"
+                    [textContent]="piece.core"
+                    (click)="wordPick.emit({ line: row.index, word: piece.index })"
+                  ></button>
+                }
+              } @else {
+                @let view = blanks().get(piece.key);
+                @if (view) {
+                  <span
+                    class="blank"
+                    [attr.data-status]="view.state.status"
+                    [class.is-active]="activeKey() === piece.key"
+                    [style.--n]="view.blank.answer.length"
+                  >
+                    @if (view.state.status === 'pending') {
+                      @let parts = typedParts(view);
+                      @if (!view.state.typed && view.firstLetter) {
+                        <span class="ghost" [textContent]="view.blank.answer[0]"></span>
+                      }
+                      <span class="good" [textContent]="parts.good"></span>
+                      <span class="bad" [textContent]="parts.bad"></span>
+                      <span class="sr-only">palabra por completar</span>
+                    } @else {
+                      <span [textContent]="view.blank.answer"></span>
+                    }
+                  </span>
+                } @else {
+                  <span [textContent]="piece.core"></span>
+                }
+              }
+              <span [textContent]="piece.trail"></span>
+            </span>
+          }
+        }
+      </li>
+    }
+  </ol>
+</div>

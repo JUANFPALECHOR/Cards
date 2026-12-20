@@ -207,6 +207,106 @@ export type Database = {
           },
         ];
       };
+      song_cloze_scores: {
+        Row: {
+          attempts: number;
+          best_points: number;
+          best_stars: number;
+          created_at: string;
+          last_played_at: string;
+          level: number;
+          max_points: number;
+          owner_id: string;
+          song_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          attempts?: number;
+          best_points?: number;
+          best_stars?: number;
+          created_at?: string;
+          last_played_at?: string;
+          level: number;
+          max_points?: number;
+          owner_id?: string;
+          song_id: string;
+        };
+        Update: {
+          attempts?: number;
+          best_points?: number;
+          best_stars?: number;
+          created_at?: string;
+          last_played_at?: string;
+          level?: number;
+          max_points?: number;
+          owner_id?: string;
+          song_id?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'song_cloze_scores_song_id_fkey';
+            columns: ['song_id'];
+            isOneToOne: false;
+            referencedRelation: 'songs';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      songs: {
+        Row: {
+          album: string | null;
+          artist: string;
+          cover_url: string | null;
+          created_at: string;
+          duration_ms: number | null;
+          id: string;
+          language: string | null;
+          lines: NonNullable<Json>;
+          lrclib_id: number | null;
+          lyrics_source: string;
+          sync_level: string;
+          title: string;
+          updated_at: string;
+          video_candidates: NonNullable<Json>;
+          video_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          album?: string | null;
+          artist: string;
+          cover_url?: string | null;
+          created_at?: string;
+          duration_ms?: number | null;
+          id?: string;
+          language?: string | null;
+          lines: NonNullable<Json>;
+          lrclib_id?: number | null;
+          lyrics_source: string;
+          sync_level: string;
+          title: string;
+          updated_at?: string;
+          video_candidates?: NonNullable<Json>;
+          video_id?: string | null;
+        };
+        Update: {
+          album?: string | null;
+          artist?: string;
+          cover_url?: string | null;
+          created_at?: string;
+          duration_ms?: number | null;
+          id?: string;
+          language?: string | null;
+          lines?: NonNullable<Json>;
+          lrclib_id?: number | null;
+          lyrics_source?: string;
+          sync_level?: string;
+          title?: string;
+          updated_at?: string;
+          video_candidates?: NonNullable<Json>;
+          video_id?: string | null;
+        };
+        Relationships: [];
+      };
       stories: {
         Row: {
           best_stars: number | null;
@@ -339,6 +439,45 @@ export type Database = {
             isOneToOne: false;
             referencedRelation: 'study_sets';
             referencedColumns: ['id', 'owner_id'];
+          },
+        ];
+      };
+      user_songs: {
+        Row: {
+          created_at: string;
+          last_played_at: string;
+          offset_ms: number;
+          owner_id: string;
+          plays: number;
+          song_id: string;
+          video_id: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          last_played_at?: string;
+          offset_ms?: number;
+          owner_id?: string;
+          plays?: number;
+          song_id: string;
+          video_id?: string | null;
+        };
+        Update: {
+          created_at?: string;
+          last_played_at?: string;
+          offset_ms?: number;
+          owner_id?: string;
+          plays?: number;
+          song_id?: string;
+          video_id?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'user_songs_song_id_fkey';
+            columns: ['song_id'];
+            isOneToOne: false;
+            referencedRelation: 'songs';
+            referencedColumns: ['id'];
           },
         ];
       };

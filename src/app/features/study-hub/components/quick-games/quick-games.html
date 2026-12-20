@@ -1,0 +1,240 @@
+<header class="head">
+  <h2 id="games-title">Juegos <span class="accent">rápidos</span></h2>
+  <p>
+    Pon a prueba tu vocabulario con juegos cortos, dinámicos y desafiantes. Usan tus mismas palabras
+    y no cambian tu progreso.
+  </p>
+</header>
+
+<div class="grid">
+  @if (featured(); as game) {
+    @if (game.disabledReason) {
+      <div class="card featured is-disabled" [attr.data-game]="game.id" aria-disabled="true">
+        <ng-container *ngTemplateOutlet="featuredBody; context: { $implicit: game }" />
+      </div>
+    } @else {
+      <a
+        class="card featured"
+        [attr.data-game]="game.id"
+        [routerLink]="game.link"
+        [queryParams]="game.queryParams"
+      >
+        <ng-container *ngTemplateOutlet="featuredBody; context: { $implicit: game }" />
+      </a>
+    }
+  }
+
+  @for (game of others(); track game.id) {
+    @if (game.disabledReason) {
+      <div class="card is-disabled" [attr.data-game]="game.id" aria-disabled="true">
+        <ng-container *ngTemplateOutlet="cardBody; context: { $implicit: game }" />
+      </div>
+    } @else {
+      <a
+        class="card"
+        [attr.data-game]="game.id"
+        [routerLink]="game.link"
+        [queryParams]="game.queryParams"
+      >
+        <ng-container *ngTemplateOutlet="cardBody; context: { $implicit: game }" />
+      </a>
+    }
+  }
+</div>
+
+<!-- Tarjeta grande (Emparejar) -->
+<ng-template #featuredBody let-game>
+  <span class="inner">
+    <span class="copy">
+      <span class="chip"><app-icon [name]="look(game).icon" [size]="18" /> {{ game.title }}</span>
+      <strong class="headline">Conecta<br />las palabras</strong>
+      <span class="text">{{ look(game).text }}</span>
+      @if (game.disabledReason) {
+        <span class="reason"><app-icon name="info" [size]="16" /> {{ game.disabledReason }}</span>
+      } @else {
+        <span class="cta"
+          >Jugar ahora <app-icon class="arrow" name="arrow-left" [size]="18"
+        /></span>
+      }
+    </span>
+    <ng-container *ngTemplateOutlet="art; context: { $implicit: game.id }" />
+  </span>
+</ng-template>
+
+<!-- Tarjetas altas -->
+<ng-template #cardBody let-game>
+  <span class="inner">
+    <ng-container *ngTemplateOutlet="art; context: { $implicit: game.id }" />
+    <span class="glass">
+      <span class="name">
+        <span class="name-icon"><app-icon [name]="look(game).icon" [size]="20" /></span>
+        {{ game.title }}
+      </span>
+      <span class="text">{{ look(game).text }}</span>
+      @if (game.disabledReason) {
+        <span class="reason"><app-icon name="info" [size]="14" /> {{ game.disabledReason }}</span>
+      } @else {
+        <span class="go"><app-icon class="arrow" name="arrow-left" [size]="18" /></span>
+      }
+    </span>
+  </span>
+</ng-template>
+
+<!-- Ilustraciones -->
+<ng-template #art let-id>
+  @switch (id) {
+    @case ('match') {
+      <svg class="art" viewBox="0 0 270 250" aria-hidden="true">
+        <defs>
+          <linearGradient
+            id="qg-purple"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="34"
+            x2="0"
+            y2="147"
+          >
+            <stop offset="0" stop-color="#d8ccff" />
+            <stop offset="1" stop-color="#9b7bff" />
+          </linearGradient>
+          <linearGradient
+            id="qg-yellow"
+            gradientUnits="userSpaceOnUse"
+            x1="0"
+            y1="138"
+            x2="0"
+            y2="230"
+          >
+            <stop offset="0" stop-color="#fff07a" />
+            <stop offset="1" stop-color="#fbbf24" />
+          </linearGradient>
+        </defs>
+        <g class="spark" stroke="#facc15" stroke-width="7" stroke-linecap="round">
+          <path d="M214 14 L220 42" />
+          <path d="M248 34 L228 54" />
+          <path d="M258 74 L234 74" />
+        </g>
+        <g transform="rotate(9 150 180)">
+          <g fill="#b45309" transform="translate(0 12)">
+            <rect x="72" y="138" width="152" height="92" rx="18" />
+            <circle cx="72" cy="184" r="21" />
+          </g>
+          <g fill="url(#qg-yellow)">
+            <rect x="72" y="138" width="152" height="92" rx="18" />
+            <circle cx="72" cy="184" r="21" />
+          </g>
+          <text x="152" y="200" text-anchor="middle" class="word" fill="#3b2300">Gato</text>
+        </g>
+        <g transform="rotate(-14 120 90)">
+          <g fill="#5b21b6" transform="translate(0 12)">
+            <rect x="38" y="34" width="152" height="92" rx="18" />
+            <circle cx="190" cy="80" r="21" />
+            <circle cx="114" cy="126" r="21" />
+          </g>
+          <g fill="url(#qg-purple)">
+            <rect x="38" y="34" width="152" height="92" rx="18" />
+            <circle cx="190" cy="80" r="21" />
+            <circle cx="114" cy="126" r="21" />
+          </g>
+          <text x="112" y="94" text-anchor="middle" class="word" fill="#2e1065">Cat</text>
+        </g>
+      </svg>
+    }
+    @case ('hangman') {
+      <svg class="art" viewBox="0 0 200 190" aria-hidden="true">
+        <g fill="#fff" opacity="0.22">
+          <ellipse cx="40" cy="176" rx="46" ry="18" />
+          <ellipse cx="150" cy="180" rx="60" ry="20" />
+        </g>
+        <rect x="18" y="168" width="92" height="12" rx="4" fill="#6b3416" />
+        <rect x="40" y="18" width="15" height="154" rx="3" fill="#8b4a1f" />
+        <rect x="44" y="18" width="4" height="154" fill="#b8693a" />
+        <rect x="34" y="14" width="114" height="15" rx="4" fill="#9a5426" />
+        <rect x="34" y="14" width="114" height="4" rx="2" fill="#c27a45" />
+        <path d="M50 66 L84 26" stroke="#8b4a1f" stroke-width="10" stroke-linecap="round" />
+        <path d="M130 29 V70" stroke="#2b1a10" stroke-width="3" />
+        <ellipse cx="130" cy="84" rx="9" ry="13" fill="none" stroke="#2b1a10" stroke-width="3.5" />
+        <g transform="rotate(-8 118 140)">
+          <rect x="56" y="124" width="124" height="46" rx="11" fill="#fdba74" />
+          <rect x="56" y="118" width="124" height="46" rx="11" fill="#fff" />
+          <text x="118" y="150" text-anchor="middle" class="tile-text" fill="#431407">A _ _ _</text>
+        </g>
+        <g stroke="#fde047" stroke-width="5" stroke-linecap="round">
+          <path d="M162 64 L172 52" />
+          <path d="M170 78 L186 74" />
+        </g>
+      </svg>
+    }
+    @case ('rain') {
+      <svg class="art" viewBox="0 0 200 190" aria-hidden="true">
+        <g stroke="#fff" stroke-width="2" stroke-linecap="round" opacity="0.35">
+          <path d="M30 0 L18 40" />
+          <path d="M70 4 L60 34" />
+          <path d="M112 0 L100 44" />
+          <path d="M160 6 L150 36" />
+          <path d="M188 30 L178 66" />
+          <path d="M22 70 L14 96" />
+        </g>
+        <g fill="#c7dcff" opacity="0.55">
+          <ellipse cx="44" cy="178" rx="54" ry="20" />
+          <ellipse cx="120" cy="170" rx="48" ry="26" />
+          <ellipse cx="180" cy="182" rx="44" ry="18" />
+        </g>
+        @for (tile of tiles; track tile.letter) {
+          <g [attr.transform]="'translate(' + tile.x + ' ' + tile.y + ') rotate(' + tile.r + ')'">
+            <rect x="-21" y="-15" width="42" height="42" rx="9" fill="#1e3a8a" />
+            <rect x="-21" y="-21" width="42" height="42" rx="9" fill="#eef4ff" />
+            <text
+              y="8"
+              text-anchor="middle"
+              class="tile-text"
+              fill="#1e3a8a"
+              [textContent]="tile.letter"
+            ></text>
+          </g>
+        }
+      </svg>
+    }
+    @case ('true-false') {
+      <svg class="art" viewBox="0 0 200 190" aria-hidden="true">
+        <defs>
+          <linearGradient id="qg-green" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#5eea8a" />
+            <stop offset="1" stop-color="#16a34a" />
+          </linearGradient>
+          <linearGradient id="qg-red" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#ff7a7a" />
+            <stop offset="1" stop-color="#dc2626" />
+          </linearGradient>
+        </defs>
+        <g stroke="#fde047" stroke-width="5" stroke-linecap="round">
+          <path d="M150 10 L154 30" />
+          <path d="M176 22 L164 36" />
+          <path d="M188 50 L170 54" />
+        </g>
+        <g transform="rotate(-10 78 82)">
+          <rect x="32" y="46" width="92" height="92" rx="22" fill="#15803d" />
+          <rect x="32" y="36" width="92" height="92" rx="22" fill="url(#qg-green)" />
+          <path
+            d="M55 82 L73 100 L106 64"
+            fill="none"
+            stroke="#fff"
+            stroke-width="14"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </g>
+        <g transform="rotate(12 138 128)">
+          <rect x="96" y="96" width="86" height="86" rx="22" fill="#b91c1c" />
+          <rect x="96" y="86" width="86" height="86" rx="22" fill="url(#qg-red)" />
+          <path
+            d="M120 110 L158 148 M158 110 L120 148"
+            stroke="#fff"
+            stroke-width="14"
+            stroke-linecap="round"
+          />
+        </g>
+      </svg>
+    }
+  }
+</ng-template>

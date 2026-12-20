@@ -34,39 +34,18 @@
         <a appButton routerLink="/sets">Ir a mis palabras</a>
       </app-empty-state>
     } @else {
-      <a class="story-banner" routerLink="/estudiar/historia">
-        <span class="story-banner-art">
-          <app-icon name="search" [size]="26" /><app-icon name="rocket" [size]="26" /><app-icon
-            name="ghost"
-            [size]="26"
-          />
-        </span>
-        <span class="story-banner-text">
-          <span class="story-banner-tag">Nuevo · con IA</span>
-          <strong>Historia con tus palabras</strong>
-          <span
-            >Elige tus palabras y un género: la IA escribe una historia y luego juegas a
-            recuperarlas.</span
-          >
-        </span>
-        <app-icon name="chevron-right" [size]="22" />
-      </a>
+      <app-feature-banners />
 
-      <section aria-labelledby="recommended-title">
-        <h2 id="recommended-title" class="section-title">
-          <span class="step">1</span> Recomendado
-          <span class="section-hint">Usa todo tu vocabulario y la app decide qué toca</span>
-        </h2>
-        <div class="grid two">
-          @for (mode of recommended(); track mode.id) {
-            <app-mode-card [mode]="mode" [featured]="mode.id === 'smart'" />
-          }
-        </div>
-      </section>
+      <app-smart-review-card
+        [due]="overview()?.dueNow ?? 0"
+        [fresh]="overview()?.counts?.new ?? 0"
+        [total]="totalWords()"
+        [difficult]="overview()?.counts?.difficult ?? 0"
+      />
 
       <section aria-labelledby="practice-title">
         <h2 id="practice-title" class="section-title">
-          <span class="step">2</span> Practica a tu manera
+          Practica a tu manera
           <span class="section-hint">Elige las palabras y el modo</span>
         </h2>
 
@@ -109,17 +88,7 @@
       </section>
 
       <section aria-labelledby="games-title">
-        <h2 id="games-title" class="section-title">
-          <span class="step">3</span> Juegos rápidos
-          <span class="section-hint"
-            >Con las mismas palabras · para divertirte, no cambian tu progreso</span
-          >
-        </h2>
-        <div class="grid four">
-          @for (game of games(); track game.id) {
-            <app-mode-card [mode]="game" />
-          }
-        </div>
+        <app-quick-games [games]="games()" />
       </section>
     }
   }

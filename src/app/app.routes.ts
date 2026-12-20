@@ -114,6 +114,12 @@ export const routes: Routes = [
           import('./features/story/pages/story-page/story-page').then((m) => m.StoryPage),
       },
       {
+        path: 'estudiar/musica',
+        title: pageTitle('Música con letra'),
+        loadComponent: () =>
+          import('./features/music/pages/music-page/music-page').then((m) => m.MusicPage),
+      },
+      {
         path: 'sets',
         title: pageTitle('Mis palabras'),
         loadComponent: () =>

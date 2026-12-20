@@ -17,6 +17,10 @@ export type AppErrorKind =
   | 'ai-config'
   | 'ai-unknown-term'
   | 'ai-term-too-long'
+  | 'music-unavailable'
+  | 'music-not-found'
+  | 'music-instrumental'
+  | 'music-config'
   | 'not-found'
   | 'conflict'
   | 'validation'
@@ -46,6 +50,11 @@ const MESSAGES: Record<AppErrorKind, string> = {
   'ai-config': 'El autocompletado con IA no está configurado correctamente.',
   'ai-unknown-term': 'La IA no reconoce esta palabra. Revisa la ortografía.',
   'ai-term-too-long': 'La IA completa palabras o expresiones de hasta 100 caracteres.',
+  'music-unavailable':
+    'El servicio de letras no respondió. Espera un momento e inténtalo de nuevo.',
+  'music-not-found': 'No encontramos la letra de esta canción. Prueba con otra versión.',
+  'music-instrumental': 'Esta versión es instrumental: no tiene letra para seguir.',
+  'music-config': 'El reproductor de música todavía no está configurado en el servidor.',
   'not-found': 'No encontramos lo que buscas. Puede que se haya eliminado.',
   conflict: 'Ya existe un elemento con esos datos.',
   validation: 'Algunos datos no son válidos. Revísalos e inténtalo de nuevo.',

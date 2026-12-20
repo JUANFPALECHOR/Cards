@@ -1,4 +1,6 @@
-@if (phase() === 'setup' || phase() === 'writing') {
+@if (phase() === 'setup' && status() === 'ready' && words().length >= minWords) {
+  <!-- La preparación trae su propio botón de volver. -->
+} @else if (phase() === 'setup' || phase() === 'writing') {
   <a class="back-link" routerLink="/estudiar">
     <app-icon name="arrow-left" [size]="18" /> Estudiar
   </a>
@@ -34,26 +36,10 @@
     } @else {
       @switch (phase()) {
         @case ('setup') {
-          <header class="hero">
-            <span class="hero-art"><app-icon name="book" [size]="48" /></span>
-            <p class="eyebrow">Modo historia</p>
-            <h1>Tus palabras, <span>tu historia</span></h1>
-            <p class="description">
-              La IA escribe una mini-historia con las palabras que elijas. La lees, la escuchas y
-              después juegas a devolver cada palabra a su lugar.
-            </p>
-          </header>
-
-          @if (aiError(); as message) {
-            <p class="inline-note" data-tone="warning" role="alert">
-              <app-icon name="alert" [size]="18" />
-              <span>No se pudo escribir la historia. {{ message }}</span>
-            </p>
-          }
-
           <app-story-setup
             [words]="words()"
             [preselected]="preselected()"
+            [error]="aiError()"
             (create)="create($event)"
           />
 

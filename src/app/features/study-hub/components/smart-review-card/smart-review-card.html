@@ -1,0 +1,55 @@
+<div class="meter" aria-hidden="true">
+  <svg class="ticks" viewBox="0 0 40 40">
+    <path d="M6 20 L14 22" />
+    <path d="M12 6 L18 14" />
+    <path d="M26 2 L26 11" />
+  </svg>
+  <svg class="ring" viewBox="0 0 120 120">
+    <circle class="track" cx="60" cy="60" [attr.r]="ringRadius" />
+    <circle
+      class="fill"
+      cx="60"
+      cy="60"
+      [attr.r]="ringRadius"
+      [attr.stroke-dasharray]="dash()"
+      transform="rotate(-90 60 60)"
+    />
+  </svg>
+  <span class="ring-text">
+    @if (ring().value) {
+      <strong>{{ ring().value }}</strong>
+    } @else {
+      <app-icon name="check" [size]="30" />
+    }
+    <span>{{ ring().label }}</span>
+  </span>
+</div>
+
+<div class="main">
+  <p class="eyebrow"><app-icon name="sparkles" [size]="16" /> Recomendado para ti</p>
+  <h2>Repaso inteligente</h2>
+  <p class="text">
+    Te muestra cada palabra cuando conviene: primero las que toca repasar y las difíciles, con
+    algunas nuevas.
+  </p>
+  <p class="sr-only">{{ ring().value }} {{ ring().label }}.</p>
+  <a class="start" routerLink="/review" aria-label="Empezar el repaso inteligente">
+    Empezar <app-icon class="arrow" name="arrow-left" [size]="18" />
+  </a>
+</div>
+
+@if (difficult() > 0) {
+  <a class="side" routerLink="/review" [queryParams]="{ mode: 'difficult' }">
+    <span class="side-icon"><app-icon name="target" [size]="24" /></span>
+    <span class="side-title">Mis dificultades <app-icon name="chevron-right" [size]="20" /></span>
+    <span class="side-text">Refuerza las palabras que más te cuestan.</span>
+    <span class="pill">{{ difficultLabel() }}</span>
+  </a>
+} @else {
+  <div class="side is-empty">
+    <span class="side-icon"><app-icon name="target" [size]="24" /></span>
+    <span class="side-title">Mis dificultades</span>
+    <span class="side-text">Aquí aparecerán las palabras que más te cuesten.</span>
+    <span class="pill ok">Ninguna difícil</span>
+  </div>
+}

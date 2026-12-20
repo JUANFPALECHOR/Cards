@@ -1,0 +1,122 @@
+@if (synced()) {
+  <section class="block" aria-labelledby="offset-title">
+    <h3 id="offset-title">¿La letra no va al ritmo?</h3>
+
+    <div class="offset" role="group" aria-label="Desfase de la letra">
+      <button appButton variant="secondary" size="sm" type="button" (click)="nudge(-250)">
+        Antes
+      </button>
+      <output class="offset-value" aria-live="polite">{{ offsetText() }}</output>
+      <button appButton variant="secondary" size="sm" type="button" (click)="nudge(250)">
+        Después
+      </button>
+      @if (offsetMs() !== 0) {
+        <button appButton variant="ghost" size="sm" type="button" (click)="offsetChange.emit(0)">
+          Restablecer
+        </button>
+      }
+    </div>
+    <p class="hint">
+      <strong>Antes</strong> si la letra llega tarde; <strong>Después</strong> si se adelanta a la
+      voz. Se guarda para esta canción.
+    </p>
+
+    <button
+      appButton
+      [variant]="calibrating() ? 'primary' : 'secondary'"
+      size="sm"
+      type="button"
+      [attr.aria-pressed]="calibrating()"
+      (click)="calibratingChange.emit(!calibrating())"
+    >
+      <app-icon name="target" [size]="16" />
+      {{ calibrating() ? 'Listo, dejar de calibrar' : 'Calibrar tocando la letra' }}
+    </button>
+    @if (calibrating()) {
+      <p class="hint callout">
+        Con la canción sonando, toca una línea <strong>justo cuando empiece a cantarse</strong>. La
+        letra se ajusta a ese momento. Puedes repetirlo las veces que quieras.
+      </p>
+    }
+
+    @if (durationDelta() !== null && offsetMs() === 0) {
+      <p class="hint callout">
+        El video dura {{ deltaText() }} {{ durationDelta()! > 0 ? 'más' : 'menos' }} que la versión
+        de la letra.
+        @if (durationDelta()! > 0) {
+          Si tiene una introducción, prueba retrasar la letra.
+          <button appButton variant="ghost" size="sm" type="button" (click)="applyDelta()">
+            Retrasar {{ deltaText() }}
+          </button>
+        } @else {
+          Puede que sea otra versión: prueba otro video.
+        }
+      </p>
+    }
+  </section>
+}
+
+<section class="block" aria-labelledby="video-title">
+  <h3 id="video-title">Video</h3>
+  @if (candidates().length) {
+    <ul class="videos">
+      @for (video of candidates(); track video.id) {
+        <li>
+          <button
+            type="button"
+            class="video"
+            [class.is-selected]="video.id === videoId()"
+            [attr.aria-pressed]="video.id === videoId()"
+            (click)="videoChange.emit(video.id)"
+          >
+            <span class="video-title">{{ video.title || 'Video sin título' }}</span>
+            <span class="video-meta">
+              {{ video.channel }}
+              @if (video.durationMs) {
+                · {{ duration(video.durationMs) }}
+              }
+            </span>
+            @if (video.id === videoId()) {
+              <app-icon name="check" [size]="16" />
+            }
+          </button>
+        </li>
+      }
+    </ul>
+  } @else {
+    <p class="hint">No encontramos videos para esta canción. Pega un enlace de YouTube.</p>
+  }
+
+  <form class="link" (submit)="useLink($event)">
+    <label for="video-link" class="sr-only">Enlace de YouTube</label>
+    <app-icon name="link" [size]="16" />
+    <input
+      id="video-link"
+      type="url"
+      inputmode="url"
+      placeholder="Pegar enlace de YouTube"
+      autocomplete="off"
+      [value]="link()"
+      (input)="onLinkInput($event)"
+      [attr.aria-invalid]="linkError() ? 'true' : null"
+      [attr.aria-describedby]="linkError() ? 'video-link-error' : null"
+    />
+    <button appButton variant="secondary" size="sm" type="submit" [disabled]="!link().trim()">
+      Usar
+    </button>
+  </form>
+  @if (linkError()) {
+    <p id="video-link-error" class="error" role="alert">{{ linkError() }}</p>
+  }
+  <button
+    appButton
+    variant="ghost"
+    size="sm"
+    type="button"
+    [loading]="refreshing()"
+    [disabled]="refreshing()"
+    (click)="refreshVideos.emit()"
+  >
+    <app-icon name="search" [size]="16" /> Buscar otros videos
+  </button>
+</section>

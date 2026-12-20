@@ -1,0 +1,183 @@
+@switch (game().phase()) {
+  @case ('choose') {
+    <div class="head">
+      <h2><app-icon name="puzzle" [size]="20" /> Completa la letra</h2>
+      <button class="link" type="button" (click)="exit.emit()">Salir</button>
+    </div>
+    <p class="intro">
+      Escucha y escribe las palabras que faltan. Si una línea termina sin completarla, la canción te
+      espera. Las palabras que ya guardaste salen primero.
+    </p>
+    <ul class="levels">
+      @for (item of levels; track item.level) {
+        @let record = records().get(item.level);
+        @let open = unlocked(item.level);
+        <li>
+          <button
+            type="button"
+            class="level"
+            [class.is-locked]="!open"
+            [disabled]="!open || !counts()[item.level - 1]"
+            (click)="start.emit(item.level)"
+          >
+            <span class="level-number">{{ item.level }}</span>
+            <span class="level-text">
+              <strong>{{ item.name }}</strong>
+              <span>{{ item.description }}</span>
+              <span class="level-meta">
+                @if (!open) {
+                  <app-icon name="lock" [size]="14" /> Consigue 1 estrella en el nivel anterior
+                } @else {
+                  {{ counts()[item.level - 1] }} palabras
+                  @if (record) {
+                    · récord {{ record.bestPoints }}/{{ record.maxPoints }}
+                  }
+                }
+              </span>
+            </span>
+            <span
+              class="level-stars"
+              [attr.aria-label]="(record?.bestStars ?? 0) + ' de 3 estrellas'"
+            >
+              @for (star of stars; track star) {
+                <app-icon
+                  name="star"
+                  [size]="16"
+                  [filled]="(record?.bestStars ?? 0) >= star"
+                  [class.on]="(record?.bestStars ?? 0) >= star"
+                />
+              }
+            </span>
+          </button>
+        </li>
+      }
+    </ul>
+  }
+
+  @case ('playing') {
+    @let active = game().active();
+    <div class="head">
+      <h2>
+        <app-icon name="puzzle" [size]="20" /> {{ info().name }}
+        <span class="progress">{{ game().resolved() }}/{{ game().blanks().length }}</span>
+      </h2>
+      <span class="points">{{ game().summary().points }} pts</span>
+    </div>
+
+    <div class="type-row" [class.is-waiting]="waiting()">
+      <label class="sr-only" for="cloze-field">Escribe la palabra que falta</label>
+      @if (active) {
+        @let state = game().activeState();
+        @if (state && !state.typed && info().firstLetter) {
+          <span class="first-letter" aria-hidden="true">{{ active.answer[0] }}…</span>
+        }
+      }
+      <input
+        #field
+        id="cloze-field"
+        class="field"
+        type="text"
+        lang="en"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="done"
+        [value]="game().activeState()?.typed ?? ''"
+        [attr.maxlength]="(active?.answer?.length ?? 20) + 6"
+        [placeholder]="active ? 'Palabra de ' + active.expected.length + ' letras' : 'Escribe aquí'"
+        (input)="onInput($event)"
+        (keydown)="onKey($event)"
+      />
+    </div>
+    <p class="status" aria-live="polite">
+      @if (waiting()) {
+        La canción te espera: escribe la palabra resaltada.
+      } @else {
+        Escribe mientras suena. Enter da una pista.
+      }
+    </p>
+
+    <div class="actions">
+      <button appButton variant="secondary" size="sm" type="button" (click)="hint()">
+        <app-icon name="bulb" [size]="16" /> Pista
+      </button>
+      <button appButton variant="ghost" size="sm" type="button" (click)="skip()">
+        <app-icon name="chevron-right" [size]="16" /> No la sé
+      </button>
+      <button appButton variant="ghost" size="sm" type="button" (click)="replayLine.emit()">
+        <app-icon name="repeat" [size]="16" /> Repetir línea
+      </button>
+      <button appButton variant="ghost" size="sm" type="button" (click)="exit.emit()">
+        Terminar
+      </button>
+    </div>
+  }
+
+  @case ('done') {
+    @let summary = game().summary();
+    <div class="result">
+      <div class="result-stars" [attr.aria-label]="summary.stars + ' de 3 estrellas'">
+        @for (star of stars; track star) {
+          <app-icon
+            name="star"
+            [size]="34"
+            [filled]="summary.stars >= star"
+            [class.on]="summary.stars >= star"
+          />
+        }
+      </div>
+      <h2>
+        @if (summary.stars === 3) {
+          ¡Perfecto!
+        } @else if (summary.stars >= 1) {
+          ¡Bien hecho!
+        } @else {
+          Sigue practicando
+        }
+      </h2>
+      <p class="result-points">
+        {{ summary.points }} de {{ summary.maxPoints }} puntos · {{ info().name }}
+        @if (improved()) {
+          <span class="record"><app-icon name="trophy" [size]="14" /> Nuevo récord</span>
+        }
+      </p>
+      <p class="result-detail">
+        {{ summary.correct }} a la primera · {{ summary.hinted }} con pista ·
+        {{ summary.missed }} sin adivinar
+      </p>
+
+      <div class="actions center">
+        @if (nextLevel(); as next) {
+          <button appButton type="button" (click)="start.emit(next)">
+            Siguiente nivel <app-icon name="chevron-right" [size]="16" />
+          </button>
+        }
+        <button
+          appButton
+          [variant]="nextLevel() ? 'secondary' : 'primary'"
+          type="button"
+          (click)="start.emit(game().level())"
+        >
+          <app-icon name="repeat" [size]="16" /> Repetir
+        </button>
+        <button appButton variant="ghost" type="button" (click)="game().reset()">
+          Elegir nivel
+        </button>
+      </div>
+
+      @if (game().toReview().length) {
+        <h3>Para repasar</h3>
+        <ul class="review">
+          @for (blank of game().toReview(); track blank.key) {
+            <li>
+              <span lang="en">{{ blank.answer }}</span>
+              <button type="button" class="link" (click)="saveWord.emit(blank)">
+                <app-icon name="plus" [size]="14" /> Guardar
+              </button>
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  }
+}

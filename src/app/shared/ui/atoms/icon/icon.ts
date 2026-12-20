@@ -56,7 +56,15 @@ export type IconName =
   | 'puzzle'
   | 'shuffle'
   | 'feather'
-  | 'twist';
+  | 'twist'
+  | 'music'
+  | 'pause'
+  | 'link'
+  | 'cloud'
+  | 'gallows'
+  | 'user'
+  | 'dice'
+  | 'book-open';
 
 /**
  * Iconos SVG inline (trazo de 24px, sin dependencias). Decorativos por defecto:
@@ -111,6 +119,19 @@ export type IconName =
         @case ('user-plus') {
           <circle cx="9" cy="7" r="4" />
           <path d="M2 21v-2a6 6 0 0 1 6-6h2a6 6 0 0 1 6 6v2H2ZM19 7v6M16 10h6" />
+        }
+        @case ('user') {
+          <circle cx="12" cy="7.5" r="4" />
+          <path d="M4.5 21v-1.5a6 6 0 0 1 6-6h3a6 6 0 0 1 6 6V21z" />
+        }
+        @case ('book-open') {
+          <path
+            d="M12 6.5C10 4.8 6.5 4.5 2.5 5v13.5c4-.5 7.500 0 9.500 1.500 2-1.500 5.500-2 9.500-1.500V5c-4-.5-7.500-.2-9.500 1.500zM12 6.500V20"
+          />
+        }
+        @case ('dice') {
+          <path d="M12 2.5 20.5 7v10L12 21.5 3.5 17V7zM3.5 7l8.5 4.5L20.5 7M12 11.5v10" />
+          <path d="M12 7h.01M7 12.5h.01M8.8 16.5h.01M17 12.5h.01M15.2 16.5h.01" />
         }
         @case ('home') {
           <path d="M3 10.5 12 3l9 7.5" />
@@ -323,6 +344,27 @@ export type IconName =
         @case ('feather') {
           <path d="M20 4c-6 0-12 4-13.5 13.5L5 20M6.5 17.5H14C18 15 20 10 20 4Z" />
           <path d="M9 14h7" />
+        }
+        @case ('music') {
+          <path d="M9 18V5l11-2v13" />
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="17" cy="16" r="3" />
+        }
+        @case ('cloud') {
+          <path d="M7 18a4 4 0 0 1-.6-7.96A6 6 0 0 1 18 9a4.5 4.5 0 0 1-.5 9H7z" />
+        }
+        @case ('gallows') {
+          <path d="M4 21h10M7 21V3h9v3M7 7l4-4" />
+          <circle cx="16" cy="9" r="2.2" />
+          <path d="M16 11.2V15" />
+        }
+        @case ('pause') {
+          <rect x="6" y="5" width="4" height="14" rx="1" />
+          <rect x="14" y="5" width="4" height="14" rx="1" />
+        }
+        @case ('link') {
+          <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1" />
+          <path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
         }
         @case ('twist') {
           <path d="M12 12a2 2 0 1 1 2 2 4 4 0 1 1-4-4 6 6 0 1 1-6 6" />

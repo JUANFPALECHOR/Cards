@@ -1,0 +1,72 @@
+<div
+  #scroller
+  class="scroller"
+  tabindex="0"
+  role="region"
+  aria-label="Letra de la canción"
+  (wheel)="onUserScroll()"
+  (touchmove)="onUserScroll()"
+  (keydown)="onKey($event)"
+>
+  @if (timeline().length) {
+    <ol class="lines">
+      @if (intro()) {
+        <li class="intro" aria-hidden="true">
+          <span class="dots" [style.--p]="gapProgress()"><i></i><i></i><i></i></span>
+        </li>
+      }
+      @for (line of timeline(); track line.index) {
+        @let state =
+          line.index === current() ? 'current' : line.index < current() ? 'past' : 'future';
+        <li
+          class="line"
+          [attr.data-line]="line.index"
+          [attr.data-state]="state"
+          [class.is-gap]="line.gap"
+          [class.is-loop]="loopLine() === line.index"
+          [attr.aria-current]="state === 'current' ? 'true' : null"
+        >
+          <button
+            type="button"
+            class="line-button"
+            [attr.aria-label]="
+              (calibrating() ? 'Marcar ahora el inicio de: ' : 'Ir a: ') +
+              (line.gap ? 'pausa instrumental' : line.text)
+            "
+            (click)="pick.emit(line)"
+          >
+            @if (line.gap) {
+              @if (state === 'current') {
+                <span class="dots" [style.--p]="gapProgress()"><i></i><i></i><i></i></span>
+              } @else {
+                <app-icon class="gap-icon" name="music" [size]="18" />
+              }
+            } @else if (state === 'current') {
+              @for (word of line.words; track $index) {
+                <span
+                  class="word"
+                  [class.is-done]="progress()[$index] === 1"
+                  [class.is-active]="progress()[$index] > 0 && progress()[$index] < 1"
+                  [style.--p]="progress()[$index]"
+                  >{{ word.text }}</span
+                >
+              }
+            } @else {
+              {{ line.text }}
+            }
+          </button>
+        </li>
+      }
+    </ol>
+  } @else {
+    <div class="plain">
+      @for (line of plain(); track $index) {
+        @if (line.text) {
+          <p>{{ line.text }}</p>
+        } @else {
+          <p class="break" aria-hidden="true"></p>
+        }
+      }
+    </div>
+  }
+</div>

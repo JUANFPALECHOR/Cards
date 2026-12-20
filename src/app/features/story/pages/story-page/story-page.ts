@@ -55,6 +55,7 @@ type Phase = 'setup' | 'writing' | 'read' | 'cloze' | 'quiz' | 'result';
   ],
   templateUrl: './story-page.html',
   styleUrl: './story-page.scss',
+  host: { '[class.is-wide]': "phase() === 'setup'" },
 })
 export class StoryPage {
   /** ?plan=1: empieza con las palabras del plan de hoy. */
