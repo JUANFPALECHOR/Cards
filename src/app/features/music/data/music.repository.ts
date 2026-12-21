@@ -197,25 +197,6 @@ export class MusicRepository {
     return { record: toClozeRecord(saved), improved };
   }
 
-  /**
-   * Qué videos permiten insertarse fuera de YouTube. oEmbed responde 401 cuando el dueño lo
-   * desactivó; si no hay respuesta (red, bloqueador) se da por bueno para no descartar de más.
-   */
-  async embeddable(ids: readonly string[]): Promise<ReadonlyMap<string, boolean>> {
-    const checks = ids.map(async (id): Promise<[string, boolean]> => {
-      try {
-        const url = encodeURIComponent(`https://www.youtube.com/watch?v=${id}`);
-        const response = await fetch(`https://www.youtube.com/oembed?format=json&url=${url}`, {
-          signal: AbortSignal.timeout(3500),
-        });
-        return [id, ![401, 403, 404].includes(response.status)];
-      } catch {
-        return [id, true];
-      }
-    });
-    return new Map(await Promise.all(checks));
-  }
-
   private async invoke<T>(body: Record<string, unknown>): Promise<T> {
     await this.session.ensure();
     const { data, error } = await this.supabase.functions.invoke<T>('song-sync', { body });

@@ -133,8 +133,15 @@ export class MusicPage {
   protected readonly loopLine = signal<number | null>(null);
   protected readonly showSettings = signal(false);
   protected readonly refreshing = signal(false);
-  protected readonly videoFailed = signal(false);
-  private failedVideos = new Set<string>();
+  /** Videos que YouTube no dejó reproducir aquí: no se ofrecen ni se vuelven a probar. */
+  private readonly failedVideos = signal<ReadonlySet<string>>(new Set());
+  protected readonly playableCandidates = computed(() =>
+    this.candidates().filter((video) => !this.failedVideos().has(video.id)),
+  );
+  /** Ya se buscaron videos nuevos porque fallaron todos (una vez por canción). */
+  private searchedAgain = false;
+  /** Video que el usuario eligió a mano: si falla, se le avisa. */
+  private pickedVideo: string | null = null;
   private loadToken = 0;
   private saveTimer: ReturnType<typeof setTimeout> | null = null;
 
@@ -389,8 +396,9 @@ export class MusicPage {
     this.songStatus.set('loading');
     this.songError.set(null);
     this.song.set(null);
-    this.failedVideos = new Set();
-    this.videoFailed.set(false);
+    this.failedVideos.set(new Set());
+    this.searchedAgain = false;
+    this.pickedVideo = null;
     this.loopLine.set(null);
     this.calibrating.set(false);
     this.follow.set(true);
@@ -402,27 +410,12 @@ export class MusicPage {
     try {
       const song = await this.repository.load(lrclibId);
       if (token !== this.loadToken) return;
-      const [preferences, embeddable] = await Promise.all([
-        this.repository.open(song.id).catch(() => null),
-        this.repository.embeddable(song.videoCandidates.map((video) => video.id)),
-      ]);
+      const preferences = await this.repository.open(song.id).catch(() => null);
       if (token !== this.loadToken) return;
-      // Los videos que no se pueden insertar pasan al final y no se prueban primero.
-      const candidates = [...song.videoCandidates].sort(
-        (a, b) => Number(embeddable.get(b.id) ?? true) - Number(embeddable.get(a.id) ?? true),
-      );
-      for (const video of candidates)
-        if (embeddable.get(video.id) === false) this.failedVideos.add(video.id);
-      const chosen = preferences?.videoId ?? null;
-      const usable = candidates.find((video) => !this.failedVideos.has(video.id));
       this.song.set(song);
-      this.candidates.set(candidates);
+      this.candidates.set(song.videoCandidates);
       this.offsetMs.set(preferences?.offsetMs ?? 0);
-      this.videoId.set(
-        chosen && !this.failedVideos.has(chosen)
-          ? chosen
-          : (usable?.id ?? chosen ?? candidates[0]?.id ?? null),
-      );
+      this.videoId.set(preferences?.videoId ?? song.videoCandidates[0]?.id ?? null);
       this.songStatus.set('ready');
       this.player.setRate(1);
       void this.loadKnownTerms();
@@ -478,8 +471,8 @@ export class MusicPage {
   }
 
   protected chooseVideo(id: string): void {
-    this.failedVideos.delete(id);
-    this.videoFailed.set(false);
+    this.failedVideos.update((failed) => new Set([...failed].filter((item) => item !== id)));
+    this.pickedVideo = id;
     this.videoId.set(id);
     const song = this.song();
     if (!song) return;
@@ -500,9 +493,10 @@ export class MusicPage {
     this.refreshing.set(true);
     try {
       const candidates = await this.repository.refreshVideos(song.id);
+      if (this.song()?.id !== song.id) return;
       this.candidates.set(candidates);
-      this.failedVideos = new Set();
-      if (candidates.length) this.toast.info('Encontramos otros videos. Elige uno de la lista.');
+      if (this.playableCandidates().length)
+        this.toast.info('Encontramos otros videos. Elige uno de la lista.');
       else this.toast.info('No encontramos más videos. Pega un enlace de YouTube.');
     } catch (error) {
       this.toast.error(toAppError(error).message);
@@ -511,21 +505,54 @@ export class MusicPage {
     }
   }
 
-  /** El dueño no permite insertar el video (o no existe): se prueba el siguiente candidato. */
+  /**
+   * YouTube no deja reproducir el video aquí (o no existe). Lo avisa al cargarlo, antes de darle a
+   * reproducir, así que se pasa al siguiente sin molestar. Si fallan todos se buscan otros una vez.
+   */
   private onVideoError(code: number): void {
     const current = this.videoId();
-    if (current) this.failedVideos.add(current);
-    const next = this.candidates().find((video) => !this.failedVideos.has(video.id));
-    if (next) {
-      this.videoId.set(next.id);
+    if (!current) return;
+    this.failedVideos.update((failed) => new Set([...failed, current]));
+    if (current === this.pickedVideo) {
+      this.pickedVideo = null;
       this.toast.info('Ese video no permite reproducirse aquí. Probamos con otro.');
-      return;
     }
-    this.videoFailed.set(true);
+    if (this.tryNextVideo()) return;
+    if (this.searchedAgain) this.noPlayableVideo(code);
+    else void this.searchAgain(code);
+  }
+
+  private tryNextVideo(): boolean {
+    const next = this.playableCandidates()[0];
+    if (next) this.videoId.set(next.id);
+    return !!next;
+  }
+
+  private async searchAgain(code: number): Promise<void> {
+    const song = this.song();
+    if (!song) return;
+    this.searchedAgain = true;
+    this.refreshing.set(true);
+    const failed = this.videoId();
+    try {
+      const candidates = await this.repository.refreshVideos(song.id);
+      // Cambió de canción o eligió un video mientras se buscaba.
+      if (this.song()?.id !== song.id) return;
+      if (candidates.length) this.candidates.set(candidates);
+      if (this.videoId() !== failed) return;
+    } catch {
+      if (this.song()?.id !== song.id || this.videoId() !== failed) return;
+    } finally {
+      this.refreshing.set(false);
+    }
+    if (!this.tryNextVideo()) this.noPlayableVideo(code);
+  }
+
+  private noPlayableVideo(code: number): void {
     this.showSettings.set(true);
     this.toast.error(
       code === 101 || code === 150
-        ? 'Ninguno de los videos encontrados permite reproducirse fuera de YouTube. Busca otros o pega un enlace.'
+        ? 'Ninguno de los videos encontrados permite reproducirse fuera de YouTube. Pega otro enlace.'
         : 'No se pudo reproducir el video. Busca otros o pega un enlace.',
     );
   }

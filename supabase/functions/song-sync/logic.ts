@@ -54,7 +54,7 @@ export const ERROR_STATUS: Record<ErrorCode, number> = {
 export const BODY_MAX = 1000;
 export const QUERY_MAX = 120;
 export const SEARCH_LIMIT = 12;
-export const VIDEO_CANDIDATES = 8;
+export const VIDEO_CANDIDATES = 10;
 
 // ---------------------------------------------------------------------------------------------
 // Solicitud
@@ -455,8 +455,27 @@ export interface VideoCandidate {
 
 const VIDEO_ID = /^[A-Za-z0-9_-]{11}$/;
 
-export function youtubeQuery(artist: string, title: string): string {
-  return `${artist} ${title} audio`.replace(/\s+/g, ' ').trim().slice(0, 200);
+/**
+ * Búsquedas de una canción. La primera encuentra el video oficial (el que más se deja insertar);
+ * la segunda, el audio, que suele durar lo mismo que la letra.
+ */
+export function youtubeQueries(artist: string, title: string): [string, string] {
+  const base = `${artist} ${title}`.replace(/\s+/g, ' ').trim().slice(0, 190);
+  return [base, `${base} audio`];
+}
+
+/** Canal del propio artista: «Adele», «EminemMusic», «Queen Official», «EdSheeranVEVO». */
+export function isArtistChannel(channel: string, artist: string): boolean {
+  const compact = (text: string) => normalizeKey(text).replace(/^the /, '').replaceAll(' ', '');
+  const owner = compact(channel);
+  // «Artista feat. Otro», «Artista, Otro»: también vale el canal del primero.
+  const main = artist.split(/\s*(?:,|;|&|\bfeat\b|\bft\b|\bfeaturing\b)/i)[0];
+  return [compact(artist), compact(main)].some(
+    (name) =>
+      name.length > 0 &&
+      owner.startsWith(name) &&
+      /^(vevo|official|oficial|music|tv|channel|explicit)*$/.test(owner.slice(name.length)),
+  );
 }
 
 /** «PT4M27S» → 267000. */
@@ -550,9 +569,10 @@ const AVOID =
   /\b(live|en vivo|cover|karaoke|instrumental|remix|sped ?up|slowed|reverb|8d|nightcore|reaction|tutorial|lesson|acoustic|piano|guitar|drum|bass boosted|1 hour|loop|mashup|edit)\b/i;
 
 /**
- * Ordena los videos: lo que más importa es que dure lo mismo que la versión de la letra (así los
- * tiempos coinciden); después, que sea del artista y que sea audio en lugar de videoclip (los
- * videoclips suelen tener introducciones que desplazan la letra).
+ * Ordena los videos: primero los del canal del artista, porque las copias de terceros suelen estar
+ * reclamadas y YouTube no deja reproducirlas fuera de su sitio (error 150). Entre ellos gana el que
+ * dura lo mismo que la letra (así los tiempos coinciden) y el audio antes que el videoclip (suele
+ * tener una introducción que desplaza la letra).
  */
 export function rankVideos(
   candidates: VideoCandidate[],
@@ -561,41 +581,51 @@ export function rankVideos(
   durationMs: number | null,
 ): VideoCandidate[] {
   const songTitle = normalizeKey(title);
-  const songArtist = normalizeKey(artist);
   const songText = `${artist} ${title}`;
   const seen = new Set<string>();
-  return candidates
-    .filter((candidate) => !seen.has(candidate.id) && seen.add(candidate.id))
-    .map((candidate, index) => {
-      const videoTitle = normalizeKey(candidate.title);
-      const channel = normalizeKey(candidate.channel);
-      let score = -index; // a igualdad, el orden de YouTube
-      if (durationMs && candidate.durationMs) {
-        const delta = Math.abs(candidate.durationMs - durationMs);
-        score +=
-          delta <= 2000
-            ? 40
-            : delta <= 5000
-              ? 25
-              : delta <= 12_000
-                ? 8
-                : -Math.min(60, delta / 1000);
-      }
-      if (songTitle && videoTitle.includes(songTitle)) score += 15;
-      if (songArtist && channel.includes(songArtist)) score += 20;
-      // Los canales «Topic» (audio generado por YouTube) casi nunca bloquean la reproducción externa.
-      if (channel.endsWith(' topic')) score += 35;
-      // Los canales de sellos (VEVO, UMG…) son los que más bloquean fuera de YouTube.
-      if (/\b(vevo|umg|universal music|sony music|warner)\b/.test(channel)) score -= 8;
-      if (/\b(official audio|audio oficial|audio)\b/.test(videoTitle)) score += 10;
-      if (/\b(lyrics?|letra)\b/.test(videoTitle)) score += 5;
-      if (/\b(official (music )?video|videoclip|music video)\b/.test(videoTitle)) score -= 5;
-      if (AVOID.test(candidate.title) && !AVOID.test(songText)) score -= 50;
-      return { candidate, score };
-    })
-    .sort((a, b) => b.score - a.score)
-    .slice(0, VIDEO_CANDIDATES)
-    .map(({ candidate }) => candidate);
+  return (
+    candidates
+      .filter((candidate) => !seen.has(candidate.id) && seen.add(candidate.id))
+      .map((candidate, index) => {
+        const videoTitle = normalizeKey(candidate.title);
+        const hasTitle = !!songTitle && videoTitle.includes(songTitle);
+        const avoid = AVOID.test(candidate.title) && !AVOID.test(songText);
+        // Sin el título, un video del artista es otra canción; en vivo o remix, otra versión.
+        const official = hasTitle && !avoid && isArtistChannel(candidate.channel, artist);
+        const topic =
+          hasTitle &&
+          !avoid &&
+          isArtistChannel(candidate.channel.replace(/\s*-\s*topic$/i, ''), artist);
+        let score = -index; // a igualdad, el orden de YouTube
+        if (durationMs && candidate.durationMs) {
+          const delta = Math.abs(candidate.durationMs - durationMs);
+          score +=
+            delta <= 2000
+              ? 40
+              : delta <= 5000
+                ? 25
+                : delta <= 12_000
+                  ? 8
+                  : -Math.min(official ? 20 : 60, delta / 1000);
+        }
+        if (hasTitle) score += 15;
+        if (official) score += 90;
+        else if (topic) score += 45; // audio subido por YouTube: dura igual, pero a veces se bloquea
+        if (/\b(official audio|audio oficial|audio)\b/.test(videoTitle)) score += 10;
+        if (/\b(lyrics?|letra)\b/.test(videoTitle)) score += 5;
+        if (/\b(official (music )?video|videoclip|music video)\b/.test(videoTitle)) score -= 5;
+        if (avoid) score -= 50;
+        return { candidate, score };
+      })
+      .sort((a, b) => b.score - a.score)
+      .slice(0, VIDEO_CANDIDATES)
+      // Textos cortos: la lista completa cabe en el límite de `songs.video_candidates`.
+      .map(({ candidate }) => ({
+        ...candidate,
+        title: candidate.title.slice(0, 120),
+        channel: candidate.channel.slice(0, 60),
+      }))
+  );
 }
 
 function decodeEntities(text: string): string {

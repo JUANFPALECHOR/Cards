@@ -20,7 +20,7 @@ import {
   searchResults,
   wordLyricsFromLrcmux,
   wordLyricsFromLyricsfile,
-  youtubeQuery,
+  youtubeQueries,
 } from './logic.ts';
 
 export const LRCLIB_API = 'https://lrclib.net/api';
@@ -159,7 +159,8 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
           part: 'snippet',
           type: 'video',
           videoEmbeddable: 'true',
-          maxResults: '8',
+          // El costo en cuota es el mismo con 1 que con 50 resultados.
+          maxResults: '25',
           q: query,
           key: deps.youtubeKey,
         })}`,
@@ -219,9 +220,11 @@ export function createHandler(deps: HandlerDeps): (req: Request) => Promise<Resp
     title: string,
     durationMs: number | null,
   ): Promise<VideoCandidate[]> {
-    const query = youtubeQuery(artist, title);
-    const fromApi = await videosFromDataApi(query);
-    const raw = fromApi?.length ? fromApi : await videosFromWeb(query);
+    const [official, audio] = youtubeQueries(artist, title);
+    const fromApi = await videosFromDataApi(official);
+    const raw = fromApi?.length
+      ? fromApi
+      : (await Promise.all([videosFromWeb(official), videosFromWeb(audio)])).flat();
     deps.log({ outcome: 'videos', via: fromApi?.length ? 'api' : 'web', found: raw.length });
     return rankVideos(raw, artist, title, durationMs);
   }

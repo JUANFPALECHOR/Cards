@@ -5,6 +5,7 @@ import {
   candidatesFromDataApi,
   candidatesFromResultsPage,
   clockDurationMs,
+  isArtistChannel,
   isoDurationMs,
   lyricsFromLrc,
   lyricsFromPlain,
@@ -278,10 +279,45 @@ test('ranking: duración parecida y audio del artista ganan; versiones en vivo p
     'Paper Boats',
     200_000,
   );
-  // El videoclip dura 41 s más (intro): sus tiempos no coincidirían, así que queda al final.
+  // La copia de un fan suele estar bloqueada fuera de YouTube: va después del videoclip oficial.
   assert.deepEqual(
     ranked.map((v) => v.id.replace(/x+$/, '')),
-    ['topic', 'fan', 'live', 'clip'],
+    ['topic', 'clip', 'fan', 'live'],
+  );
+});
+
+test('canal del artista: reconoce VEVO y variantes, no copias de fans', () => {
+  assert.ok(isArtistChannel('Adele', 'Adele'));
+  assert.ok(isArtistChannel('EdSheeranVEVO', 'Ed Sheeran'));
+  assert.ok(isArtistChannel('Queen Official', 'Queen'));
+  assert.ok(isArtistChannel('EminemMusic', 'Eminem'));
+  assert.ok(isArtistChannel('BeatlesVEVO', 'The Beatles'));
+  assert.ok(isArtistChannel('Rihanna', 'Rihanna feat. Calvin Harris'));
+  assert.ok(isArtistChannel('Mumford & Sons', 'Mumford & Sons'));
+  assert.ok(!isArtistChannel('Taylor Swift Audios', 'Taylor Swift'));
+  assert.ok(!isArtistChannel('7clouds', 'Adele'));
+  assert.ok(!isArtistChannel('Adele', ''));
+});
+
+test('ranking: el video oficial va antes que las copias, aunque dure más; otra canción no', () => {
+  const ranked = rankVideos(
+    [
+      { id: 'aaaaaaaaaaa', title: 'Paper Boats (Audio)', channel: 'Fan HQ', durationMs: 200_000 },
+      { id: 'bbbbbbbbbbb', title: 'Other Song', channel: 'NobodiesVEVO', durationMs: 200_000 },
+      {
+        id: 'ccccccccccc',
+        title: 'Paper Boats (Official Music Video)',
+        channel: 'NobodiesVEVO',
+        durationMs: 272_000,
+      },
+    ],
+    'Nobodies',
+    'Paper Boats',
+    200_000,
+  );
+  assert.deepEqual(
+    ranked.map((v) => v.id[0]),
+    ['c', 'a', 'b'],
   );
 });
 

@@ -357,8 +357,9 @@ reproduce su video de YouTube y la letra avanza sola, palabra por palabra cuando
   4. LRCLIB `plainLyrics` (sin tiempos).
 - **Video:** con el secreto opcional `YOUTUBE_API_KEY` se usa la YouTube Data API (solo videos
   insertables; ~100 búsquedas al día con la cuota gratuita); sin él, o si se agota la cuota, se lee la
-  página de resultados de YouTube. Los candidatos se ordenan por parecido de duración con la versión de
-  la letra, por canal del artista y por ser audio (los videoclips suelen tener intros).
+  página de resultados de YouTube. Van primero los del canal del artista: las copias de
+  terceros suelen estar bloqueadas fuera de YouTube (error 150), aunque oEmbed responda que se
+  pueden insertar. Después cuenta que duren lo mismo que la letra y que sean audio.
 - **Caché:** cada canción se prepara una sola vez y queda en `songs` (la escribe solo la función con la
   clave secreta; los usuarios la leen). El desfase de la letra, el video elegido y las escuchas de cada
   usuario van en `user_songs` (RLS: solo las suyas).
@@ -366,8 +367,8 @@ reproduce su video de YouTube y la letra avanza sola, palabra por palabra cuando
   suavizado (`playback-clock.ts`) extrapola entre informes, así que el resaltado sigue al video al pausar,
   reanudar, adelantar o retroceder (también desde los controles de YouTube).
 - **Ajustes:** desfase fino (±0,25 s), calibrar tocando la línea cuando empieza, aviso si el video dura
-  distinto que la letra, cambiar de video o pegar un enlace. Si un video no se deja insertar se prueba el
-  siguiente.
+  distinto que la letra, cambiar de video o pegar un enlace. YouTube avisa del bloqueo al cargar
+  el video, así que se pasa al siguiente sin avisar; si fallan todos se buscan otros una vez.
 
 - **Tres modos de la letra:** _Escuchar_ (karaoke), _Guardar palabras_ (tocas una palabra, o varias de la
   misma línea para una expresión, y la guardas en un conjunto existente o en uno nuevo creado en el mismo
