@@ -1,5 +1,5 @@
 <div class="stage" role="status" aria-live="polite">
-  <app-cat-mascot framed mood="reading" />
+  <app-cat-mascot framed mood="talking" />
   <ul class="words" aria-hidden="true">
     @for (word of words(); track word.itemId; let i = $index) {
       <li [style.--i]="i" lang="en">{{ word.term }}</li>

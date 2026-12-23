@@ -3,14 +3,14 @@ import { RouterLink } from '@angular/router';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
-import { CatMood } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
+import { CatMood } from '../../../../shared/ui/molecules/cat-mascot/cat-mood';
 import { NextStep } from '../../../study-hub/domain/next-step';
 
 const MOODS: Record<NextStep['kind'], CatMood> = {
-  'add-words': 'reading',
+  'add-words': 'idle',
   due: 'idle',
   difficult: 'angry',
-  new: 'reading',
+  new: 'idle',
   play: 'singing',
   done: 'sleeping',
 };

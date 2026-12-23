@@ -6,7 +6,7 @@ import {
   PronunciationPlayer,
   pronunciationKey,
 } from '../../../pronunciation/state/pronunciation-player';
-import { CAT_LINES } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
+import { CAT_LINES } from '../../../../shared/ui/molecules/cat-mascot/cat-lines';
 import { CardAnswer, FlashcardSession, REACTION_MS } from './flashcard-session';
 import { SessionSummary } from '../../domain/study-session';
 
@@ -155,20 +155,10 @@ describe('FlashcardSession', () => {
       expect(mood(element)).toBe('happy');
     });
 
-    it('con el teclado cambia de cara sin hacer el gesto', async () => {
-      const { element, fixture } = await setup();
-      for (const key of [' ', '3']) {
-        element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
-        await fixture.whenStable();
-      }
-      expect(mood(element)).toBe('happy');
-      expect(element.querySelector('app-cat-mascot')?.hasAttribute('data-still')).toBe(true);
-    });
-
     it('habla solo mientras suena la palabra de la tarjeta', async () => {
       const state = signal<PlaybackState | null>(null);
       TestBed.overrideProvider(PronunciationPlayer, {
-        useValue: { state, stopIfCurrent: () => undefined },
+        useValue: { state, stopIfCurrent: () => undefined, mouthLevel: () => null },
       });
       const { element, fixture } = await setup();
       const play = async (value: PlaybackState | null) => {

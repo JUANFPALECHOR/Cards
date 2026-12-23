@@ -13,7 +13,7 @@
   [text]="bubble()"
   [lang]="talking() ? 'en' : null"
   [turn]="position()"
-  [still]="reaction()?.still ?? false"
+  [voice]="voice"
 />
 
 <div class="stage">
@@ -86,13 +86,7 @@
     </div>
   } @else {
     <div class="answers" role="group" aria-label="¿Cómo te fue con esta palabra?">
-      <button
-        appButton
-        variant="secondary"
-        size="lg"
-        type="button"
-        (click)="answer('again', $event.detail === 0)"
-      >
+      <button appButton variant="secondary" size="lg" type="button" (click)="answer('again')">
         <app-icon name="close" [size]="20" /> No la sabía
       </button>
       <button
@@ -101,11 +95,11 @@
         size="lg"
         type="button"
         class="hard"
-        (click)="answer('hard', $event.detail === 0)"
+        (click)="answer('hard')"
       >
         <app-icon name="wave" [size]="20" /> Me costó
       </button>
-      <button appButton size="lg" type="button" (click)="answer('good', $event.detail === 0)">
+      <button appButton size="lg" type="button" (click)="answer('good')">
         <app-icon name="check" [size]="20" /> La sabía
       </button>
     </div>

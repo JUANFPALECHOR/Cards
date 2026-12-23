@@ -21,7 +21,8 @@ import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { InputControl } from '../../../../shared/ui/atoms/input/input';
 import { FormField } from '../../../../shared/ui/molecules/form-field/form-field';
 import { CatCompanion } from '../../../../shared/ui/molecules/cat-companion/cat-companion';
-import { CatMood, CatPoses } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
+import { CatLines } from '../../../../shared/ui/molecules/cat-mascot/cat-lines';
+import { CatMood } from '../../../../shared/ui/molecules/cat-mascot/cat-mood';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { gradeAnswer } from '../../domain/quiz-generator';
 import { QuizAnswer, QuizQuestion } from '../../models/quiz';
@@ -60,10 +61,10 @@ export class QuizSession {
   protected readonly index = signal(0);
   protected readonly answers = signal<readonly QuizAnswer[]>([]);
   protected readonly feedback = signal<QuizAnswer | null>(null);
-  private readonly cat = inject(CatPoses);
+  private readonly cat = inject(CatLines);
   private readonly questionLine = computed(() => {
     this.index();
-    return this.cat.line('question');
+    return this.cat.pick('question');
   });
   /** El gato reacciona mientras se ve la corrección. */
   protected readonly mood = computed<CatMood>(() => {
@@ -74,11 +75,9 @@ export class QuizSession {
   protected readonly bubble = computed(() => {
     const mood = this.mood();
     if (mood === 'idle') return this.questionLine();
-    if (mood === 'angry') return this.cat.line('again');
-    return this.cat.line(this.feedback()?.hinted ? 'hard' : 'good');
+    if (mood === 'angry') return this.cat.pick('again');
+    return this.cat.pick(this.feedback()?.hinted ? 'hard' : 'good');
   });
-  /** Respuesta con el teclado: el gato cambia de pose sin gesto. */
-  protected readonly still = signal(false);
   /** Pistas pedidas en la pregunta actual. */
   protected readonly hintLevel = signal(0);
   protected readonly written = signal('');
@@ -145,10 +144,9 @@ export class QuizSession {
     if (this.canHint()) this.hintLevel.update((level) => level + 1);
   }
 
-  protected choose(option: string, fromKeyboard = false): void {
+  protected choose(option: string): void {
     const question = this.question();
     if (!question || this.feedback() || this.eliminated().has(option)) return;
-    this.still.set(fromKeyboard);
     this.record(gradeAnswer(question, option));
   }
 
@@ -165,7 +163,6 @@ export class QuizSession {
       this.writtenError.set('Escribe tu respuesta antes de comprobar.');
       return;
     }
-    this.still.set(false);
     this.record(gradeAnswer(question, this.written()));
   }
 
@@ -199,7 +196,7 @@ export class QuizSession {
     const option = question.options?.[Number(event.key) - 1];
     if (option !== undefined) {
       event.preventDefault();
-      this.choose(option, true);
+      this.choose(option);
     }
   }
 

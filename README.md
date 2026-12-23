@@ -89,13 +89,13 @@ primera letra, la frase de ejemplo (con la palabra oculta en ES→EN) y más let
 letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se registra como
 **Me costó**, no como **La sabía**.
 
-**El gato.** `app-cat-mascot` (`shared/ui/molecules`) muestra una pose al azar según el momento
-(`mood`) y la anima con CSS; nunca repite la anterior. `app-cat-companion` le suma el globo de texto
-en flashcards, Repasar y cuestionarios. También sale en Inicio, resultados, juegos, Historia, Música y
-«¡Estás al día!». Es decorativo: no cambia el progreso ni lo leen los lectores de pantalla, y con
-`prefers-reduced-motion` no se mueve. Para agregar una variante: WebP cuadrado de 480 px sin fondo en
-`public/images/cat/` y su nombre en `cat-poses.ts` (ahí también están las frases). Todos los ánimos se
-ven en `/design-system`.
+**El gato.** `app-cat-mascot` (`shared/ui/molecules`) es un personaje de Rive: respira, parpadea, habla,
+celebra, se enoja y duerme según `mood`. `app-cat-companion` le suma el globo de texto (frases al azar
+de `cat-lines.ts`, sin repetir la anterior) en flashcards, Repasar y cuestionarios. También sale en
+Inicio, resultados, juegos, Historia, Música y «¡Estás al día!». Es decorativo: no cambia el progreso
+ni lo leen los lectores de pantalla; con `prefers-reduced-motion` queda quieto. El reproductor
+(`@rive-app/canvas-lite`, servido por la app) se descarga solo cuando el gato llega a verse.
+La boca sigue el volumen de la palabra que suena (`pronunciation/domain/voice-envelope.ts`).
 
 **Truco para recordar (IA).** Al girar una flashcard, «Truco para recordar» pide a
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y
@@ -434,7 +434,15 @@ JavaScript; un archivo inexistente debe responder `404`, sin devolver el HTML de
 
 ## Gato en Rive
 
-El personaje articulado vive en [`rive/gato/`](rive/gato/) (`scene.rml` + las piezas en `art/`) y se trabaja con la
-[Rive CLI](https://rive.app/docs/cli/overview). `rive rive/gato` abre la vista previa y `rive rive/gato --publish` genera el
-`.riv` (pide `rive login`). Entradas del view model `Gato`: `hablando` (booleano), `boca` (0–100, apertura de la
-boca), `feliz` y `enojado` (disparadores). Todavía no está conectado a la app.
+El dibujo y las animaciones viven en [`rive/gato/`](rive/gato/) (`scene.rml` + las piezas en `art/`) y se trabajan
+con la [Rive CLI](https://rive.app/docs/cli/overview). La app usa el archivo exportado
+`public/animations/gato.riv`; tras cambiar el dibujo hay que volver a generarlo:
+
+```bash
+rive login                      # una vez por equipo
+rive rive/gato --publish        # escribe rive/gato/build/gato.riv
+cp rive/gato/build/gato.riv public/animations/gato.riv
+```
+
+Entradas del view model `Gato`: `hablando` y `dormido` (booleanos), `boca` (0–100, apertura de la boca),
+`feliz` y `enojado` (disparadores). El plan gratis de Rive exporta con su logo de presentación.

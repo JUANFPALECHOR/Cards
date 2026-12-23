@@ -1,6 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CatMascot } from '../cat-mascot/cat-mascot';
-import { CatMood } from '../cat-mascot/cat-poses';
+import { CatMood } from '../cat-mascot/cat-mood';
 import { Icon, IconName } from '../../atoms/icon/icon';
 
 /** Estado vacío o de error: explica qué ocurre y ofrece la siguiente acción (contenido proyectado). */

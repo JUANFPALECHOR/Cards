@@ -2,6 +2,7 @@ import { Injectable, InjectionToken, effect, inject, signal, untracked } from '@
 import { AuthService } from '../../../core/auth/auth.service';
 import { ToastService } from '../../../core/feedback/toast.service';
 import { AppError, toAppError } from '../../../core/supabase/app-error';
+import { levelAt, voiceEnvelope } from '../domain/voice-envelope';
 import { AudioSource, PronunciationRepository } from '../data/pronunciation.repository';
 
 export type PlaybackRate = 1 | 0.75;
@@ -17,6 +18,20 @@ export const AUDIO_ELEMENT_FACTORY = new InjectionToken<() => HTMLAudioElement>(
   'AUDIO_ELEMENT_FACTORY',
   { providedIn: 'root', factory: () => () => new Audio() },
 );
+
+/** Descarga un audio y mide su volumen; `null` si el navegador no puede. Las pruebas lo sustituyen. */
+export const VOICE_ENVELOPE_LOADER = new InjectionToken<
+  (url: string) => Promise<Uint8Array | null>
+>('VOICE_ENVELOPE_LOADER', { providedIn: 'root', factory: () => loadEnvelope });
+
+async function loadEnvelope(url: string): Promise<Uint8Array | null> {
+  if (typeof OfflineAudioContext === 'undefined') return null;
+  const response = await fetch(url);
+  if (!response.ok) return null;
+  const context = new OfflineAudioContext(1, 1, 22050);
+  const audio = await context.decodeAudioData(await response.arrayBuffer());
+  return voiceEnvelope(audio.getChannelData(0), audio.sampleRate);
+}
 
 /** Margen para no reproducir una URL firmada a punto de caducar. */
 const EXPIRY_MARGIN_MS = 60_000;
@@ -37,12 +52,15 @@ export class PronunciationPlayer {
   private readonly toasts = inject(ToastService);
   private readonly createAudio = inject(AUDIO_ELEMENT_FACTORY);
   private readonly auth = inject(AuthService);
+  private readonly loadEnvelope = inject(VOICE_ENVELOPE_LOADER);
 
   private readonly current = signal<PlaybackState | null>(null);
   readonly state = this.current.asReadonly();
 
   private audio: HTMLAudioElement | null = null;
   private readonly sources = new Map<string, AudioSource>();
+  /** Volumen de cada palabra ya oída, para mover la boca del gato. */
+  private readonly envelopes = new Map<string, Uint8Array>();
   private readonly pending = new Map<string, Promise<AudioSource>>();
   /** Cada reproducción invalida a las anteriores que todavía estén cargando. */
   private token = 0;
@@ -55,6 +73,7 @@ export class PronunciationPlayer {
         if (previous !== undefined && previous !== userId) {
           this.stop();
           this.sources.clear();
+          this.envelopes.clear();
         }
         previous = userId;
       });
@@ -83,6 +102,13 @@ export class PronunciationPlayer {
     if (this.current()?.key === pronunciationKey(itemId, term)) this.stop();
   }
 
+  /** Volumen de la voz en este instante (0–100); `null` si no suena nada o aún no se midió. */
+  mouthLevel(): number | null {
+    const state = this.current();
+    const envelope = state?.phase === 'playing' ? this.envelopes.get(state.key) : undefined;
+    return envelope && this.audio ? levelAt(envelope, this.audio.currentTime) : null;
+  }
+
   private async play(key: string, itemId: string, rate: PlaybackRate): Promise<void> {
     const token = ++this.token;
     const audio = this.element();
@@ -100,6 +126,7 @@ export class PronunciationPlayer {
       return;
     }
     if (token !== this.token) return;
+    this.measure(key, source.url);
 
     if (audio.src === source.url) {
       audio.currentTime = 0;
@@ -125,6 +152,14 @@ export class PronunciationPlayer {
         this.toasts.error(new AppError('audio-unavailable').message);
       }
     }
+  }
+
+  /** Mide el volumen aparte del audio: si falla, la palabra suena igual. */
+  private measure(key: string, url: string): void {
+    if (this.envelopes.has(key)) return;
+    this.loadEnvelope(url)
+      .then((envelope) => envelope && this.envelopes.set(key, envelope))
+      .catch(() => undefined);
   }
 
   private source(key: string, itemId: string): Promise<AudioSource> {

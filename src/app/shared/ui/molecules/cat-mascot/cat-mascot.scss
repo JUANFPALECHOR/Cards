@@ -1,8 +1,3 @@
-@use 'mixins' as *;
-
-// Solo transform/opacity. El reposo es un bucle CSS lento; las reacciones son gestos cortos porque
-// se repiten en cada tarjeta. `data-still` (teclado) quita el gesto.
-
 :host {
   position: relative;
   display: block;
@@ -21,113 +16,27 @@
     inset: 12% 6% 0;
     border-radius: 50%;
     background: var(--cat-frame, var(--color-primary-soft));
+    opacity: 0;
+    transition: opacity var(--duration-base) var(--ease-out);
   }
 }
 
-.gesture,
-img {
-  position: relative;
-  display: block;
+canvas {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
-  transform-origin: 50% 100%;
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
-.gesture {
-  animation: enter var(--duration-base) var(--ease-out);
-}
-
-img {
-  animation: breathe 3.6s ease-in-out infinite;
+// Sin gato no hay círculo vacío.
+:host(.is-ready) canvas,
+:host(.is-ready)::before {
+  opacity: 1;
 }
 
 // Sobre fondo oscuro, el contorno negro necesita un borde claro para no perderse.
-:host-context([data-theme='dark']) img {
+:host-context([data-theme='dark']) canvas {
   filter: drop-shadow(0 0 1px rgb(255 255 255 / 0.75));
-}
-
-:host([data-mood='happy']) .gesture,
-:host([data-mood='proud']) .gesture {
-  animation: hop 300ms var(--ease-out);
-}
-
-:host([data-mood='angry']) .gesture {
-  animation: shake 300ms ease-in-out;
-}
-
-:host([data-mood='talking']) img {
-  animation: talk 620ms ease-in-out infinite;
-}
-
-:host([data-mood='singing']) img {
-  animation: groove 1.8s ease-in-out infinite;
-}
-
-:host([data-mood='sleeping']) img {
-  animation-duration: 5.2s;
-}
-
-:host([data-still]) .gesture {
-  animation: none;
-}
-
-@keyframes enter {
-  from {
-    opacity: 0;
-    transform: scale(0.95);
-  }
-}
-
-@keyframes breathe {
-  50% {
-    transform: scaleY(1.018);
-  }
-}
-
-// Ritmo desigual para que parezca habla y no un metrónomo.
-@keyframes talk {
-  22% {
-    transform: scaleY(1.03) rotate(1deg);
-  }
-  45% {
-    transform: scaleY(0.99);
-  }
-  70% {
-    transform: scaleY(1.02) rotate(-1deg);
-  }
-}
-
-@keyframes groove {
-  25% {
-    transform: rotate(-2.5deg);
-  }
-  75% {
-    transform: rotate(2.5deg);
-  }
-}
-
-@keyframes hop {
-  0% {
-    transform: scale(0.95);
-  }
-  45% {
-    transform: translateY(-8%);
-  }
-}
-
-@keyframes shake {
-  25% {
-    transform: rotate(-4deg);
-  }
-  60% {
-    transform: rotate(3deg);
-  }
-}
-
-// Movimiento reducido: la pose cambia, sin bucles ni gestos.
-@include reduced-motion {
-  .gesture,
-  img {
-    animation: none !important;
-  }
 }

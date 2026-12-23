@@ -4,7 +4,11 @@ import { ToastService } from '../../../core/feedback/toast.service';
 import { AppError } from '../../../core/supabase/app-error';
 import { createAuthStub } from '../../../../testing/auth-stub';
 import { PronunciationRepository } from '../data/pronunciation.repository';
-import { AUDIO_ELEMENT_FACTORY, PronunciationPlayer } from './pronunciation-player';
+import {
+  AUDIO_ELEMENT_FACTORY,
+  PronunciationPlayer,
+  VOICE_ENVELOPE_LOADER,
+} from './pronunciation-player';
 
 class FakeAudio {
   src = '';
@@ -32,6 +36,7 @@ describe('PronunciationPlayer', () => {
   let toasts: { error: ReturnType<typeof vi.fn>; info: ReturnType<typeof vi.fn> };
   let auth: ReturnType<typeof createAuthStub>;
   let player: PronunciationPlayer;
+  let measure: ReturnType<typeof vi.fn>;
 
   const source = (url = URL_A, ttlMs = 3_600_000) => ({ url, expiresAt: Date.now() + ttlMs });
 
@@ -40,11 +45,13 @@ describe('PronunciationPlayer', () => {
     repository = { getAudio: vi.fn().mockResolvedValue(source()) };
     toasts = { error: vi.fn(), info: vi.fn() };
     auth = createAuthStub('user-1');
+    measure = vi.fn().mockResolvedValue(null);
     TestBed.configureTestingModule({
       providers: [
         { provide: PronunciationRepository, useValue: repository },
         { provide: ToastService, useValue: toasts },
         { provide: AuthService, useValue: auth },
+        { provide: VOICE_ENVELOPE_LOADER, useValue: measure },
         { provide: AUDIO_ELEMENT_FACTORY, useValue: () => audio as unknown as HTMLAudioElement },
       ],
     });
@@ -158,5 +165,24 @@ describe('PronunciationPlayer', () => {
     expect(player.state()).toBeNull();
     await player.toggle(ITEM, 'Troubleshooting', 1);
     expect(repository.getAudio).toHaveBeenCalledTimes(2);
+  });
+
+  it('da el volumen de la voz mientras suena, y lo mide una sola vez por palabra', async () => {
+    measure.mockResolvedValue(Uint8Array.from({ length: 60 }, (_, i) => i));
+    await player.toggle(ITEM, 'Troubleshooting', 1);
+    audio.currentTime = 0.5;
+    expect(player.mouthLevel()).toBe(30);
+
+    audio.emit('ended');
+    expect(player.mouthLevel()).toBeNull();
+    await player.toggle(ITEM, 'Troubleshooting', 0.75);
+    expect(measure).toHaveBeenCalledTimes(1);
+  });
+
+  it('si no se puede medir el volumen, la palabra suena igual', async () => {
+    measure.mockRejectedValue(new Error('sin red'));
+    await player.toggle(ITEM, 'Troubleshooting', 1);
+    expect(player.state()?.phase).toBe('playing');
+    expect(player.mouthLevel()).toBeNull();
   });
 });

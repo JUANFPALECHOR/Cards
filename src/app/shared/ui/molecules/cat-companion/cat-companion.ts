@@ -1,14 +1,6 @@
-import {
-  ChangeDetectionStrategy,
-  Component,
-  booleanAttribute,
-  effect,
-  inject,
-  input,
-  untracked,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { CatMascot } from '../cat-mascot/cat-mascot';
-import { CatMood, CatPoses } from '../cat-mascot/cat-poses';
+import { CatMood } from '../cat-mascot/cat-mood';
 
 /**
  * El gato con su globo de texto, asomado por detrás de la tarjeta que venga después (esa tarjeta
@@ -21,7 +13,7 @@ import { CatMood, CatPoses } from '../cat-mascot/cat-poses';
   host: { 'aria-hidden': 'true' },
   styleUrl: './cat-companion.scss',
   template: `
-    <app-cat-mascot [mood]="mood()" [turn]="turn()" [still]="still()" />
+    <app-cat-mascot [mood]="mood()" [turn]="turn()" [voice]="voice()" />
     <p class="bubble" [attr.lang]="lang()">{{ text() }}</p>
   `,
 })
@@ -30,13 +22,6 @@ export class CatCompanion {
   readonly text = input.required<string>();
   readonly lang = input<string | null>(null);
   readonly turn = input<unknown>(null);
-  readonly still = input(false, { transform: booleanAttribute });
-
-  constructor() {
-    const poses = inject(CatPoses);
-    effect(() => {
-      this.turn();
-      untracked(() => poses.prepare(['happy', 'angry', 'talking', 'idle']));
-    });
-  }
+  /** Apertura de la boca según el audio (ver `CatMascot.voice`). */
+  readonly voice = input<(() => number | null) | null>(null);
 }

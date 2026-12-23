@@ -10,7 +10,7 @@
     }
   </div>
 
-  <app-cat-mascot framed [mood]="stars() === 3 ? 'proud' : stars() === 2 ? 'happy' : 'reading'" />
+  <app-cat-mascot framed [mood]="stars() === 3 ? 'proud' : stars() === 2 ? 'happy' : 'idle'" />
   <div class="stars" role="img" [attr.aria-label]="stars() + ' de 3 estrellas'">
     @for (star of starList; track star) {
       <span class="star" [class.is-on]="star <= stars()" [style.--n]="star"

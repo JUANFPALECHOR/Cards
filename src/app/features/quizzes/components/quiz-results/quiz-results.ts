@@ -1,7 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { languagesOf } from '../../../../core/models/study-direction';
 import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
-import { CatMood, moodForPercent } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
+import { CatMood, moodForPercent } from '../../../../shared/ui/molecules/cat-mascot/cat-mood';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { QuizAnswer, QuizResult } from '../../models/quiz';
 

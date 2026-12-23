@@ -28,8 +28,14 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "rive*.wasm",
+                "input": "node_modules/@rive-app/canvas-lite",
+                "output": "rive"
               }
             ],
+            "allowedCommonJsDependencies": ["@rive-app/canvas-lite"],
             "styles": ["src/styles.scss"],
             "stylePreprocessorOptions": {
               "includePaths": ["src/app/shared/styles"]
