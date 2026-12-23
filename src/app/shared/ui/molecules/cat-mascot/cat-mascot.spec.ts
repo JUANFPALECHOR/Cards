@@ -4,8 +4,7 @@ import { CAT_STAGE, CatStage } from './cat-stage';
 
 describe('CatMascot', () => {
   const stage = {
-    setTalking: vi.fn(),
-    setSleeping: vi.fn(),
+    setActivity: vi.fn(),
     setMouth: vi.fn(),
     react: vi.fn(),
     resize: vi.fn(),
@@ -57,10 +56,10 @@ describe('CatMascot', () => {
 
   it('abre la boca con el audio mientras habla y la cierra al callar', async () => {
     const { set } = await setup({ mood: 'talking', voice: () => 73 });
-    expect(stage.setTalking).toHaveBeenLastCalledWith(true);
+    expect(stage.setActivity).toHaveBeenLastCalledWith('talking');
     await vi.waitFor(() => expect(stage.setMouth).toHaveBeenCalledWith(73));
     await set({ mood: 'idle' });
-    expect(stage.setTalking).toHaveBeenLastCalledWith(false);
+    expect(stage.setActivity).toHaveBeenLastCalledWith('idle');
     expect(stage.setMouth).toHaveBeenLastCalledWith(0);
   });
 
@@ -77,7 +76,7 @@ describe('CatMascot', () => {
       TestBed.tick();
       vi.advanceTimersByTime(CHEER_EVERY_MS * 2);
       expect(stage.react).toHaveBeenCalledTimes(3);
-      expect(stage.setSleeping).toHaveBeenLastCalledWith(true);
+      expect(stage.setActivity).toHaveBeenLastCalledWith('sleeping');
       await back;
     } finally {
       vi.useRealTimers();
@@ -86,10 +85,19 @@ describe('CatMascot', () => {
 
   it('con movimiento reducido pide un gato quieto', async () => {
     await setup();
-    expect(create).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), false);
+    expect(create.mock.lastCall?.[1]).toEqual({ still: false, framed: false });
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
     await setup();
-    expect(create).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), true);
+    expect(create.mock.lastCall?.[1]).toEqual({ still: true, framed: false });
+  });
+
+  it('reacciona y avisa cuando lo tocan', async () => {
+    const { fixture } = await setup();
+    const poked = vi.fn();
+    fixture.componentInstance.poked.subscribe(poked);
+    fixture.nativeElement.querySelector('.touch').click();
+    expect(stage.react).toHaveBeenLastCalledWith('poke');
+    expect(poked).toHaveBeenCalledOnce();
   });
 
   it('se libera al destruirse', async () => {

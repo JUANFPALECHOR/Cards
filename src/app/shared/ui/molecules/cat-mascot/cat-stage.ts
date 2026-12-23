@@ -1,12 +1,11 @@
 import { InjectionToken } from '@angular/core';
 import { Reaction } from './puppet/acts';
-import { CatActor } from './puppet/actor';
+import { Activity, CatActor } from './puppet/actor';
 import { createPainter } from './puppet/draw';
 
 /** Mandos del gato animado. */
 export interface CatStage {
-  setTalking(talking: boolean): void;
-  setSleeping(sleeping: boolean): void;
+  setActivity(activity: Activity): void;
   /** Apertura de la boca, de 0 (cerrada) a 100. */
   setMouth(open: number): void;
   react(reaction: Reaction): void;
@@ -17,8 +16,17 @@ export interface CatStage {
   dispose(): void;
 }
 
-/** `still`: movimiento reducido (cambia de postura sin animarse). */
-export type CatStageFactory = (canvas: HTMLCanvasElement, still: boolean) => Promise<CatStage>;
+export interface CatStageOptions {
+  /** Movimiento reducido: cambia de postura sin animarse. */
+  readonly still: boolean;
+  /** Recorta la base en círculo. */
+  readonly framed: boolean;
+}
+
+export type CatStageFactory = (
+  canvas: HTMLCanvasElement,
+  options: CatStageOptions,
+) => Promise<CatStage>;
 
 /** Crea el gato sobre un lienzo; las pruebas lo sustituyen por un doble. */
 export const CAT_STAGE = new InjectionToken<CatStageFactory>('CAT_STAGE', {
@@ -42,12 +50,15 @@ function loadSheet(): Promise<HTMLImageElement> {
   return sheet;
 }
 
-async function createStage(canvas: HTMLCanvasElement, still: boolean): Promise<CatStage> {
+async function createStage(
+  canvas: HTMLCanvasElement,
+  { still, framed }: CatStageOptions,
+): Promise<CatStage> {
   const image = await loadSheet();
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('El navegador no permite dibujar en el lienzo');
 
-  const paint = createPainter(ctx, image);
+  const paint = createPainter(ctx, image, framed);
   const actor = new CatActor(Math.random, still);
   let frame = 0;
   let last: number | null = null;
@@ -76,8 +87,7 @@ async function createStage(canvas: HTMLCanvasElement, still: boolean): Promise<C
   resize();
   setVisible(true);
   return {
-    setTalking: (talking) => actor.setTalking(talking),
-    setSleeping: (sleeping) => actor.setSleeping(sleeping),
+    setActivity: (activity) => actor.setActivity(activity),
     setMouth: (open) => actor.setMouth(open),
     react: (reaction) => actor.react(reaction),
     resize,

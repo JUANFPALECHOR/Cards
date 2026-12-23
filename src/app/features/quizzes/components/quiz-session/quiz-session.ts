@@ -20,9 +20,8 @@ import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { InputControl } from '../../../../shared/ui/atoms/input/input';
 import { FormField } from '../../../../shared/ui/molecules/form-field/form-field';
+import { CatBanter } from '../../../../shared/ui/molecules/cat-companion/cat-banter';
 import { CatCompanion } from '../../../../shared/ui/molecules/cat-companion/cat-companion';
-import { CatLines } from '../../../../shared/ui/molecules/cat-mascot/cat-lines';
-import { CatMood } from '../../../../shared/ui/molecules/cat-mascot/cat-mood';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { gradeAnswer } from '../../domain/quiz-generator';
 import { QuizAnswer, QuizQuestion } from '../../models/quiz';
@@ -40,6 +39,7 @@ const LETTERS = ['A', 'B', 'C', 'D'];
   selector: 'app-quiz-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Badge, Button, Icon, InputControl, FormField, ProgressBar, CatCompanion],
+  providers: [CatBanter],
   host: { '(document:keydown)': 'onKeydown($event)' },
   styleUrl: './quiz-session.scss',
   templateUrl: './quiz-session.html',
@@ -61,23 +61,7 @@ export class QuizSession {
   protected readonly index = signal(0);
   protected readonly answers = signal<readonly QuizAnswer[]>([]);
   protected readonly feedback = signal<QuizAnswer | null>(null);
-  private readonly cat = inject(CatLines);
-  private readonly questionLine = computed(() => {
-    this.index();
-    return this.cat.pick('question');
-  });
-  /** El gato reacciona mientras se ve la corrección. */
-  protected readonly mood = computed<CatMood>(() => {
-    const feedback = this.feedback();
-    if (!feedback) return 'idle';
-    return feedback.outcome === 'incorrect' ? 'angry' : 'happy';
-  });
-  protected readonly bubble = computed(() => {
-    const mood = this.mood();
-    if (mood === 'idle') return this.questionLine();
-    if (mood === 'angry') return this.cat.pick('again');
-    return this.cat.pick(this.feedback()?.hinted ? 'hard' : 'good');
-  });
+  protected readonly cat = inject(CatBanter);
   /** Pistas pedidas en la pregunta actual. */
   protected readonly hintLevel = signal(0);
   protected readonly written = signal('');
@@ -128,6 +112,15 @@ export class QuizSession {
         this.index.set(0);
         this.answers.set([]);
         this.resetQuestion();
+        this.cat.reset();
+      });
+    });
+    effect(() => {
+      const index = this.index();
+      const total = this.total();
+      untracked(() => {
+        this.cat.settle();
+        this.cat.ask(index === 0 ? 'first' : index === total - 1 ? 'last' : 'question');
       });
     });
   }
@@ -141,7 +134,9 @@ export class QuizSession {
   }
 
   protected showHint(): void {
-    if (this.canHint()) this.hintLevel.update((level) => level + 1);
+    if (!this.canHint()) return;
+    this.hintLevel.update((level) => level + 1);
+    this.cat.hint();
   }
 
   protected choose(option: string): void {
@@ -205,6 +200,11 @@ export class QuizSession {
     this.feedback.set(answer);
     this.answers.update((answers) => [...answers, answer]);
     this.answered.emit(answer);
+    const { direction, prompt, answer: solution } = answer.question;
+    const word = direction === 'en_es' ? prompt : solution;
+    // La reacción dura mientras se ve la corrección.
+    if (answer.outcome === 'incorrect') this.cat.wrong(word, { hold: true });
+    else this.cat.correct(word, { hard: !!answer.hinted, hold: true });
     afterNextRender(() => this.nextRef()?.nativeElement.focus(), { injector: this.injector });
   }
 

@@ -27,7 +27,7 @@
 
 app-cat-mascot {
   --cat-frame: color-mix(in srgb, var(--a) 40%, var(--color-surface));
-  width: 13rem;
+  --cat-width: 15rem;
 }
 
 .words {

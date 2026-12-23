@@ -29,14 +29,22 @@ export function cubicBezier(x1: number, y1: number, x2: number, y2: number): Eas
 
 export const easeInOut = cubicBezier(0.42, 0, 0.58, 1);
 const easeOut = cubicBezier(0.2, 0.7, 0.3, 1);
+const bounce = cubicBezier(0.34, 1.56, 0.64, 1);
+const linear: Ease = (progress) => progress;
 const hold: Ease = () => 0;
 
-const EASES: Record<string, Ease> = { '': easeInOut, o: easeOut, h: hold };
+const EASES: Record<string, Ease> = {
+  '': easeInOut,
+  o: easeOut,
+  b: bounce,
+  l: linear,
+  h: hold,
+};
 
 /** Lee una pista escrita como `0:1 9:0.9o 20:1.075` (ver `Act`). */
 export function parseTrack(track: string): readonly Key[] {
   return track.split(' ').map((token) => {
-    const match = /^(\d+):(-?[\d.]+)([oh]?)$/.exec(token);
+    const match = /^(\d+):(-?[\d.]+)([oblh]?)$/.exec(token);
     if (!match) throw new Error(`Cuadro mal escrito: «${token}»`);
     return { frame: Number(match[1]), value: Number(match[2]), ease: EASES[match[3]] };
   });

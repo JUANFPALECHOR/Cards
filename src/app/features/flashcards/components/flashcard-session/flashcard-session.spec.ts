@@ -7,7 +7,8 @@ import {
   pronunciationKey,
 } from '../../../pronunciation/state/pronunciation-player';
 import { CAT_LINES } from '../../../../shared/ui/molecules/cat-mascot/cat-lines';
-import { CardAnswer, FlashcardSession, REACTION_MS } from './flashcard-session';
+import { REACTION_MS } from '../../../../shared/ui/molecules/cat-companion/cat-banter';
+import { CardAnswer, FlashcardSession } from './flashcard-session';
 import { SessionSummary } from '../../domain/study-session';
 
 const cards: StudyCard[] = [
@@ -142,7 +143,9 @@ describe('FlashcardSession', () => {
         press('Mostrar respuesta');
         press('No la sabía');
         expect(mood(element)).toBe('angry');
-        expect(CAT_LINES.again).toContain(element.querySelector('.bubble')?.textContent);
+        expect(CAT_LINES.again.map((line) => line.replace('{palabra}', 'run'))).toContain(
+          element.querySelector('.bubble')?.textContent,
+        );
         vi.advanceTimersByTime(REACTION_MS);
         fixture.detectChanges();
         expect(mood(element)).toBe('idle');

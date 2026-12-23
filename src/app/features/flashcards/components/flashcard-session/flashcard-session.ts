@@ -1,7 +1,6 @@
 import {
   ChangeDetectionStrategy,
   Component,
-  DestroyRef,
   Injector,
   afterNextRender,
   booleanAttribute,
@@ -24,8 +23,8 @@ import { Badge } from '../../../../shared/ui/atoms/badge/badge';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
+import { CatBanter } from '../../../../shared/ui/molecules/cat-companion/cat-banter';
 import { CatCompanion } from '../../../../shared/ui/molecules/cat-companion/cat-companion';
-import { CatLines } from '../../../../shared/ui/molecules/cat-mascot/cat-lines';
 import { CatMood } from '../../../../shared/ui/molecules/cat-mascot/cat-mood';
 import {
   PronunciationPlayer,
@@ -53,16 +52,6 @@ export interface CardAnswer {
 
 const LANGUAGE_LABELS = { en: 'Inglés', es: 'Español' } as const;
 
-/** Cuánto dura la reacción del gato a una respuesta antes de volver al reposo. */
-export const REACTION_MS = 2000;
-
-interface Reaction {
-  readonly mood: CatMood;
-  readonly text: string;
-}
-
-const MOODS: Record<AttemptGrade, CatMood> = { good: 'happy', hard: 'happy', again: 'angry' };
-
 const GRADE_KEYS: Record<string, AttemptGrade | undefined> = {
   '1': 'again',
   ArrowLeft: 'again',
@@ -84,6 +73,7 @@ const GRADE_KEYS: Record<string, AttemptGrade | undefined> = {
   selector: 'app-flashcard-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [Badge, Button, Icon, ProgressBar, CatCompanion, Flashcard, MnemonicHelper],
+  providers: [CatBanter],
   host: { '(document:keydown)': 'onKeydown($event)' },
   styleUrl: './flashcard-session.scss',
   templateUrl: './flashcard-session.html',
@@ -127,11 +117,9 @@ export class FlashcardSession {
   }));
 
   private readonly player = inject(PronunciationPlayer);
-  private readonly cat = inject(CatLines);
-  private reactionTimer: ReturnType<typeof setTimeout> | undefined;
+  protected readonly cat = inject(CatBanter);
   /** La boca sigue el volumen de la palabra que suena. */
   protected readonly voice = () => this.player.mouthLevel();
-  protected readonly reaction = signal<Reaction | null>(null);
   /** Suena la palabra de la tarjeta actual. */
   protected readonly talking = computed(() => {
     const card = this.entry()?.card;
@@ -141,28 +129,32 @@ export class FlashcardSession {
     );
   });
   protected readonly mood = computed<CatMood>(() =>
-    this.talking() ? 'talking' : (this.reaction()?.mood ?? 'idle'),
+    this.talking() ? 'talking' : this.cat.mood(),
   );
-  /** Frases de esta tarjeta: fijas mientras esté en pantalla. */
-  private readonly cardLines = computed(() => {
-    this.position();
-    return { question: this.cat.pick('question'), revealed: this.cat.pick('revealed') };
-  });
-  protected readonly bubble = computed(() => {
-    if (this.talking()) return this.entry()!.card.term;
-    return this.reaction()?.text ?? this.cardLines()[this.flipped() ? 'revealed' : 'question'];
-  });
+  protected readonly bubble = computed(() =>
+    this.talking() ? this.entry()!.card.term : this.cat.text(),
+  );
 
   constructor() {
-    inject(DestroyRef).onDestroy(() => clearTimeout(this.reactionTimer));
     effect(() => {
       const cards = this.cards();
       untracked(() => {
         this.session.set(startSession(cards));
         this.flipped.set(false);
         this.hintLevel.set(0);
-        clearTimeout(this.reactionTimer);
-        this.reaction.set(null);
+        this.cat.reset();
+      });
+    });
+    // El gato comenta cada tarjeta y, al girarla, pregunta cómo te fue.
+    effect(() => {
+      const entry = this.entry();
+      const flipped = this.flipped();
+      if (!entry) return;
+      untracked(() => {
+        if (flipped) this.cat.rest('revealed');
+        else if (entry.retry) this.cat.ask('retry');
+        else if (this.position() === 0) this.cat.ask('first');
+        else this.cat.ask(this.position() === this.total() - 1 ? 'last' : 'question');
       });
     });
   }
@@ -189,6 +181,7 @@ export class FlashcardSession {
   protected showHint(): void {
     if (this.flipped() || !this.canHint()) return;
     this.hintLevel.update((level) => level + 1);
+    this.cat.hint();
   }
 
   protected answer(chosen: AttemptGrade): void {
@@ -206,7 +199,8 @@ export class FlashcardSession {
     this.flipped.set(false);
     this.instant.set(false);
     this.hintLevel.set(0);
-    this.react(grade);
+    if (grade === 'again') this.cat.wrong(entry.card.term);
+    else this.cat.correct(entry.card.term, { hard: grade === 'hard' });
 
     if (isFinished(next)) {
       this.finished.emit(summarize(next.results));
@@ -239,12 +233,6 @@ export class FlashcardSession {
       event.preventDefault();
       this.answer(grade);
     }
-  }
-
-  private react(grade: AttemptGrade): void {
-    clearTimeout(this.reactionTimer);
-    this.reaction.set({ mood: MOODS[grade], text: this.cat.pick(grade) });
-    this.reactionTimer = setTimeout(() => this.reaction.set(null), REACTION_MS);
   }
 
   private focusCard(): void {

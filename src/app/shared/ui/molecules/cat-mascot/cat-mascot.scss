@@ -1,33 +1,44 @@
+// La caja mide lo que ocupa el gato en reposo. El lienzo sobresale por arriba y por los lados para que
+// quepan los brazos y los saltos sin empujar nada: proporciones de `VIEW` en puppet/draw.ts.
 :host {
+  --cat-width: 12rem;
   position: relative;
   display: block;
-  width: 9rem;
-  aspect-ratio: 1;
+  width: var(--cat-width);
+  aspect-ratio: 1254 / 1384;
   pointer-events: none;
 }
 
-:host([data-framed]) {
-  overflow: hidden;
-  border-radius: 0 0 50% 50%;
-
-  &::before {
-    content: '';
-    position: absolute;
-    inset: 12% 6% 0;
-    border-radius: 50%;
-    background: var(--cat-frame, var(--color-primary-soft));
-    opacity: 0;
-    transition: opacity var(--duration-base) var(--ease-out);
-  }
+:host([data-framed])::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 3%;
+  width: 94%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--cat-frame, var(--color-primary-soft));
+  opacity: 0;
+  transition: opacity var(--duration-base) var(--ease-out);
 }
 
 canvas {
   position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
+  bottom: 0;
+  left: -15.95%;
+  width: 131.9%;
+  aspect-ratio: 1;
   opacity: 0;
   transition: opacity var(--duration-base) var(--ease-out);
+}
+
+.touch {
+  position: absolute;
+  inset: 4% 8% 0;
+  border-radius: 45% 45% 0 0;
+  cursor: pointer;
+  pointer-events: auto;
+  -webkit-tap-highlight-color: transparent;
 }
 
 // Sin gato no hay círculo vacío.

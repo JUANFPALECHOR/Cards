@@ -10,7 +10,7 @@
 </div>
 <app-progress-bar [value]="answers().length" [max]="total()" label="Avance del cuestionario" />
 
-<app-cat-companion [mood]="mood()" [text]="bubble()" [turn]="index()" />
+<app-cat-companion [mood]="cat.mood()" [text]="cat.text()" [turn]="cat.turn()" />
 
 @for (q of current(); track q.index) {
   <section class="question" [attr.aria-labelledby]="'quiz-prompt-' + q.index">

@@ -90,18 +90,21 @@ letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se regi
 **Me costó**, no como **La sabía**.
 
 **El gato.** `app-cat-mascot` (`shared/ui/molecules`) es una marioneta: las piezas del dibujo
-(`public/animations/gato.webp`) y la cara, dibujada con trazos, se mueven por separado en un lienzo.
-Sin librerías ni servicios externos. Según `mood` mira alrededor, sospecha, bosteza, habla, celebra, se
-ríe, guiña, se enoja, pone los ojos en blanco o duerme; las reacciones salen al azar sin repetir la
-última. La boca sigue el volumen de la palabra que suena (`pronunciation/domain/voice-envelope.ts`).
-`app-cat-companion` le suma el globo de texto (frases de `cat-lines.ts`) en flashcards, Repasar y
-cuestionarios. También sale en Inicio, resultados, juegos, Historia, Música y «¡Estás al día!». Es
-decorativo: no cambia el progreso ni lo leen los lectores de pantalla, se detiene fuera de pantalla y,
-con `prefers-reduced-motion`, cambia de postura sin animarse.
+(`public/animations/gato.webp`) y la cara, trazada con curvas que se deforman, se mueven por separado en
+un lienzo. Sin librerías ni servicios externos. Según `mood` tiene 9 rutinas de reposo, habla, canta,
+duerme y reacciona de más de 15 maneras (celebra, saca un trofeo, se tapa la cara, hace pataleta…)
+elegidas al azar sin repetir la última. Si lo tocas, protesta. La boca sigue el volumen de la palabra
+que suena (`pronunciation/domain/voice-envelope.ts`).
 
-En `cat-mascot/puppet/`: `acts.ts` tiene los movimientos (pistas `cuadro:valor`; ahí se ajustan o se
-agregan), `actor.ts` decide cuál toca y los enlaza sin saltos, y `draw.ts` dibuja cada postura. Todos
-los ánimos se ven en `/design-system`.
+`app-cat-companion` le suma el globo de texto en flashcards, Repasar y cuestionarios. `CatBanter` lleva
+la conversación: recuerda los aciertos y fallos seguidos (presume cada 3, da ánimo tras 3 fallos), saluda
+la primera tarjeta, avisa de la última y apura si pasan 18 s. El gato también sale en Inicio, resultados,
+juegos, Historia, Música y «¡Estás al día!». Es decorativo: no cambia el progreso ni lo leen los lectores
+de pantalla, se detiene fuera de pantalla y, con `prefers-reduced-motion`, cambia de postura sin animarse.
+
+Para cambiarlo: las frases están en `cat-mascot/cat-lines.ts`; los movimientos, en `puppet/acts.ts`
+(pistas `cuadro:valor`); `puppet/actor.ts` los enlaza y añade respiración, parpadeo y el vaivén de orejas
+y bigotes, y `puppet/draw.ts` dibuja cada postura. Todos los ánimos se ven en `/design-system`.
 
 **Truco para recordar (IA).** Al girar una flashcard, «Truco para recordar» pide a
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y

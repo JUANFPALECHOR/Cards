@@ -1,15 +1,25 @@
 /**
- * Ánimo del gato según el momento. `cat-mascot.ts` lo traduce a movimientos de la
- * marioneta; `happy` y `angry` son reacciones que terminan solas y vuelven al reposo.
+ * Ánimo del gato según el momento; `cat-mascot.ts` lo traduce a movimientos de la marioneta.
+ * `talking`, `singing` y `sleeping` duran mientras se mantengan; los demás son reacciones que
+ * terminan solas y vuelven al reposo (`proud` se repite cada tanto).
  */
 export const CAT_MOODS = [
   'idle',
   'talking',
-  'happy',
-  'angry',
-  'proud',
   'singing',
   'sleeping',
+  /** Acertó. */
+  'happy',
+  /** Acertó, pero le costó. */
+  'relieved',
+  /** Falló: el enojo es con la palabra. */
+  'angry',
+  /** Racha o resultado perfecto. */
+  'proud',
+  /** Pidió una pista. */
+  'idea',
+  /** Lleva rato sin responder. */
+  'waiting',
 ] as const;
 
 export type CatMood = (typeof CAT_MOODS)[number];

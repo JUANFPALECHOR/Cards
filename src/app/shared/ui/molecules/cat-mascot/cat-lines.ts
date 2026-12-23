@@ -1,43 +1,230 @@
 import { Injectable, InjectionToken, inject } from '@angular/core';
 import { RandomSource } from '../../../utils/random';
 
-/** Lo que dice el gato. Al fallar se enoja con la palabra, nunca con quien respondió. */
+/**
+ * Lo que dice el gato. Al fallar se enoja con la palabra, nunca con quien respondió.
+ * `{palabra}` se reemplaza por la palabra en inglés y `{n}` por la racha; las frases que los usan
+ * solo salen cuando se conocen.
+ */
 export const CAT_LINES = {
+  first: [
+    'Listo, arranquemos.',
+    '¿Con ganas? Yo tampoco, pero dale.',
+    'Primera del día. Sin miedo.',
+    'Calentemos motores.',
+    'Me puse la chaqueta para esto. No me falles.',
+    'A lo que vinimos.',
+    'Hoy te veo cara de políglota.',
+    'Vamos suave y sin tocar el diccionario.',
+  ],
   question: [
     '¿Te acuerdas de esta?',
     'Esta te la sabes… creo.',
     'Piénsala bien.',
     'A ver, sorpréndeme.',
     'Sin afán, yo espero.',
+    'No mires para los lados. Te estoy viendo.',
+    'Esta ya la vimos, ¿no?',
+    'Confía en tu primera corazonada.',
+    'Dila en voz alta, que no muerdo.',
+    '¿Qué dice ahí?',
+    'Respira y suéltala.',
+    'Yo la sé, pero no te voy a decir.',
+    'Cierra los ojos y recuérdala.',
+    'Imagínate usándola en una frase.',
+    'Esta sale en todas las series.',
+    'Te doy tres segundos. Mentira, los que quieras.',
+    'Si la sabes, te respeto.',
+    'Ojo con esta, que es mañosa.',
+    'Uy, me gusta esta.',
+    'Siguiente víctima.',
+    'Una más y nos vamos por un tinto.',
+    'Mi abuela felina se la sabe.',
+    'Concéntrate: modo ninja.',
+    '¿Fácil o te la explico con plastilina?',
   ],
-  revealed: ['¿Cómo te fue?', 'Sé honesto, no le cuento a nadie.', '¿La tenías?'],
-  good: ['¡Esa ya es tuya!', '¡Eso es!', '¡Qué nivel!', '¡De una!', 'Fácil, ¿no?'],
-  hard: ['¡Bien! Cada vez cuesta menos.', 'Costó, pero salió.', '¡Ahí vas!'],
+  retry: [
+    'Mira quién volvió…',
+    'Esta nos debe una.',
+    'Revancha. Ahora sí.',
+    'Te dije que volvería.',
+    'Segunda vuelta: esta vez cae.',
+    'A esta le tengo rabia. Acábala.',
+    'No te dejes de esta otra vez.',
+  ],
+  last: [
+    'La última. Con elegancia.',
+    'Una más y quedas libre.',
+    'Cierra con broche de oro.',
+    'Ya casi. No aflojes ahora.',
+    'Última y me quito la chaqueta.',
+    'El final siempre lo ganan los tercos.',
+  ],
+  revealed: [
+    '¿Cómo te fue?',
+    'Sé honesto, no le cuento a nadie.',
+    '¿La tenías?',
+    '¿Era esa o te hiciste el loco?',
+    'La verdad ante todo.',
+    '¿Sí o sí?',
+    'Mírame a los ojos. ¿La sabías?',
+    'Sin trampa, que aquí nadie te juzga. Bueno, yo un poquito.',
+    '¿Pensaste eso mismo?',
+    'Confiesa.',
+  ],
+  good: [
+    '¡Esa ya es tuya!',
+    '¡Eso es!',
+    '¡Qué nivel!',
+    '¡De una!',
+    'Fácil, ¿no?',
+    '¡Brutal!',
+    'Ni la pensaste.',
+    'Así, sin despeinarte.',
+    'Me quito el bigote. Digo, el sombrero.',
+    '¡Uy, quieto!',
+    'Te estás luciendo.',
+    'Shakespeare está nervioso.',
+    'Con esa pides café en Londres.',
+    'Tremendo. Lo admito.',
+    'Una menos.',
+    'Eso fue miau-ravilloso. Perdón.',
+    '¡Sigue así!',
+    'Impecable.',
+    'Ya casi sueñas en inglés.',
+    'Hasta yo me sorprendí.',
+    '«{palabra}» ya no te asusta.',
+    '«{palabra}», dominada.',
+    'Le ganaste a «{palabra}».',
+    '«{palabra}» firmó su rendición.',
+  ],
+  streak: [
+    '¡{n} seguidas! Alguien pare a esta bestia.',
+    'Van {n} al hilo. Me estás asustando.',
+    '{n} en línea. Esto ya es arte.',
+    '¡Racha de {n}! Me paro y aplaudo.',
+    '{n} sin fallar. ¿Seguro que no eres de Texas?',
+    'Con {n} seguidas ya puedes presumir.',
+    '¡{n}! Esto amerita trofeo.',
+    'Estás en llamas: {n} seguidas.',
+  ],
+  hard: [
+    '¡Bien! Cada vez cuesta menos.',
+    'Costó, pero salió.',
+    '¡Ahí vas!',
+    'Raspando, pero pasó.',
+    'Uf, sudé yo por ti.',
+    'Eso cuenta. Claro que cuenta.',
+    'La próxima sale sola.',
+    'Sufrido, pero tuyo.',
+    'Ya casi se te pega.',
+    'Por un bigote, pero la tenías.',
+    'Ganar feo también es ganar.',
+    '«{palabra}» dio pelea.',
+    'A «{palabra}» le falta poquito.',
+  ],
   again: [
     'Palabra terca. Ya le daremos otra vuelta.',
     'Esa palabra me cae mal.',
     '¿Quién inventó esa palabra?',
     'La próxima no se nos escapa.',
+    'No eres tú, es ella.',
+    'Anotada en mi lista negra.',
+    'Con esa he visto caer a muchos.',
+    'Así se aprende: a los golpes.',
+    'Tranquilo, vuelve en un ratico.',
+    'Esa se esconde. Ya la atraparemos.',
+    'Equivocarse es parte del plan.',
+    'Yo tampoco la sabía. No le digas a nadie.',
+    'La voy a mirar feo hasta que la aprendas.',
+    'El inglés es así de raro.',
+    '«{palabra}»… nos volveremos a ver.',
+    '¿«{palabra}»? Ni que fuera tan importante.',
+    'Tú y yo contra «{palabra}».',
+    '«{palabra}» ganó hoy. Solo hoy.',
+  ],
+  slump: [
+    'Racha rara. Respira y seguimos.',
+    'Van varias difíciles juntas. Es normal.',
+    'Tómate un agüita. Yo cuido las tarjetas.',
+    'Estas son las que más enseñan.',
+    'Si fuera fácil, no tendría chaqueta.',
+    'Despacio. Mejor pocas y bien.',
+    'Todos los cracks tuvieron un día así.',
+    'No te frustres, que las repetimos.',
+  ],
+  hint: [
+    'Te soplo, pero no le digas a nadie.',
+    'Una ayudita entre amigos.',
+    'Pss… mira esto.',
+    'Se me prendió el bombillo.',
+    'Pista gratis. La próxima te cuesta atún.',
+    'Bueno, pero solo un pedacito.',
+    'Ahí te va una luz.',
+    'Eso no es trampa, es estrategia.',
+  ],
+  waiting: [
+    '¿Sigues ahí?',
+    'Me estoy haciendo viejo…',
+    'Ya me dio sueño.',
+    'Sin presión. Bueno, un poquito.',
+    '¿Pido una pista por ti?',
+    'Parpadea si necesitas ayuda.',
+    'Se me durmió la pata.',
+    'Yo aquí, contando mis bigotes.',
+    '¿Fuiste por café? Tráeme uno.',
+    'Si no la sabes, no pasa nada.',
+    'El silencio también es una respuesta.',
+  ],
+  poke: [
+    '¡Ey! ¿Qué te pasa?',
+    'La chaqueta es de tela fina, no toques.',
+    'Jajaja, ¡para!',
+    '¿Se te perdió algo?',
+    'Una caricia más y cobro.',
+    'Estoy trabajando.',
+    'Las respuestas están en la tarjeta, no en mi panza.',
+    '¡Casi me matas del susto!',
+    'Eso cuesta un atún.',
+    '¿Te parezco un botón?',
+    'Bueno, pero solo porque me caes bien.',
+    'Procrastinar se escribe con P de «pilas».',
+    'Miau. ¿Contento?',
   ],
 } as const satisfies Record<string, readonly string[]>;
 
 export type CatLine = keyof typeof CAT_LINES;
+
+export interface CatLineDetails {
+  readonly word?: string;
+  readonly count?: number;
+}
 
 export const CAT_RANDOM = new InjectionToken<RandomSource>('CAT_RANDOM', {
   providedIn: 'root',
   factory: () => Math.random,
 });
 
-/** Elige frases al azar sin repetir la anterior, en toda la app. */
+/** Una palabra muy larga no cabe bien dentro de una frase. */
+const MAX_WORD = 24;
+
+/** Elige frases al azar, en toda la app, sin repetir las que dijo hace poco. */
 @Injectable({ providedIn: 'root' })
 export class CatLines {
   private readonly random = inject(CAT_RANDOM);
-  private readonly last = new Map<CatLine, string>();
+  private readonly recent = new Map<CatLine, readonly string[]>();
 
-  pick(kind: CatLine): string {
-    const pool = CAT_LINES[kind].filter((line) => line !== this.last.get(kind));
+  pick(kind: CatLine, { word, count }: CatLineDetails = {}): string {
+    const usable = CAT_LINES[kind].filter(
+      (line: string) =>
+        (!line.includes('{palabra}') || (!!word && word.length <= MAX_WORD)) &&
+        (!line.includes('{n}') || count !== undefined),
+    );
+    const recent = this.recent.get(kind) ?? [];
+    const pool = usable.filter((line) => !recent.includes(line));
     const line = pool[Math.floor(this.random() * pool.length)];
-    this.last.set(kind, line);
-    return line;
+    // Recuerda la mitad de las frases: así no vuelven hasta que hayan pasado varias.
+    this.recent.set(kind, [line, ...recent].slice(0, Math.floor(usable.length / 2)));
+    return line.replace('{palabra}', word ?? '').replace('{n}', String(count ?? ''));
   }
 }

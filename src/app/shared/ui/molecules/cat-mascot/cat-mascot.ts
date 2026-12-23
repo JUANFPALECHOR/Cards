@@ -8,6 +8,7 @@ import {
   effect,
   inject,
   input,
+  output,
   signal,
   viewChild,
 } from '@angular/core';
@@ -15,11 +16,11 @@ import { CatMood } from './cat-mood';
 import { CAT_STAGE, CatStage } from './cat-stage';
 
 /** Cada cuánto vuelve a celebrar mientras está orgulloso. */
-export const CHEER_EVERY_MS = 4500;
+export const CHEER_EVERY_MS = 5200;
 
 /**
  * Mascota: una marioneta dibujada en un lienzo (carpeta `puppet`) que respira, habla, celebra, se
- * enoja y duerme.
+ * enoja y duerme. Si la tocan, reacciona.
  * Decorativa: queda fuera del árbol de accesibilidad y nunca es la única señal de un estado; si no
  * se puede cargar, no se ve nada y la pantalla funciona igual.
  */
@@ -33,7 +34,10 @@ export const CHEER_EVERY_MS = 4500;
     '[class.is-ready]': 'stage() !== null',
   },
   styleUrl: './cat-mascot.scss',
-  template: `<canvas #canvas></canvas>`,
+  template: `
+    <canvas #canvas></canvas>
+    <span class="touch" (click)="poke()"></span>
+  `,
 })
 export class CatMascot {
   readonly mood = input<CatMood>('idle');
@@ -43,6 +47,9 @@ export class CatMascot {
   readonly framed = input(false, { transform: booleanAttribute });
   /** Apertura de la boca (0–100) según el audio que suena; `null` si no se conoce. */
   readonly voice = input<(() => number | null) | null>(null);
+
+  /** Lo tocaron. */
+  readonly poked = output<void>();
 
   protected readonly stage = signal<CatStage | null>(null);
   private readonly createStage = inject(CAT_STAGE);
@@ -78,25 +85,29 @@ export class CatMascot {
       this.turn();
       if (!stage) return;
 
-      stage.setSleeping(mood === 'sleeping');
       const speaking = mood === 'talking' || mood === 'singing';
-      stage.setTalking(speaking);
-
-      if (mood === 'happy' || mood === 'angry') stage.react(mood);
+      stage.setActivity(speaking || mood === 'sleeping' ? mood : 'idle');
+      if (!speaking && mood !== 'idle' && mood !== 'sleeping') stage.react(mood);
       if (mood === 'proud') {
-        stage.react('happy');
-        const timer = setInterval(() => stage.react('happy'), CHEER_EVERY_MS);
+        const timer = setInterval(() => stage.react('proud'), CHEER_EVERY_MS);
         onCleanup(() => clearInterval(timer));
       }
       if (speaking) onCleanup(this.moveMouth(stage));
     });
   }
 
+  protected poke(): void {
+    const stage = this.stage();
+    if (!stage) return;
+    stage.react('poke');
+    this.poked.emit();
+  }
+
   private async start(canvas: HTMLCanvasElement, destroyRef: DestroyRef): Promise<void> {
     let stage: CatStage;
     try {
       const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-      stage = await this.createStage(canvas, still);
+      stage = await this.createStage(canvas, { still, framed: this.framed() });
     } catch {
       return;
     }

@@ -24,7 +24,7 @@
   border: 1px solid var(--color-border);
 
   @include up(md) {
-    grid-template-columns: minmax(0, 1fr) 14rem;
+    grid-template-columns: minmax(0, 1fr) 17rem;
     padding: var(--space-8) var(--space-10);
   }
 }
@@ -85,7 +85,6 @@
 .hero-art {
   position: relative;
   display: none;
-  aspect-ratio: 1;
 
   @include up(md) {
     display: block;
@@ -93,6 +92,6 @@
 
   app-cat-mascot {
     --cat-frame: color-mix(in srgb, var(--color-surface) 65%, transparent);
-    width: 100%;
+    --cat-width: 100%;
   }
 }
