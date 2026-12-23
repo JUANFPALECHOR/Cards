@@ -89,11 +89,13 @@ primera letra, la frase de ejemplo (con la palabra oculta en ES→EN) y más let
 letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se registra como
 **Me costó**, no como **La sabía**.
 
-**Gato animado.** En flashcards y Repasar, `app-cat-mascot` (`shared/ui/molecules`, SVG + CSS, sin
-librerías) respira y parpadea, mueve la boca mientras suena la palabra y reacciona a cada respuesta
-(`mood`: `idle` · `talking` · `happy` · `angry`). Es decorativo: no cambia el progreso ni lo leen los
-lectores de pantalla. Con teclado cambia de cara sin gesto y con `prefers-reduced-motion` no se mueve.
-Los cuatro estados se ven en `/design-system`.
+**El gato.** `app-cat-mascot` (`shared/ui/molecules`) muestra una pose al azar según el momento
+(`mood`) y la anima con CSS; nunca repite la anterior. `app-cat-companion` le suma el globo de texto
+en flashcards, Repasar y cuestionarios. También sale en Inicio, resultados, juegos, Historia, Música y
+«¡Estás al día!». Es decorativo: no cambia el progreso ni lo leen los lectores de pantalla, y con
+`prefers-reduced-motion` no se mueve. Para agregar una variante: WebP cuadrado de 480 px sin fondo en
+`public/images/cat/` y su nombre en `cat-poses.ts` (ahí también están las frases). Todos los ánimos se
+ven en `/design-system`.
 
 **Truco para recordar (IA).** Al girar una flashcard, «Truco para recordar» pide a
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y

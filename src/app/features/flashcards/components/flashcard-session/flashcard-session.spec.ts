@@ -6,6 +6,7 @@ import {
   PronunciationPlayer,
   pronunciationKey,
 } from '../../../pronunciation/state/pronunciation-player';
+import { CAT_LINES } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
 import { CardAnswer, FlashcardSession, REACTION_MS } from './flashcard-session';
 import { SessionSummary } from '../../domain/study-session';
 
@@ -141,6 +142,7 @@ describe('FlashcardSession', () => {
         press('Mostrar respuesta');
         press('No la sabía');
         expect(mood(element)).toBe('angry');
+        expect(CAT_LINES.again).toContain(element.querySelector('.bubble')?.textContent);
         vi.advanceTimersByTime(REACTION_MS);
         fixture.detectChanges();
         expect(mood(element)).toBe('idle');

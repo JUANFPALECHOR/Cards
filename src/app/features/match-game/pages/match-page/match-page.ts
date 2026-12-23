@@ -15,6 +15,7 @@ import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { MatchBoard, Selection, Side } from '../../components/match-board/match-board';
 import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
@@ -44,7 +45,17 @@ const WRONG_FEEDBACK_MS = 450;
 @Component({
   selector: 'app-match-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Button, Icon, Skeleton, EmptyState, ProgressBar, MatchBoard, NextStepCard],
+  imports: [
+    RouterLink,
+    Button,
+    Icon,
+    Skeleton,
+    EmptyState,
+    ProgressBar,
+    CatMascot,
+    MatchBoard,
+    NextStepCard,
+  ],
   templateUrl: './match-page.html',
   styleUrl: './match-page.scss',
 })

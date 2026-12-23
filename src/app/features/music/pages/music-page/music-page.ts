@@ -18,6 +18,7 @@ import { toAppError } from '../../../../core/supabase/app-error';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { SearchField } from '../../../../shared/ui/molecules/search-field/search-field';
 import {
@@ -88,6 +89,7 @@ const LOOP_LEAD_MS = 250;
     Icon,
     Skeleton,
     EmptyState,
+    CatMascot,
     SearchField,
     LyricsView,
     SyncPanel,

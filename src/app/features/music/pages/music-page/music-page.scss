@@ -32,6 +32,7 @@
 
 // ---------- Cabecera de búsqueda ----------
 .hero {
+  position: relative;
   display: grid;
   gap: var(--space-2);
 
@@ -55,6 +56,18 @@
       background-clip: text;
       -webkit-background-clip: text;
       color: transparent;
+    }
+  }
+
+  .hero-cat {
+    display: none;
+
+    @include up(md) {
+      position: absolute;
+      right: 0;
+      bottom: 0;
+      display: block;
+      width: 13rem;
     }
   }
 

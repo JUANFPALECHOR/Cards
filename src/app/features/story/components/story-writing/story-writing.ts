@@ -7,7 +7,7 @@ import {
   input,
   signal,
 } from '@angular/core';
-import { Icon } from '../../../../shared/ui/atoms/icon/icon';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
 import { GenreInfo, StoryWord } from '../../domain/story';
 
 const MESSAGES = [
@@ -20,11 +20,11 @@ const MESSAGES = [
   'Preparando el reto final…',
 ];
 
-/** Pantalla de espera mientras la IA escribe: tus palabras «entran» al libro. */
+/** Pantalla de espera mientras la IA escribe: tus palabras aparecen junto al gato. */
 @Component({
   selector: 'app-story-writing',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [CatMascot],
   templateUrl: './story-writing.html',
   styleUrl: './story-writing.scss',
   host: { '[style.--a]': 'genre().colors[0]', '[style.--b]': 'genre().colors[1]' },

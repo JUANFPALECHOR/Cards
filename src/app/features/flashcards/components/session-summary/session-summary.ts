@@ -1,5 +1,6 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Icon } from '../../../../shared/ui/atoms/icon/icon';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
+import { CatMood, moodForPercent } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { SessionSummary as Summary } from '../../domain/study-session';
 
@@ -7,10 +8,10 @@ import { SessionSummary as Summary } from '../../domain/study-session';
 @Component({
   selector: 'app-session-summary',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon, ProgressBar],
+  imports: [CatMascot, ProgressBar],
   styleUrl: './session-summary.scss',
   template: `
-    <span class="icon"><app-icon name="check" [size]="28" /></span>
+    <app-cat-mascot framed [mood]="mood()" />
     <h2 class="title">{{ title() }}</h2>
     <p class="percent">
       <strong>{{ summary().percent }}%</strong> de aciertos
@@ -43,4 +44,6 @@ import { SessionSummary as Summary } from '../../domain/study-session';
 export class SessionSummary {
   readonly summary = input.required<Summary>();
   readonly title = input('¡Sesión completada!');
+
+  protected readonly mood = computed<CatMood>(() => moodForPercent(this.summary().percent));
 }

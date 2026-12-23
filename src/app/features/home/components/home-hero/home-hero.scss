@@ -91,30 +91,8 @@
     display: block;
   }
 
-  img {
-    position: relative;
+  app-cat-mascot {
+    --cat-frame: color-mix(in srgb, var(--color-surface) 65%, transparent);
     width: 100%;
-    height: 100%;
-    object-fit: contain;
-    animation: float 6s var(--ease-in-out) infinite alternate;
-  }
-}
-
-.hero-orb {
-  position: absolute;
-  inset: 12%;
-  border-radius: 50%;
-  background: color-mix(in srgb, var(--color-surface) 65%, transparent);
-}
-
-@keyframes float {
-  to {
-    transform: translateY(-6px);
-  }
-}
-
-@include reduced-motion {
-  .hero-art img {
-    animation: none;
   }
 }

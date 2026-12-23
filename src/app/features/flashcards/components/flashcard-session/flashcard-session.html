@@ -8,10 +8,13 @@
 </div>
 <app-progress-bar [value]="position()" [max]="total()" label="Avance de la sesión" />
 
-<div class="companion" aria-hidden="true">
-  <app-cat-mascot [mood]="mood()" [still]="reaction()?.still ?? false" />
-  <p class="bubble" [attr.lang]="talking() ? 'en' : null">{{ bubble() }}</p>
-</div>
+<app-cat-companion
+  [mood]="mood()"
+  [text]="bubble()"
+  [lang]="talking() ? 'en' : null"
+  [turn]="position()"
+  [still]="reaction()?.still ?? false"
+/>
 
 <div class="stage">
   @for (item of current(); track item.key) {

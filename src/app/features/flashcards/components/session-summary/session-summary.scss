@@ -24,14 +24,8 @@
   }
 }
 
-.icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  color: var(--color-on-success-soft);
-  background: var(--color-success-soft);
-  border-radius: var(--radius-full);
+app-cat-mascot {
+  --cat-frame: var(--color-success-soft);
 }
 
 .title {

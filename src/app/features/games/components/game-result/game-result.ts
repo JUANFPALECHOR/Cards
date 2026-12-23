@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
-import { Icon, IconName } from '../../../../shared/ui/atoms/icon/icon';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
+import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 
 export interface GameStat {
   readonly label: string;
@@ -10,13 +11,11 @@ export interface GameStat {
 @Component({
   selector: 'app-game-result',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [CatMascot, Icon],
   styleUrl: '../game-card.scss',
   template: `
     <section class="card" aria-labelledby="result-title" role="status">
-      <span class="hero-icon" [attr.data-tone]="tone()"
-        ><app-icon [name]="icon()" [size]="30"
-      /></span>
+      <app-cat-mascot framed [mood]="isNewRecord() ? 'proud' : 'happy'" />
       <h1 id="result-title">{{ title() }}</h1>
       <p class="score">
         <strong>{{ score() }}</strong> puntos
@@ -41,8 +40,6 @@ export interface GameStat {
 })
 export class GameResult {
   readonly title = input.required<string>();
-  readonly icon = input<IconName>('star');
-  readonly tone = input<'primary' | 'success' | 'accent' | 'info'>('success');
   readonly score = input.required<number>();
   readonly best = input(0);
   readonly isNewRecord = input(false);

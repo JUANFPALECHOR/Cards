@@ -1,10 +1,5 @@
 <div class="stage" role="status" aria-live="polite">
-  <div class="book" aria-hidden="true">
-    <span class="emoji"><app-icon [name]="genre().icon" [size]="40" /></span>
-    <span class="page left"></span>
-    <span class="page right"></span>
-    <span class="quill"><app-icon name="feather" [size]="28" /></span>
-  </div>
+  <app-cat-mascot framed mood="reading" />
   <ul class="words" aria-hidden="true">
     @for (word of words(); track word.itemId; let i = $index) {
       <li [style.--i]="i" lang="en">{{ word.term }}</li>

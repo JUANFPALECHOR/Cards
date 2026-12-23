@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { GenreInfo, StoryWord } from '../../domain/story';
 
@@ -16,7 +17,7 @@ const COLORS = ['#f59e0b', '#ef4444', '#10b981', '#3b82f6', '#a855f7', '#ec4899'
 @Component({
   selector: 'app-story-result',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [CatMascot, Icon],
   templateUrl: './story-result.html',
   styleUrl: './story-result.scss',
   host: { '[style.--a]': 'genre().colors[0]', '[style.--b]': 'genre().colors[1]' },

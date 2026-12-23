@@ -11,7 +11,8 @@ import { IconButton } from '../../shared/ui/atoms/icon-button/icon-button';
 import { InputControl } from '../../shared/ui/atoms/input/input';
 import { Skeleton } from '../../shared/ui/atoms/skeleton/skeleton';
 import { Spinner } from '../../shared/ui/atoms/spinner/spinner';
-import { CatMascot, CatMood } from '../../shared/ui/molecules/cat-mascot/cat-mascot';
+import { CatMascot } from '../../shared/ui/molecules/cat-mascot/cat-mascot';
+import { CAT_POSES, CatMood } from '../../shared/ui/molecules/cat-mascot/cat-poses';
 import { EmptyState } from '../../shared/ui/molecules/empty-state/empty-state';
 import { FormField } from '../../shared/ui/molecules/form-field/form-field';
 import { PageHeader } from '../../shared/ui/molecules/page-header/page-header';
@@ -90,7 +91,7 @@ export class DesignSystemPage {
     'info',
   ];
 
-  protected readonly catMoods: readonly CatMood[] = ['idle', 'talking', 'happy', 'angry'];
+  protected readonly catMoods = Object.keys(CAT_POSES) as CatMood[];
   protected readonly sampleCards: readonly StudyCard[] = [
     ['come in', 'pasa', 'Come in! The door is open.'],
     ['firewall', 'cortafuegos', 'The firewall blocked the connection.'],

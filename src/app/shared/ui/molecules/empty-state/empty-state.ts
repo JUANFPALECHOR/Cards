@@ -1,11 +1,13 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { CatMascot } from '../cat-mascot/cat-mascot';
+import { CatMood } from '../cat-mascot/cat-poses';
 import { Icon, IconName } from '../../atoms/icon/icon';
 
 /** Estado vacío o de error: explica qué ocurre y ofrece la siguiente acción (contenido proyectado). */
 @Component({
   selector: 'app-empty-state',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Icon],
+  imports: [CatMascot, Icon],
   host: { '[attr.data-tone]': 'tone()' },
   styles: `
     :host {
@@ -29,6 +31,9 @@ import { Icon, IconName } from '../../atoms/icon/icon';
     :host([data-tone='success']) {
       --empty-icon-bg: var(--color-success-soft);
       --empty-icon-fg: var(--color-on-success-soft);
+    }
+    app-cat-mascot {
+      --cat-frame: var(--empty-icon-bg);
     }
     .icon {
       display: grid;
@@ -59,7 +64,11 @@ import { Icon, IconName } from '../../atoms/icon/icon';
     }
   `,
   template: `
-    <span class="icon"><app-icon [name]="icon()" [size]="26" /></span>
+    @if (cat(); as mood) {
+      <app-cat-mascot framed [mood]="mood" />
+    } @else {
+      <span class="icon"><app-icon [name]="icon()" [size]="26" /></span>
+    }
     @if (level() === 2) {
       <h2 class="title">{{ title() }}</h2>
     } @else {
@@ -73,6 +82,8 @@ import { Icon, IconName } from '../../atoms/icon/icon';
 })
 export class EmptyState {
   readonly icon = input<IconName>('info');
+  /** Muestra al gato en lugar del icono. */
+  readonly cat = input<CatMood | null>(null);
   readonly title = input.required<string>();
   readonly description = input<string | null>(null);
   readonly tone = input<'primary' | 'danger' | 'success'>('primary');

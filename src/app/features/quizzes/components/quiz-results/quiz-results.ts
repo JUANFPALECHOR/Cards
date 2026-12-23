@@ -1,5 +1,7 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { languagesOf } from '../../../../core/models/study-direction';
+import { CatMascot } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
+import { CatMood, moodForPercent } from '../../../../shared/ui/molecules/cat-mascot/cat-poses';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
 import { QuizAnswer, QuizResult } from '../../models/quiz';
 
@@ -7,10 +9,11 @@ import { QuizAnswer, QuizResult } from '../../models/quiz';
 @Component({
   selector: 'app-quiz-results',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [ProgressBar],
+  imports: [CatMascot, ProgressBar],
   styleUrl: './quiz-results.scss',
   template: `
     <section class="score" aria-labelledby="quiz-score-title">
+      <app-cat-mascot framed [mood]="mood()" />
       <h2 id="quiz-score-title" class="title">{{ headline() }}</h2>
       <p class="percent">
         <strong>{{ result().percent }}%</strong> de respuestas correctas
@@ -75,6 +78,8 @@ export class QuizResults {
   protected readonly toReview = computed(() =>
     this.answers().filter((answer) => answer.outcome !== 'correct'),
   );
+
+  protected readonly mood = computed<CatMood>(() => moodForPercent(this.result().percent));
 
   protected readonly headline = computed(() => {
     const percent = this.result().percent;
