@@ -14,6 +14,12 @@ import {
 import { CatMood } from './cat-mood';
 import { CAT_STAGE, CatStage } from './cat-stage';
 
+/**
+ * Cuánto se espera antes de dejarlo quieto con movimiento reducido. El plan gratis de Rive muestra
+ * primero su pantalla de presentación (unos 2 s): congelar antes dejaría el lienzo en negro.
+ */
+export const STILL_AFTER_MS = 3500;
+
 /** Cada cuánto vuelve a celebrar mientras está orgulloso. */
 export const CHEER_EVERY_MS = 4500;
 
@@ -104,8 +110,9 @@ export class CatMascot {
     destroyRef.onDestroy(() => resize.disconnect());
 
     if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // Movimiento reducido: se dibuja una vez y queda quieto.
-      requestAnimationFrame(() => requestAnimationFrame(() => stage.freeze()));
+      // Movimiento reducido: aparece y queda quieto.
+      const still = setTimeout(() => stage.freeze(), STILL_AFTER_MS);
+      destroyRef.onDestroy(() => clearTimeout(still));
     }
     this.stage.set(stage);
   }

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CHEER_EVERY_MS, CatMascot, babble } from './cat-mascot';
+import { CHEER_EVERY_MS, CatMascot, STILL_AFTER_MS, babble } from './cat-mascot';
 import { CAT_STAGE, CatStage } from './cat-stage';
 
 describe('CatMascot', () => {
@@ -79,6 +79,22 @@ describe('CatMascot', () => {
       expect(stage.react).toHaveBeenCalledTimes(3);
       expect(stage.setSleeping).toHaveBeenLastCalledWith(true);
       await back;
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it('con movimiento reducido se queda quieto, pero no antes de tiempo', async () => {
+    vi.stubGlobal('matchMedia', () => ({ matches: true }));
+    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
+    try {
+      const fixture = TestBed.createComponent(CatMascot);
+      TestBed.tick();
+      await vi.advanceTimersByTimeAsync(STILL_AFTER_MS - 1);
+      expect(stage.freeze).not.toHaveBeenCalled();
+      await vi.advanceTimersByTimeAsync(1);
+      expect(stage.freeze).toHaveBeenCalledOnce();
+      fixture.destroy();
     } finally {
       vi.useRealTimers();
     }

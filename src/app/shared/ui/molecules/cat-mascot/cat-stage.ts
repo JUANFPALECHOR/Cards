@@ -62,7 +62,7 @@ async function createRiveStage(canvas: HTMLCanvasElement): Promise<CatStage> {
       canvas,
       riveFile: file,
       artboard: 'Gato',
-      stateMachines: 'Gato',
+      stateMachine: 'Gato',
       autoplay: true,
       autoBind: true,
       shouldDisableRiveListeners: true,
