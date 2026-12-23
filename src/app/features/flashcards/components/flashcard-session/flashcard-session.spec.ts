@@ -1,6 +1,12 @@
+import { signal } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
 import { StudyCard } from '../../models/study-card';
-import { CardAnswer, FlashcardSession } from './flashcard-session';
+import {
+  PlaybackState,
+  PronunciationPlayer,
+  pronunciationKey,
+} from '../../../pronunciation/state/pronunciation-player';
+import { CardAnswer, FlashcardSession, REACTION_MS } from './flashcard-session';
 import { SessionSummary } from '../../domain/study-session';
 
 const cards: StudyCard[] = [
@@ -113,5 +119,68 @@ describe('FlashcardSession', () => {
     expect(answered.map((a) => a.grade)).toEqual(['hard']);
     // La pista no pasa a la siguiente tarjeta.
     expect(element.querySelector('.hints')).toBeNull();
+  });
+
+  describe('gato', () => {
+    const mood = (element: HTMLElement) =>
+      element.querySelector('app-cat-mascot')?.getAttribute('data-mood');
+
+    it('reacciona a cada respuesta y vuelve al reposo', async () => {
+      const { element, fixture, click } = await setup();
+      expect(mood(element)).toBe('idle');
+
+      vi.useFakeTimers();
+      try {
+        const buttons = () => [...element.querySelectorAll('button')];
+        const press = (text: string) => {
+          buttons()
+            .find((b) => b.textContent?.includes(text))!
+            .click();
+          fixture.detectChanges();
+        };
+        press('Mostrar respuesta');
+        press('No la sabía');
+        expect(mood(element)).toBe('angry');
+        vi.advanceTimersByTime(REACTION_MS);
+        fixture.detectChanges();
+        expect(mood(element)).toBe('idle');
+      } finally {
+        vi.useRealTimers();
+      }
+
+      await click('Mostrar respuesta');
+      await click('La sabía');
+      expect(mood(element)).toBe('happy');
+    });
+
+    it('con el teclado cambia de cara sin hacer el gesto', async () => {
+      const { element, fixture } = await setup();
+      for (const key of [' ', '3']) {
+        element.dispatchEvent(new KeyboardEvent('keydown', { key, bubbles: true }));
+        await fixture.whenStable();
+      }
+      expect(mood(element)).toBe('happy');
+      expect(element.querySelector('app-cat-mascot')?.hasAttribute('data-still')).toBe(true);
+    });
+
+    it('habla solo mientras suena la palabra de la tarjeta', async () => {
+      const state = signal<PlaybackState | null>(null);
+      TestBed.overrideProvider(PronunciationPlayer, {
+        useValue: { state, stopIfCurrent: () => undefined },
+      });
+      const { element, fixture } = await setup();
+      const play = async (value: PlaybackState | null) => {
+        state.set(value);
+        await fixture.whenStable();
+        return mood(element);
+      };
+
+      const key = pronunciationKey('1', 'run');
+      expect(await play({ key, rate: 1, phase: 'loading' })).toBe('idle');
+      expect(await play({ key, rate: 1, phase: 'playing' })).toBe('talking');
+      expect(element.querySelector('.bubble')?.textContent).toBe('run');
+      expect(await play({ key: 'otra', rate: 1, phase: 'playing' })).toBe('idle');
+      expect(await play(null)).toBe('idle');
+    });
   });
 });

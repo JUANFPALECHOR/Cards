@@ -1,0 +1,114 @@
+<svg viewBox="0 0 200 180" fill="none" stroke-linecap="round" stroke-linejoin="round">
+  <defs>
+    <clipPath [attr.id]="leftEye">
+      <path d="M57 82 L91 91 Q90 107 75 106 Q59 103 57 82Z" />
+    </clipPath>
+    <clipPath [attr.id]="rightEye">
+      <path d="M143 82 L109 91 Q110 107 125 106 Q141 103 143 82Z" />
+    </clipPath>
+  </defs>
+
+  <g class="gesture">
+    <!-- Cuerpo: chaqueta deportiva -->
+    <g class="body" stroke-width="3">
+      <path d="M22 184 C24 152 52 136 76 131 L124 131 C148 136 176 152 178 184Z" fill="#292932" />
+      <path d="M80 128 L100 160 L120 128Z" fill="#f3cf97" />
+      <path d="M100 160 V184" stroke="#85858f" />
+      <path d="M78 122 L64 134 L88 157 L100 160Z" fill="#363641" />
+      <path d="M122 122 L136 134 L112 157 L100 160Z" fill="#363641" />
+      <g stroke="#fff" stroke-width="4" stroke-linecap="butt">
+        <path d="M56 141 C44 149 38 164 37 182" />
+        <path d="M65 145 C54 153 48 166 47 182" />
+        <path d="M144 141 C156 149 162 164 163 182" />
+        <path d="M135 145 C146 153 152 166 153 182" />
+      </g>
+    </g>
+
+    <g class="head">
+      <g stroke="#1d120e" stroke-width="3">
+        <g class="ear">
+          <path d="M42 78 L34 12 Q35 5 42 9 L88 46Z" fill="#4a2b20" />
+          <path d="M50 62 L43 23 L74 48Z" fill="#b4644f" stroke="none" />
+        </g>
+        <path d="M158 78 L166 12 Q165 5 158 9 L112 46Z" fill="#4a2b20" />
+        <path d="M150 62 L157 23 L126 48Z" fill="#b4644f" stroke="none" />
+        <path
+          d="M100 38 C138 38 160 58 164 84 L171 93 L163 97 L165 107 L155 108 C144 126 124 135 100 135 C76 135 56 126 45 108 L35 107 L37 97 L29 93 L36 84 C40 58 62 38 100 38Z"
+          fill="#f8d9a6"
+        />
+      </g>
+      <path
+        d="M100 50 C110 50 116 63 132 66 C149 69 154 82 150 97 C145 117 123 128 100 128 C77 128 55 117 50 97 C46 82 51 69 68 66 C84 63 90 50 100 50Z"
+        fill="#4a2b20"
+      />
+      <g class="whiskers" stroke-width="2">
+        <path d="M40 101 L14 97 M41 107 L13 110 M160 101 L186 97 M159 107 L187 110" />
+      </g>
+
+      @if (eyesOpen()) {
+        <g [attr.clip-path]="leftClip">
+          <path d="M50 74 H96 V110 H50Z" fill="#fff" />
+          <circle cx="78" cy="94" r="8" fill="#5f9bc9" />
+          <circle cx="78" cy="94" r="4.5" fill="#15151c" />
+          <circle cx="80.5" cy="91.5" r="1.6" fill="#fff" />
+          <path class="lid" d="M50 50 H96 V80 H50Z" fill="#4a2b20" />
+        </g>
+        <g [attr.clip-path]="rightClip">
+          <path d="M104 74 H150 V110 H104Z" fill="#fff" />
+          <circle cx="122" cy="94" r="8" fill="#5f9bc9" />
+          <circle cx="122" cy="94" r="4.5" fill="#15151c" />
+          <circle cx="124.5" cy="91.5" r="1.6" fill="#fff" />
+          <path class="lid" d="M104 50 H150 V80 H104Z" fill="#4a2b20" />
+        </g>
+        <g stroke="#1d120e" stroke-width="3">
+          <path d="M57 82 L91 91 Q90 107 75 106 Q59 103 57 82Z" />
+          <path d="M143 82 L109 91 Q110 107 125 106 Q141 103 143 82Z" />
+        </g>
+      } @else {
+        <g stroke="#fff" stroke-width="4.5">
+          <path d="M61 97 Q74 80 87 97" />
+          <path d="M113 97 Q126 80 139 97" />
+        </g>
+      }
+
+      <g stroke="#140b08" stroke-width="5">
+        <path class="brow brow-left" d="M59 73 L87 80" />
+        <path class="brow brow-right" d="M141 73 L113 80" />
+      </g>
+
+      <path d="M93 101 Q100 98 107 101 L100 108Z" fill="#140b08" />
+      @switch (mood()) {
+        @case ('talking') {
+          <g class="mouth" stroke="#140b08" stroke-width="2.5">
+            <path d="M88 111 Q100 115 112 111 Q111 125 100 125 Q89 125 88 111Z" fill="#7d2430" />
+            <path
+              d="M93 121 Q100 115 107 121 Q104 125 100 125 Q96 125 93 121Z"
+              fill="#ee8d8d"
+              stroke="none"
+            />
+          </g>
+        }
+        @case ('happy') {
+          <g stroke="#140b08" stroke-width="2.5">
+            <path d="M84 109 Q100 116 116 109 Q114 126 100 126 Q86 126 84 109Z" fill="#7d2430" />
+            <path
+              d="M92 122 Q100 115 108 122 Q105 126 100 126 Q95 126 92 122Z"
+              fill="#ee8d8d"
+              stroke="none"
+            />
+          </g>
+        }
+        @case ('angry') {
+          <path d="M87 120 Q100 109 113 120" stroke="#140b08" stroke-width="3.5" />
+        }
+        @default {
+          <path
+            d="M100 108 V112 M84 111 Q91 120 100 112 Q109 120 118 109"
+            stroke="#140b08"
+            stroke-width="3.5"
+          />
+        }
+      }
+    </g>
+  </g>
+</svg>

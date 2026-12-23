@@ -1,0 +1,235 @@
+@use 'mixins' as *;
+
+// Solo transform. El reposo es un bucle CSS lento (no ocupa el hilo principal); las reacciones son
+// gestos cortos porque se repiten en cada tarjeta. `data-still` (teclado) quita el gesto.
+
+:host {
+  display: block;
+  width: 7.5rem;
+  pointer-events: none;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.gesture,
+.body,
+.head,
+.ear,
+.mouth,
+.brow {
+  transform-box: view-box;
+}
+
+.body {
+  stroke: #111116;
+}
+
+.whiskers {
+  stroke: #1d120e;
+}
+
+// Sobre fondo oscuro, el contorno negro desaparecería.
+:host-context([data-theme='dark']) {
+  .body {
+    stroke: #6b6e8c;
+  }
+
+  .whiskers {
+    stroke: var(--color-text-muted);
+  }
+}
+
+.gesture {
+  transform-origin: 50% 100%;
+}
+
+.body {
+  transform-origin: 50% 100%;
+  animation: breathe 3.6s ease-in-out infinite;
+}
+
+.head {
+  transform-origin: 100px 130px;
+  animation: sway 7.2s ease-in-out infinite;
+}
+
+.lid {
+  animation: blink 7.2s linear infinite;
+}
+
+.ear {
+  transform-origin: 66px 62px;
+  animation: flick 7.2s var(--ease-in-out) infinite;
+}
+
+.brow {
+  transition: transform var(--duration-base) var(--ease-out);
+}
+
+.brow-left {
+  transform-origin: 73px 77px;
+}
+
+.brow-right {
+  transform-origin: 127px 77px;
+}
+
+:host([data-mood='talking']) {
+  .brow {
+    transform: translateY(-4px);
+  }
+
+  .mouth {
+    transform-origin: 100px 111px;
+    animation: talk 760ms linear infinite;
+  }
+}
+
+:host([data-mood='happy']) {
+  .brow-left {
+    transform: translateY(-7px) rotate(-26deg);
+  }
+
+  .brow-right {
+    transform: translateY(-7px) rotate(26deg);
+  }
+
+  .gesture {
+    animation: hop 300ms var(--ease-out);
+  }
+}
+
+:host([data-mood='angry']) {
+  .brow-left {
+    transform: translateY(4px) rotate(10deg);
+  }
+
+  .brow-right {
+    transform: translateY(4px) rotate(-10deg);
+  }
+
+  .lid {
+    transform: translateY(8px);
+    animation: none;
+  }
+
+  .gesture {
+    animation: shake 300ms ease-in-out;
+  }
+}
+
+:host([data-still]) {
+  .gesture {
+    animation: none;
+  }
+
+  .brow {
+    transition: none;
+  }
+}
+
+@keyframes breathe {
+  50% {
+    transform: scaleY(1.025);
+  }
+}
+
+@keyframes sway {
+  0%,
+  100% {
+    transform: rotate(3deg);
+  }
+  50% {
+    transform: translateY(-1.5px) rotate(5deg);
+  }
+}
+
+// Parpadeos a ratos desiguales: uno suelto y uno doble por ciclo.
+@keyframes blink {
+  0%,
+  27%,
+  31%,
+  70%,
+  73%,
+  75%,
+  78%,
+  100% {
+    transform: none;
+  }
+  29%,
+  71.5%,
+  76.5% {
+    transform: translateY(28px);
+  }
+}
+
+@keyframes flick {
+  0%,
+  52%,
+  58%,
+  100% {
+    transform: none;
+  }
+  55% {
+    transform: rotate(-9deg);
+  }
+}
+
+// Aperturas desiguales para que parezca habla y no un metrónomo.
+@keyframes talk {
+  0%,
+  100% {
+    transform: scaleY(0.25);
+  }
+  14% {
+    transform: scaleY(1);
+  }
+  28% {
+    transform: scaleY(0.45);
+  }
+  44% {
+    transform: scaleY(0.85);
+  }
+  58% {
+    transform: scaleY(0.2);
+  }
+  78% {
+    transform: scaleY(0.7);
+  }
+}
+
+@keyframes hop {
+  40% {
+    transform: translateY(-10px);
+  }
+}
+
+@keyframes shake {
+  25% {
+    transform: rotate(-3deg);
+  }
+  60% {
+    transform: rotate(2.5deg);
+  }
+}
+
+// Movimiento reducido: la cara sigue cambiando, sin bucles ni gestos.
+@include reduced-motion {
+  .body,
+  .head,
+  .lid,
+  .ear,
+  .mouth,
+  .gesture {
+    animation: none !important;
+  }
+
+  .brow {
+    transition: none;
+  }
+}

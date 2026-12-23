@@ -11,6 +11,7 @@ import { IconButton } from '../../shared/ui/atoms/icon-button/icon-button';
 import { InputControl } from '../../shared/ui/atoms/input/input';
 import { Skeleton } from '../../shared/ui/atoms/skeleton/skeleton';
 import { Spinner } from '../../shared/ui/atoms/spinner/spinner';
+import { CatMascot, CatMood } from '../../shared/ui/molecules/cat-mascot/cat-mascot';
 import { EmptyState } from '../../shared/ui/molecules/empty-state/empty-state';
 import { FormField } from '../../shared/ui/molecules/form-field/form-field';
 import { PageHeader } from '../../shared/ui/molecules/page-header/page-header';
@@ -22,6 +23,8 @@ import {
 } from '../../shared/ui/molecules/segmented-control/segmented-control';
 import { StatTile } from '../../shared/ui/molecules/stat-tile/stat-tile';
 import { Flashcard } from '../../features/flashcards/components/flashcard/flashcard';
+import { FlashcardSession } from '../../features/flashcards/components/flashcard-session/flashcard-session';
+import { StudyCard } from '../../features/flashcards/models/study-card';
 
 interface Swatch {
   readonly name: string;
@@ -44,6 +47,7 @@ interface Swatch {
     InputControl,
     Skeleton,
     Spinner,
+    CatMascot,
     EmptyState,
     FormField,
     PageHeader,
@@ -52,6 +56,7 @@ interface Swatch {
     SegmentedControl,
     StatTile,
     Flashcard,
+    FlashcardSession,
   ],
   templateUrl: './design-system-page.html',
   styleUrl: './design-system-page.scss',
@@ -85,6 +90,19 @@ export class DesignSystemPage {
     'info',
   ];
 
+  protected readonly catMoods: readonly CatMood[] = ['idle', 'talking', 'happy', 'angry'];
+  protected readonly sampleCards: readonly StudyCard[] = [
+    ['come in', 'pasa', 'Come in! The door is open.'],
+    ['firewall', 'cortafuegos', 'The firewall blocked the connection.'],
+    ['luggage', 'equipaje', 'My luggage is lost.'],
+  ].map(([term, translation, example], index) => ({
+    id: `00000000-0000-4000-8000-00000000000${index}`,
+    term,
+    translation,
+    example,
+    pronunciation: null,
+    setName: null,
+  }));
   protected readonly progress = signal(40);
   protected readonly flipped = signal(false);
   protected readonly mode = signal<'a' | 'b' | 'c'>('a');

@@ -8,6 +8,11 @@
 </div>
 <app-progress-bar [value]="position()" [max]="total()" label="Avance de la sesión" />
 
+<div class="companion" aria-hidden="true">
+  <app-cat-mascot [mood]="mood()" [still]="reaction()?.still ?? false" />
+  <p class="bubble" [attr.lang]="talking() ? 'en' : null">{{ bubble() }}</p>
+</div>
+
 <div class="stage">
   @for (item of current(); track item.key) {
     <app-flashcard
@@ -78,7 +83,13 @@
     </div>
   } @else {
     <div class="answers" role="group" aria-label="¿Cómo te fue con esta palabra?">
-      <button appButton variant="secondary" size="lg" type="button" (click)="answer('again')">
+      <button
+        appButton
+        variant="secondary"
+        size="lg"
+        type="button"
+        (click)="answer('again', $event.detail === 0)"
+      >
         <app-icon name="close" [size]="20" /> No la sabía
       </button>
       <button
@@ -87,11 +98,11 @@
         size="lg"
         type="button"
         class="hard"
-        (click)="answer('hard')"
+        (click)="answer('hard', $event.detail === 0)"
       >
         <app-icon name="wave" [size]="20" /> Me costó
       </button>
-      <button appButton size="lg" type="button" (click)="answer('good')">
+      <button appButton size="lg" type="button" (click)="answer('good', $event.detail === 0)">
         <app-icon name="check" [size]="20" /> La sabía
       </button>
     </div>

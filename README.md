@@ -89,6 +89,12 @@ primera letra, la frase de ejemplo (con la palabra oculta en ES→EN) y más let
 letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se registra como
 **Me costó**, no como **La sabía**.
 
+**Gato animado.** En flashcards y Repasar, `app-cat-mascot` (`shared/ui/molecules`, SVG + CSS, sin
+librerías) respira y parpadea, mueve la boca mientras suena la palabra y reacciona a cada respuesta
+(`mood`: `idle` · `talking` · `happy` · `angry`). Es decorativo: no cambia el progreso ni lo leen los
+lectores de pantalla. Con teclado cambia de cara sin gesto y con `prefers-reduced-motion` no se mueve.
+Los cuatro estados se ven en `/design-system`.
+
 **Truco para recordar (IA).** Al girar una flashcard, «Truco para recordar» pide a
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y
 su significado. Si ya hay uno guardado en las notas (línea `Truco: …`; también se reconoce el formato antiguo con emoji) se muestra sin gastar IA.

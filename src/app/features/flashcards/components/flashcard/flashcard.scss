@@ -44,6 +44,12 @@
   position: relative;
   display: block;
   min-height: clamp(15rem, 42dvh, 22rem);
+
+  // En móvil cede el alto que ocupa el gato, para que los botones sigan a la vista.
+  @include down(sm) {
+    min-height: clamp(13rem, 42dvh - 5.5rem, 22rem);
+  }
+
   transform-style: preserve-3d;
   transition: transform 300ms var(--ease-in-out);
 

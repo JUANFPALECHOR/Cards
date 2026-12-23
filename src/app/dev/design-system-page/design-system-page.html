@@ -176,6 +176,19 @@
   </div>
 </section>
 
+<section class="block" aria-labelledby="ds-cat">
+  <h2 id="ds-cat">Mascota animada</h2>
+  <div class="card row">
+    @for (mood of catMoods; track mood) {
+      <div>
+        <app-cat-mascot [mood]="mood" />
+        <code class="text-small text-muted">{{ mood }}</code>
+      </div>
+    }
+  </div>
+  <app-flashcard-session [cards]="sampleCards" direction="en_es" />
+</section>
+
 <section class="block" aria-labelledby="ds-empty">
   <h2 id="ds-empty">Estado vacío</h2>
   <app-empty-state

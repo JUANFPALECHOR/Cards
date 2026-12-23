@@ -1,6 +1,7 @@
 import {
   ChangeDetectionStrategy,
   Component,
+  DestroyRef,
   Injector,
   afterNextRender,
   booleanAttribute,
@@ -23,6 +24,11 @@ import { Badge } from '../../../../shared/ui/atoms/badge/badge';
 import { Button } from '../../../../shared/ui/atoms/button/button';
 import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { ProgressBar } from '../../../../shared/ui/molecules/progress-bar/progress-bar';
+import { CatMascot, CatMood } from '../../../../shared/ui/molecules/cat-mascot/cat-mascot';
+import {
+  PronunciationPlayer,
+  pronunciationKey,
+} from '../../../pronunciation/state/pronunciation-player';
 import { AttemptGrade } from '../../../spaced-repetition/domain/learning-state';
 import {
   SessionSummary,
@@ -45,6 +51,22 @@ export interface CardAnswer {
 
 const LANGUAGE_LABELS = { en: 'Inglés', es: 'Español' } as const;
 
+/** Cuánto dura la reacción del gato a una respuesta antes de volver al reposo. */
+export const REACTION_MS = 1600;
+
+interface Reaction {
+  readonly mood: CatMood;
+  readonly text: string;
+  readonly still: boolean;
+}
+
+/** Al fallar, el gato se enoja con la palabra, nunca con quien respondió con honestidad. */
+const REACTIONS: Record<AttemptGrade, Pick<Reaction, 'mood' | 'text'>> = {
+  good: { mood: 'happy', text: '¡Esa ya es tuya!' },
+  hard: { mood: 'happy', text: '¡Bien! Cada vez cuesta menos.' },
+  again: { mood: 'angry', text: 'Palabra terca. Ya le daremos otra vuelta.' },
+};
+
 const GRADE_KEYS: Record<string, AttemptGrade | undefined> = {
   '1': 'again',
   ArrowLeft: 'again',
@@ -65,7 +87,7 @@ const GRADE_KEYS: Record<string, AttemptGrade | undefined> = {
 @Component({
   selector: 'app-flashcard-session',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [Badge, Button, Icon, ProgressBar, Flashcard, MnemonicHelper],
+  imports: [Badge, Button, Icon, ProgressBar, CatMascot, Flashcard, MnemonicHelper],
   host: { '(document:keydown)': 'onKeydown($event)' },
   styleUrl: './flashcard-session.scss',
   templateUrl: './flashcard-session.html',
@@ -108,13 +130,35 @@ export class FlashcardSession {
     answer: LANGUAGE_LABELS[this.languages().answer],
   }));
 
+  private readonly player = inject(PronunciationPlayer);
+  private reactionTimer: ReturnType<typeof setTimeout> | undefined;
+  protected readonly reaction = signal<Reaction | null>(null);
+  /** Suena la palabra de la tarjeta actual. */
+  protected readonly talking = computed(() => {
+    const card = this.entry()?.card;
+    const state = this.player.state();
+    return (
+      !!card && state?.phase === 'playing' && state.key === pronunciationKey(card.id, card.term)
+    );
+  });
+  protected readonly mood = computed<CatMood>(() =>
+    this.talking() ? 'talking' : (this.reaction()?.mood ?? 'idle'),
+  );
+  protected readonly bubble = computed(() => {
+    if (this.talking()) return this.entry()!.card.term;
+    return this.reaction()?.text ?? (this.flipped() ? '¿Cómo te fue?' : '¿Te acuerdas de esta?');
+  });
+
   constructor() {
+    inject(DestroyRef).onDestroy(() => clearTimeout(this.reactionTimer));
     effect(() => {
       const cards = this.cards();
       untracked(() => {
         this.session.set(startSession(cards));
         this.flipped.set(false);
         this.hintLevel.set(0);
+        clearTimeout(this.reactionTimer);
+        this.reaction.set(null);
       });
     });
   }
@@ -143,7 +187,7 @@ export class FlashcardSession {
     this.hintLevel.update((level) => level + 1);
   }
 
-  protected answer(chosen: AttemptGrade): void {
+  protected answer(chosen: AttemptGrade, fromKeyboard = false): void {
     const entry = this.entry();
     if (!entry || !this.flipped()) return;
     // Con ayuda no cuenta como «La sabía»: se registra como «Me costó».
@@ -158,6 +202,7 @@ export class FlashcardSession {
     this.flipped.set(false);
     this.instant.set(false);
     this.hintLevel.set(0);
+    this.react(grade, fromKeyboard);
 
     if (isFinished(next)) {
       this.finished.emit(summarize(next.results));
@@ -188,8 +233,14 @@ export class FlashcardSession {
     const grade = this.flipped() ? GRADE_KEYS[event.key] : undefined;
     if (grade) {
       event.preventDefault();
-      this.answer(grade);
+      this.answer(grade, true);
     }
+  }
+
+  private react(grade: AttemptGrade, still: boolean): void {
+    clearTimeout(this.reactionTimer);
+    this.reaction.set({ ...REACTIONS[grade], still });
+    this.reactionTimer = setTimeout(() => this.reaction.set(null), REACTION_MS);
   }
 
   private focusCard(): void {
