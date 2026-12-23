@@ -1,6 +1,6 @@
 /**
- * Ánimo del gato según el momento. Cada uno se traduce a las entradas del archivo de Rive en
- * `cat-mascot.ts`; `happy` y `angry` son reacciones que terminan solas y vuelven al reposo.
+ * Ánimo del gato según el momento. `cat-mascot.ts` lo traduce a movimientos de la
+ * marioneta; `happy` y `angry` son reacciones que terminan solas y vuelven al reposo.
  */
 export const CAT_MOODS = [
   'idle',

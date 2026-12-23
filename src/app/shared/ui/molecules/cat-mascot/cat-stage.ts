@@ -1,97 +1,87 @@
 import { InjectionToken } from '@angular/core';
-import type { Rive, RiveFile } from '@rive-app/canvas-lite';
+import { Reaction } from './puppet/acts';
+import { CatActor } from './puppet/actor';
+import { createPainter } from './puppet/draw';
 
-/** Mandos del gato animado. Son las entradas del view model `Gato` de `rive/gato/scene.rml`. */
+/** Mandos del gato animado. */
 export interface CatStage {
   setTalking(talking: boolean): void;
   setSleeping(sleeping: boolean): void;
   /** Apertura de la boca, de 0 (cerrada) a 100. */
   setMouth(open: number): void;
-  react(reaction: 'happy' | 'angry'): void;
+  react(reaction: Reaction): void;
   /** Ajusta la resolución al tamaño visible del lienzo. */
   resize(): void;
-  /** Detiene el movimiento y deja el dibujo quieto. */
-  freeze(): void;
+  /** Fuera de pantalla no gasta batería. */
+  setVisible(visible: boolean): void;
   dispose(): void;
 }
 
-export type CatStageFactory = (canvas: HTMLCanvasElement) => Promise<CatStage>;
+/** `still`: movimiento reducido (cambia de postura sin animarse). */
+export type CatStageFactory = (canvas: HTMLCanvasElement, still: boolean) => Promise<CatStage>;
 
 /** Crea el gato sobre un lienzo; las pruebas lo sustituyen por un doble. */
 export const CAT_STAGE = new InjectionToken<CatStageFactory>('CAT_STAGE', {
   providedIn: 'root',
-  factory: () => createRiveStage,
+  factory: () => createStage,
 });
 
-type RiveModule = typeof import('@rive-app/canvas-lite');
+/** Las piezas del dibujo, todas en una imagen: se descarga una vez para todos los gatos. */
+let sheet: Promise<HTMLImageElement> | null = null;
 
-/** Reproductor y archivo: se descargan una sola vez, la primera vez que un gato se ve. */
-let shared: Promise<{ rive: RiveModule; file: RiveFile }> | null = null;
-
-async function load(): Promise<{ rive: RiveModule; file: RiveFile }> {
-  const module = await import('@rive-app/canvas-lite');
-  const rive = (module as { default?: RiveModule }).default ?? module;
-  // Servidos por la propia app (ver `assets` en angular.json), no desde un CDN.
-  rive.RuntimeLoader.setWasmUrl('/rive/rive.wasm');
-  rive.RuntimeLoader.setWasmFallbackUrl('/rive/rive_fallback.wasm');
-
-  return new Promise((resolve, reject) => {
-    const file = new rive.RiveFile({
-      src: '/animations/gato.riv',
-      enableRiveAssetCDN: false,
-      onLoad: () => {
-        // Una referencia propia: el archivo sigue vivo aunque no quede ningún gato en pantalla.
-        file.getInstance();
-        resolve({ rive, file });
-      },
-      onLoadError: () => reject(new Error('No se pudo cargar gato.riv')),
-    });
-    file.init().catch(reject);
-  });
-}
-
-async function createRiveStage(canvas: HTMLCanvasElement): Promise<CatStage> {
-  shared ??= load().catch((error: unknown) => {
-    shared = null;
+function loadSheet(): Promise<HTMLImageElement> {
+  sheet ??= (async () => {
+    const image = new Image();
+    image.src = '/animations/gato.webp';
+    await image.decode();
+    return image;
+  })().catch((error: unknown) => {
+    sheet = null;
     throw error;
   });
-  const { rive, file } = await shared;
+  return sheet;
+}
 
-  const instance = await new Promise<Rive>((resolve, reject) => {
-    const created: Rive = new rive.Rive({
-      canvas,
-      riveFile: file,
-      artboard: 'Gato',
-      stateMachine: 'Gato',
-      autoplay: true,
-      autoBind: true,
-      shouldDisableRiveListeners: true,
-      layout: new rive.Layout({ fit: rive.Fit.Contain, alignment: rive.Alignment.BottomCenter }),
-      onLoad: () => resolve(created),
-      onLoadError: () => reject(new Error('No se pudo iniciar el gato')),
-    });
-  });
-  instance.resizeDrawingSurfaceToCanvas();
+async function createStage(canvas: HTMLCanvasElement, still: boolean): Promise<CatStage> {
+  const image = await loadSheet();
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('El navegador no permite dibujar en el lienzo');
 
-  const inputs = instance.viewModelInstance;
-  const talking = inputs?.boolean('hablando');
-  const sleeping = inputs?.boolean('dormido');
-  const mouth = inputs?.number('boca');
-  const reactions = { happy: inputs?.trigger('feliz'), angry: inputs?.trigger('enojado') };
+  const paint = createPainter(ctx, image);
+  const actor = new CatActor(Math.random, still);
+  let frame = 0;
+  let last: number | null = null;
 
+  const draw = (now: number) => {
+    // Tras una pausa (pestaña oculta) sigue donde iba, sin saltarse movimientos.
+    const seconds = last === null ? 0 : Math.min(0.05, (now - last) / 1000);
+    last = now;
+    paint(actor.advance(seconds), canvas.width);
+    frame = requestAnimationFrame(draw);
+  };
+  const setVisible = (visible: boolean) => {
+    cancelAnimationFrame(frame);
+    last = null;
+    if (visible) frame = requestAnimationFrame(draw);
+  };
+  const resize = () => {
+    const size = Math.round(canvas.clientWidth * Math.min(3, window.devicePixelRatio || 1));
+    if (size === 0 || size === canvas.width) return;
+    canvas.width = size;
+    canvas.height = size;
+    // Cambiar el tamaño borra el lienzo: se repinta ya para que no parpadee.
+    paint(actor.advance(0), size);
+  };
+
+  resize();
+  setVisible(true);
   return {
-    setTalking: (value) => {
-      if (talking) talking.value = value;
-    },
-    setSleeping: (value) => {
-      if (sleeping) sleeping.value = value;
-    },
-    setMouth: (value) => {
-      if (mouth) mouth.value = value;
-    },
-    react: (reaction) => reactions[reaction]?.trigger(),
-    resize: () => instance.resizeDrawingSurfaceToCanvas(),
-    freeze: () => instance.pause(),
-    dispose: () => instance.cleanup(),
+    setTalking: (talking) => actor.setTalking(talking),
+    setSleeping: (sleeping) => actor.setSleeping(sleeping),
+    setMouth: (open) => actor.setMouth(open),
+    react: (reaction) => actor.react(reaction),
+    resize,
+    setVisible,
+    dispose: () => cancelAnimationFrame(frame),
   };
 }

@@ -14,17 +14,12 @@ import {
 import { CatMood } from './cat-mood';
 import { CAT_STAGE, CatStage } from './cat-stage';
 
-/**
- * Cuánto se espera antes de dejarlo quieto con movimiento reducido. El plan gratis de Rive muestra
- * primero su pantalla de presentación (unos 2 s): congelar antes dejaría el lienzo en negro.
- */
-export const STILL_AFTER_MS = 3500;
-
 /** Cada cuánto vuelve a celebrar mientras está orgulloso. */
 export const CHEER_EVERY_MS = 4500;
 
 /**
- * Mascota: un personaje de Rive (`rive/gato`) que respira, habla, celebra, se enoja y duerme.
+ * Mascota: una marioneta dibujada en un lienzo (carpeta `puppet`) que respira, habla, celebra, se
+ * enoja y duerme.
  * Decorativa: queda fuera del árbol de accesibilidad y nunca es la única señal de un estado; si no
  * se puede cargar, no se ve nada y la pantalla funciona igual.
  */
@@ -64,10 +59,13 @@ export class CatMascot {
     afterNextRender(() => {
       if (typeof IntersectionObserver === 'undefined') return;
       const canvas = this.canvas().nativeElement;
-      // El reproductor se descarga solo cuando el gato llega a verse.
+      let started = false;
+      // El dibujo se descarga solo cuando el gato llega a verse, y se detiene si sale de la pantalla.
       const visible = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        visible.disconnect();
+        const isVisible = entries[entries.length - 1].isIntersecting;
+        this.stage()?.setVisible(isVisible);
+        if (started || !isVisible) return;
+        started = true;
         void this.start(canvas, destroyRef);
       });
       visible.observe(canvas);
@@ -97,7 +95,8 @@ export class CatMascot {
   private async start(canvas: HTMLCanvasElement, destroyRef: DestroyRef): Promise<void> {
     let stage: CatStage;
     try {
-      stage = await this.createStage(canvas);
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      stage = await this.createStage(canvas, still);
     } catch {
       return;
     }
@@ -108,12 +107,6 @@ export class CatMascot {
     const resize = new ResizeObserver(() => stage.resize());
     resize.observe(canvas);
     destroyRef.onDestroy(() => resize.disconnect());
-
-    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
-      // Movimiento reducido: aparece y queda quieto.
-      const still = setTimeout(() => stage.freeze(), STILL_AFTER_MS);
-      destroyRef.onDestroy(() => clearTimeout(still));
-    }
     this.stage.set(stage);
   }
 

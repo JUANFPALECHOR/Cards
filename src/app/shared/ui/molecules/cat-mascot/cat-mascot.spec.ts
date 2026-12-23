@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { CHEER_EVERY_MS, CatMascot, STILL_AFTER_MS, babble } from './cat-mascot';
+import { CHEER_EVERY_MS, CatMascot, babble } from './cat-mascot';
 import { CAT_STAGE, CatStage } from './cat-stage';
 
 describe('CatMascot', () => {
@@ -9,7 +9,7 @@ describe('CatMascot', () => {
     setMouth: vi.fn(),
     react: vi.fn(),
     resize: vi.fn(),
-    freeze: vi.fn(),
+    setVisible: vi.fn(),
     dispose: vi.fn(),
   } satisfies CatStage;
   const create = vi.fn();
@@ -84,20 +84,12 @@ describe('CatMascot', () => {
     }
   });
 
-  it('con movimiento reducido se queda quieto, pero no antes de tiempo', async () => {
+  it('con movimiento reducido pide un gato quieto', async () => {
+    await setup();
+    expect(create).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), false);
     vi.stubGlobal('matchMedia', () => ({ matches: true }));
-    vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
-    try {
-      const fixture = TestBed.createComponent(CatMascot);
-      TestBed.tick();
-      await vi.advanceTimersByTimeAsync(STILL_AFTER_MS - 1);
-      expect(stage.freeze).not.toHaveBeenCalled();
-      await vi.advanceTimersByTimeAsync(1);
-      expect(stage.freeze).toHaveBeenCalledOnce();
-      fixture.destroy();
-    } finally {
-      vi.useRealTimers();
-    }
+    await setup();
+    expect(create).toHaveBeenLastCalledWith(expect.any(HTMLCanvasElement), true);
   });
 
   it('se libera al destruirse', async () => {

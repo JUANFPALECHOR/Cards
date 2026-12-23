@@ -89,13 +89,19 @@ primera letra, la frase de ejemplo (con la palabra oculta en ES→EN) y más let
 letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se registra como
 **Me costó**, no como **La sabía**.
 
-**El gato.** `app-cat-mascot` (`shared/ui/molecules`) es un personaje de Rive: respira, parpadea, habla,
-celebra, se enoja y duerme según `mood`. `app-cat-companion` le suma el globo de texto (frases al azar
-de `cat-lines.ts`, sin repetir la anterior) en flashcards, Repasar y cuestionarios. También sale en
-Inicio, resultados, juegos, Historia, Música y «¡Estás al día!». Es decorativo: no cambia el progreso
-ni lo leen los lectores de pantalla; con `prefers-reduced-motion` queda quieto. El reproductor
-(`@rive-app/canvas-lite`, servido por la app) se descarga solo cuando el gato llega a verse.
-La boca sigue el volumen de la palabra que suena (`pronunciation/domain/voice-envelope.ts`).
+**El gato.** `app-cat-mascot` (`shared/ui/molecules`) es una marioneta: las piezas del dibujo
+(`public/animations/gato.webp`) y la cara, dibujada con trazos, se mueven por separado en un lienzo.
+Sin librerías ni servicios externos. Según `mood` mira alrededor, sospecha, bosteza, habla, celebra, se
+ríe, guiña, se enoja, pone los ojos en blanco o duerme; las reacciones salen al azar sin repetir la
+última. La boca sigue el volumen de la palabra que suena (`pronunciation/domain/voice-envelope.ts`).
+`app-cat-companion` le suma el globo de texto (frases de `cat-lines.ts`) en flashcards, Repasar y
+cuestionarios. También sale en Inicio, resultados, juegos, Historia, Música y «¡Estás al día!». Es
+decorativo: no cambia el progreso ni lo leen los lectores de pantalla, se detiene fuera de pantalla y,
+con `prefers-reduced-motion`, cambia de postura sin animarse.
+
+En `cat-mascot/puppet/`: `acts.ts` tiene los movimientos (pistas `cuadro:valor`; ahí se ajustan o se
+agregan), `actor.ts` decide cuál toca y los enlaza sin saltos, y `draw.ts` dibuja cada postura. Todos
+los ánimos se ven en `/design-system`.
 
 **Truco para recordar (IA).** Al girar una flashcard, «Truco para recordar» pide a
 `complete-vocabulary` (`kind: "mnemonic"`) una asociación divertida entre el sonido de la palabra y
@@ -431,18 +437,3 @@ Después de publicar este cambio, haz una recarga completa (`Ctrl + Shift + R`).
 abre DevTools → Network, activa **Disable cache** y recarga. No es necesario borrar la sesión
 ni el almacenamiento de Supabase. Un módulo válido debe responder `200` con un tipo MIME
 JavaScript; un archivo inexistente debe responder `404`, sin devolver el HTML de la aplicación.
-
-## Gato en Rive
-
-El dibujo y las animaciones viven en [`rive/gato/`](rive/gato/) (`scene.rml` + las piezas en `art/`) y se trabajan
-con la [Rive CLI](https://rive.app/docs/cli/overview). La app usa el archivo exportado
-`public/animations/gato.riv`; tras cambiar el dibujo hay que volver a generarlo:
-
-```bash
-rive login                      # una vez por equipo
-rive rive/gato --publish        # escribe rive/gato/build/gato.riv
-cp rive/gato/build/gato.riv public/animations/gato.riv
-```
-
-Entradas del view model `Gato`: `hablando` y `dormido` (booleanos), `boca` (0–100, apertura de la boca),
-`feliz` y `enojado` (disparadores). El plan gratis de Rive exporta con su logo de presentación.
