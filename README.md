@@ -431,3 +431,10 @@ Después de publicar este cambio, haz una recarga completa (`Ctrl + Shift + R`).
 abre DevTools → Network, activa **Disable cache** y recarga. No es necesario borrar la sesión
 ni el almacenamiento de Supabase. Un módulo válido debe responder `200` con un tipo MIME
 JavaScript; un archivo inexistente debe responder `404`, sin devolver el HTML de la aplicación.
+
+## Gato en Rive
+
+El personaje articulado vive en [`rive/gato/`](rive/gato/) (`scene.rml` + las piezas en `art/`) y se trabaja con la
+[Rive CLI](https://rive.app/docs/cli/overview). `rive rive/gato` abre la vista previa y `rive rive/gato --publish` genera el
+`.riv` (pide `rive login`). Entradas del view model `Gato`: `hablando` (booleano), `boca` (0–100, apertura de la
+boca), `feliz` y `enojado` (disparadores). Todavía no está conectado a la app.
