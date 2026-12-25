@@ -2,7 +2,7 @@ import { RandomSource, shuffle } from '../../../shared/utils/random';
 import { toSearchKey } from '../../../shared/utils/text';
 
 /**
- * Emparejar: cuatro parejas a la vez; cada acierto se reemplaza por otra pareja del vocabulario.
+ * Emparejar: un duelo contra un monstruo por checkpoint; cada pareja le quita vida. Hay cuatro parejas a la vez; cada acierto se reemplaza por otra pareja del vocabulario.
  * La partida avanza por checkpoints (10, 20, 30… parejas) con un tiempo límite cada uno. La
  * dificultad depende solo de la cantidad de parejas y del tiempo por pareja, no de las palabras.
  */
@@ -14,7 +14,7 @@ export interface MatchPair {
 
 export interface Checkpoint {
   readonly level: number;
-  /** Parejas que hay que completar. */
+  /** Vida del monstruo: golpes que hay que darle. */
   readonly target: number;
   readonly seconds: number;
 }
@@ -49,6 +49,13 @@ export function checkpointFor(level: number): Checkpoint {
 /** Puntos de un acierto: 10, más 2 por cada acierto seguido (hasta +10). */
 export function pointsFor(combo: number): number {
   return POINTS_PER_PAIR + Math.min(Math.max(combo - 1, 0), 5) * 2;
+}
+
+/** Cada quinto acierto seguido es un súper golpe, que vale por dos. */
+export const SUPER_EVERY = 5;
+
+export function damageFor(combo: number): number {
+  return combo > 0 && combo % SUPER_EVERY === 0 ? 2 : 1;
 }
 
 /** Quita términos o traducciones repetidos, que harían ambiguo el emparejamiento. */

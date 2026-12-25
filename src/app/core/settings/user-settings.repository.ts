@@ -34,7 +34,7 @@ export class UserSettingsRepository {
 function fromRow(row: Row): UserSettings {
   const records = (row.game_records ?? {}) as Record<string, unknown>;
   const gameRecords: Partial<Record<GameId, number>> = {};
-  for (const game of ['hangman', 'rain', 'true-false'] as const) {
+  for (const game of ['hangman', 'rain', 'true-false', 'match'] as const) {
     const value = records[game];
     if (typeof value === 'number' && Number.isFinite(value)) gameRecords[game] = value;
   }

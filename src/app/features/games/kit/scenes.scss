@@ -1,0 +1,223 @@
+@use 'mixins' as *;
+
+// Colores y fondo de cada mundo.
+:host([data-scene='sea']) {
+  --w-sky: linear-gradient(180deg, #3aa9ff, #8fdcff 55%, #ffe3b8);
+  --w-panel: linear-gradient(180deg, #0b6fae, #0a3f7c 60%, #0a2d63);
+  --w-edge: #7fd8ff;
+  --w-glow: #0b6fae;
+  --w-accent: #ff6b4a;
+}
+:host([data-scene='space']) {
+  --w-sky: linear-gradient(180deg, #0a0730, #2a1a78 60%, #7a2f9c);
+  --w-panel: linear-gradient(180deg, #0f0b33, #0a0726);
+  --w-edge: #7c6cff;
+  --w-glow: #5b3df5;
+  --w-accent: #ff3d7f;
+}
+:host([data-scene='show']) {
+  --w-sky: radial-gradient(circle at 50% 70%, #ff5fc4, #a018c0 55%, #4c0d7a);
+  --w-panel: linear-gradient(180deg, #4c0d7a, #2b0750);
+  --w-edge: #ff9bea;
+  --w-glow: #c026d3;
+  --w-accent: #ffb800;
+}
+:host([data-scene='arena']) {
+  --w-sky: linear-gradient(180deg, #2b1055, #b5367a 55%, #ff9a5a);
+  --w-panel: linear-gradient(180deg, #2a0f4a, #1a0932);
+  --w-edge: #ffb36b;
+  --w-glow: #b5367a;
+  --w-accent: #ff4d4d;
+}
+
+.sun {
+  top: 12%;
+  right: 9%;
+  width: 5.5rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #fff3b0;
+  box-shadow: 0 0 0 1.1rem rgb(255 243 176 / 0.3);
+}
+
+:host([data-scene='arena']) .sun {
+  top: auto;
+  right: auto;
+  bottom: 12%;
+  left: calc(50% - 5rem);
+  width: 10rem;
+  background: linear-gradient(#ffe066, #ff7b54);
+  box-shadow: 0 0 5rem rgb(255 160 90 / 0.8);
+}
+
+.cloud {
+  top: 20%;
+  left: 0;
+  width: 7rem;
+  height: 2rem;
+  border-radius: 2rem;
+  background: rgb(255 255 255 / 0.9);
+  animation: sail 34s linear infinite;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: 1.4rem;
+    bottom: 0.7rem;
+    width: 3.2rem;
+    aspect-ratio: 1;
+    border-radius: 50%;
+    background: inherit;
+    box-shadow: 1.7rem 0.7rem 0 -0.4rem #fff;
+  }
+  &:nth-of-type(3) {
+    top: 46%;
+    scale: 0.65;
+    animation-duration: 48s;
+    animation-delay: -20s;
+  }
+  &:nth-of-type(4) {
+    top: 34%;
+    scale: 0.85;
+    animation-duration: 40s;
+    animation-delay: -31s;
+  }
+}
+
+.stars {
+  inset: 0;
+  background-image:
+    radial-gradient(#fff 1.4px, transparent 2px), radial-gradient(#ffd6ff 1px, transparent 1.6px);
+  background-size:
+    97px 83px,
+    61px 71px;
+  background-position:
+    0 0,
+    31px 40px;
+  opacity: 0.8;
+  animation: twinkle 3.2s ease-in-out infinite alternate;
+
+  &.far {
+    scale: 1.7;
+    animation-delay: -1.6s;
+  }
+}
+
+.planet {
+  top: 16%;
+  left: 8%;
+  width: 4rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: radial-gradient(circle at 32% 30%, #ffc27a, #f0527c 65%, #8a2387);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 38% -38%;
+    border: 5px solid rgb(255 214 150 / 0.8);
+    border-radius: 50%;
+    transform: rotate(-18deg);
+    clip-path: polygon(0 45%, 100% 45%, 100% 100%, 0 100%);
+  }
+}
+
+.moon {
+  top: 10%;
+  right: 12%;
+  width: 2.6rem;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  box-shadow: inset -0.7rem -0.3rem 0 0.1rem #d9d4ff;
+  transform: rotate(-20deg);
+}
+
+.city {
+  inset: auto 0 0;
+  width: 100%;
+  height: 34%;
+}
+:host([data-scene='arena']) .city {
+  height: 48%;
+}
+
+.rays {
+  top: 70%;
+  left: 50%;
+  width: 90rem;
+  height: 90rem;
+  margin: -45rem;
+  background: repeating-conic-gradient(rgb(255 255 255 / 0.13) 0 10deg, transparent 10deg 20deg);
+  animation: spin 40s linear infinite;
+}
+:host([data-heat='2']) .rays {
+  background: repeating-conic-gradient(rgb(255 214 60 / 0.35) 0 10deg, transparent 10deg 20deg);
+  animation-duration: 16s;
+}
+:host([data-heat='3']) .rays {
+  background: repeating-conic-gradient(rgb(255 120 30 / 0.6) 0 10deg, transparent 10deg 20deg);
+  animation-duration: 7s;
+}
+
+.bulbs {
+  inset: 0;
+  border: 0.5rem dotted #ffe27a;
+  opacity: 0.55;
+  animation: twinkle 700ms steps(2) infinite alternate;
+}
+
+.embers {
+  inset: 0;
+  background-image:
+    radial-gradient(#ffd27a 2px, transparent 3px), radial-gradient(#ff8a5a 2px, transparent 3px);
+  background-size:
+    130px 160px,
+    90px 160px;
+  background-position:
+    20px 0,
+    70px 90px;
+  opacity: 0.7;
+  animation: rise 9s linear infinite;
+
+  &.late {
+    opacity: 0.35;
+    animation-duration: 15s;
+  }
+}
+
+@keyframes sail {
+  from {
+    transform: translateX(-10rem);
+  }
+  to {
+    transform: translateX(56rem);
+  }
+}
+@keyframes twinkle {
+  to {
+    opacity: 0.35;
+  }
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+@keyframes rise {
+  from {
+    transform: translateY(160px);
+  }
+}
+
+@include reduced-motion {
+  .cloud,
+  .stars,
+  .rays,
+  .bulbs,
+  .embers {
+    animation: none;
+  }
+  .cloud {
+    left: 12%;
+  }
+}

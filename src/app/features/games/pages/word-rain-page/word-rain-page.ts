@@ -23,12 +23,25 @@ import { shuffle } from '../../../../shared/utils/random';
 import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
 import { GameIntro } from '../../components/game-intro/game-intro';
 import { GameResult, GameStat } from '../../components/game-result/game-result';
+import { GameCat } from '../../kit/game-cat';
+import { GameCountdown } from '../../kit/game-countdown';
+import { GameHero } from '../../kit/game-hero';
+import { GameHud } from '../../kit/game-hud';
+import { GameSounds } from '../../kit/game-sounds';
+import { GameWorld } from '../../kit/game-world';
 import { GameWordsService } from '../../data/game-words.service';
 import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
 import { GameWord } from '../../domain/game-word';
 import {
+  DropKind,
+  EMPTY_SKY_MS,
+  FREEZE_FACTOR,
+  FREEZE_SECONDS,
   RAIN_LIVES,
+  dropKind,
   matchesTranslation,
+  rainLevel,
+  rainMultiplier,
   rainPoints,
   rainSpeed,
   spawnInterval,
@@ -40,6 +53,7 @@ type Phase = 'intro' | 'playing' | 'over';
 interface Drop {
   readonly uid: number;
   readonly word: GameWord;
+  readonly kind: DropKind;
   /** Posición horizontal (% del ancho). */
   readonly x: number;
   /** 0 = arriba, 1 = suelo. */
@@ -50,17 +64,41 @@ interface Drop {
 const MIN_WORDS = 4;
 /** Tiempo que una palabra atrapada o perdida sigue visible (animación de salida). */
 const FADE_MS = 450;
+const DROP_COLORS: Readonly<Record<DropKind, readonly string[]>> = {
+  word: ['#ff9a3d', '#ffd23f', '#ff3d7f'],
+  freeze: ['#7fe9ff', '#fff', '#3ab5ff'],
+  bomb: ['#ff5a36', '#ffd23f', '#fff'],
+  heart: ['#ff4f79', '#ffb3c6', '#fff'],
+};
 
 /**
- * Lluvia de palabras: caen palabras en inglés y escribes su traducción antes de que toquen el
- * suelo. Cada vez caen más rápido. Al perder 3 se acaba la partida.
+ * Lluvia de palabras: caen meteoritos con palabras en inglés; al escribir la traducción, el gato los
+ * destruye con sus rayos. Algunos traen un poder: hielo, bomba o corazón. Cada vez caen más rápido. Al perder 3 se acaba la partida.
  */
 @Component({
   selector: 'app-word-rain-page',
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, Button, Icon, Skeleton, EmptyState, GameIntro, GameResult, NextStepCard],
+  imports: [
+    RouterLink,
+    Button,
+    Icon,
+    Skeleton,
+    EmptyState,
+    GameIntro,
+    GameResult,
+    NextStepCard,
+    GameCountdown,
+    GameHero,
+    GameHud,
+    GameWorld,
+  ],
+  providers: [GameCat],
   templateUrl: './word-rain-page.html',
-  styleUrls: ['./word-rain-page.scss', '../../components/game-review.scss'],
+  styleUrls: [
+    '../../kit/controls.scss',
+    './word-rain-page.scss',
+    '../../components/game-review.scss',
+  ],
 })
 export class WordRainPage {
   /** Parámetro de consulta ?set=. */
@@ -79,7 +117,7 @@ export class WordRainPage {
     this.set() ? ['/sets', this.set()] : ['/estudiar'],
   );
   protected readonly minWords = MIN_WORDS;
-  protected readonly livesList = Array.from({ length: RAIN_LIVES });
+  protected readonly maxLives = RAIN_LIVES;
 
   protected readonly drops = signal<readonly Drop[]>([]);
   protected readonly typed = signal('');
@@ -87,6 +125,12 @@ export class WordRainPage {
   protected readonly lives = signal(RAIN_LIVES);
   protected readonly score = signal(0);
   protected readonly caught = signal(0);
+  protected readonly combo = signal(0);
+  protected readonly multiplier = computed(() => rainMultiplier(this.combo()));
+  protected readonly level = computed(() => rainLevel(this.caught()));
+  protected readonly counting = signal(false);
+  /** Segundos de hielo que quedan. */
+  protected readonly frozen = signal(0);
   protected readonly missedWords = signal<readonly GameWord[]>([]);
   private readonly settings = inject(UserSettingsStore);
   protected readonly best = computed(() => this.settings.gameRecords()['rain'] ?? 0);
@@ -95,8 +139,16 @@ export class WordRainPage {
 
   protected readonly stats = computed((): GameStat[] => [
     { label: 'Atrapadas', value: this.caught() },
-    { label: 'Tiempo', value: `${Math.floor(this.elapsed())} s` },
+    { label: 'Nivel', value: this.level() },
+    { label: 'Mejor racha', value: this.bestCombo },
   ]);
+
+  private readonly cat = inject(GameCat);
+  private readonly sounds = inject(GameSounds);
+  private readonly world = viewChild(GameWorld);
+  private readonly sky = viewChild<ElementRef<HTMLElement>>('sky');
+  private readonly hero = viewChild('hero', { read: ElementRef });
+  private bestCombo = 0;
 
   private frame: number | null = null;
   private lastTime = 0;
@@ -131,22 +183,39 @@ export class WordRainPage {
     this.lives.set(RAIN_LIVES);
     this.score.set(0);
     this.caught.set(0);
+    this.combo.set(0);
+    this.bestCombo = 0;
+    this.frozen.set(0);
+    this.uid = 0;
+    this.cat.quiet();
+    this.cat.rest('idle');
     this.elapsed.set(0);
     this.missedWords.set([]);
     this.newRecord.set(false);
     this.deck = [];
     // La primera palabra aparece enseguida.
     this.sinceSpawn = Number.POSITIVE_INFINITY;
+    this.counting.set(true);
     this.phase.set('playing');
+    afterNextRender(
+      () => {
+        this.answerInput()?.nativeElement.focus({ preventScroll: true });
+        this.world()?.reveal();
+      },
+      { injector: this.injector },
+    );
+  }
+
+  protected launch(): void {
+    this.counting.set(false);
     this.lastTime = performance.now();
     this.frame = requestAnimationFrame((time) => this.tick(time));
-    afterNextRender(() => this.answerInput()?.nativeElement.focus(), { injector: this.injector });
   }
 
   /** Posición horizontal sin que una palabra larga se salga por la derecha. */
   protected dropLeft(drop: Drop): string {
-    const width = drop.word.term.length * 0.62 + 2;
-    return `min(${drop.x}%, calc(100% - ${width}em))`;
+    const width = drop.word.term.length * 0.66 + (drop.kind === 'word' ? 2.4 : 4);
+    return `max(0px, min(${drop.x}%, calc(100% - ${width}em)))`;
   }
 
   protected onInput(event: Event): void {
@@ -158,12 +227,12 @@ export class WordRainPage {
 
   protected submit(event: Event): void {
     event.preventDefault();
-    if (this.typed().trim() && !this.tryCatch(this.typed())) {
-      this.wrong.set(true);
-    }
+    if (this.counting() || !this.typed().trim() || this.tryCatch(this.typed())) return;
+    this.wrong.set(true);
+    this.sounds.play('miss');
   }
 
-  /** Atrapa la palabra más cercana al suelo cuya traducción coincida. */
+  /** Dispara a la palabra más cercana al suelo cuya traducción coincida. */
   private tryCatch(value: string): boolean {
     const target = this.drops()
       .filter(
@@ -171,13 +240,56 @@ export class WordRainPage {
       )
       .sort((a, b) => b.y - a.y)[0];
     if (!target) return false;
-    this.score.update((score) => score + rainPoints(target.y));
-    this.caught.update((count) => count + 1);
-    this.setState(target.uid, 'caught');
     this.typed.set('');
     const input = this.answerInput()?.nativeElement;
     if (input) input.value = '';
+
+    const level = this.level();
+    this.sounds.play('laser', this.combo());
+    this.destroy(target, true);
+    if (target.kind !== 'word') this.power(target.kind);
+    this.combo.update((combo) => combo + 1);
+    this.bestCombo = Math.max(this.bestCombo, this.combo());
+
+    const combo = this.combo();
+    this.cat.react('laser');
+    if (combo % 5 === 0) this.cat.say('gameCombo', { count: combo });
+    else if (this.level() > level) this.cat.say('gameLevel');
+    else if (combo % 3 === 1) this.cat.say('gameHit');
+    if (this.level() > level) this.sounds.play('power');
     return true;
+  }
+
+  /** Suma los puntos y la hace estallar; con `beam`, los rayos salen de los ojos del gato. */
+  private destroy(drop: Drop, beam: boolean): void {
+    const points = rainPoints(drop.y) * this.multiplier();
+    this.score.update((score) => score + points);
+    this.caught.update((count) => count + 1);
+    const fx = this.world()?.fx();
+    const element = this.sky()?.nativeElement.querySelector(`[data-uid="${drop.uid}"]`);
+    if (fx && element) {
+      const at = fx.pointOf(element);
+      const hero = this.hero()?.nativeElement as Element | undefined;
+      if (beam && hero) {
+        for (const eye of [0.37, 0.63]) fx.beam(fx.pointOf(hero, eye, 0.3), at, '#ff2f6d');
+      }
+      fx.boom(at, DROP_COLORS[drop.kind], drop.kind === 'word' ? 1 : 1.5);
+      fx.text(at, `+${points}`);
+    }
+    this.setState(drop.uid, 'caught');
+  }
+
+  private power(kind: DropKind): void {
+    this.sounds.play('power');
+    if (kind === 'freeze') this.frozen.set(FREEZE_SECONDS);
+    if (kind === 'heart') this.lives.update((lives) => Math.min(RAIN_LIVES, lives + 1));
+    if (kind === 'bomb') {
+      this.sounds.play('boom');
+      this.world()?.shake(14);
+      for (const drop of this.drops()) if (drop.state === 'falling') this.destroy(drop, false);
+      // Que no quede el cielo vacío.
+      this.sinceSpawn = Number.POSITIVE_INFINITY;
+    }
   }
 
   private tick(time: number): void {
@@ -193,7 +305,8 @@ export class WordRainPage {
   private advance(dt: number): void {
     const elapsed = this.elapsed() + dt;
     this.elapsed.set(elapsed);
-    const speed = rainSpeed(elapsed);
+    this.frozen.update((left) => Math.max(0, left - dt));
+    const speed = rainSpeed(elapsed) * (this.frozen() > 0 ? FREEZE_FACTOR : 1);
 
     let lost = 0;
     const missed: GameWord[] = [];
@@ -203,22 +316,37 @@ export class WordRainPage {
       if (y < 1) return { ...drop, y };
       lost++;
       missed.push(drop.word);
+      this.crash(drop);
       this.scheduleRemoval(drop.uid);
       return { ...drop, y: 1, state: 'missed' as const };
     });
 
     this.sinceSpawn += dt * 1000;
-    if (this.sinceSpawn >= spawnInterval(elapsed)) {
+    const empty = drops.every((drop) => drop.state !== 'falling');
+    if (this.sinceSpawn >= (empty ? EMPTY_SKY_MS : spawnInterval(elapsed))) {
       this.sinceSpawn = 0;
       const word = this.nextWord(drops);
-      if (word)
-        drops.push({ uid: ++this.uid, word, x: 6 + Math.random() * 64, y: 0, state: 'falling' });
+      if (word) {
+        drops.push({
+          uid: ++this.uid,
+          word,
+          kind: dropKind(this.uid, this.lives()),
+          x: 3 + Math.random() * 80,
+          y: 0,
+          state: 'falling',
+        });
+      }
     }
     this.drops.set(drops);
 
     if (lost > 0) {
       this.missedWords.update((words) => [...words, ...missed]);
       this.lives.update((lives) => Math.max(0, lives - lost));
+      this.combo.set(0);
+      this.sounds.play('boom');
+      this.world()?.shake(12);
+      this.cat.react('hurt', 'gameMiss');
+      this.cat.rest(this.lives() === 1 ? 'scared' : 'idle');
       if (this.lives() === 0) this.finish();
     }
   }
@@ -233,6 +361,15 @@ export class WordRainPage {
       this.deck = [];
     }
     return null;
+  }
+
+  private crash(drop: Drop): void {
+    const fx = this.world()?.fx();
+    const element = this.sky()?.nativeElement.querySelector(`[data-uid="${drop.uid}"]`);
+    if (!fx || !element) return;
+    const at = fx.pointOf(element);
+    fx.boom(at, ['#ff5a36', '#5b4a8a', '#2a1a5e'], 1.4);
+    fx.text(at, drop.word.translation, '#ff9db4', 22);
   }
 
   private setState(uid: number, state: Drop['state']): void {

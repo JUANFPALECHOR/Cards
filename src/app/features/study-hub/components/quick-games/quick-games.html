@@ -142,27 +142,27 @@
     }
     @case ('hangman') {
       <svg class="art" viewBox="0 0 200 190" aria-hidden="true">
-        <g fill="#fff" opacity="0.22">
-          <ellipse cx="40" cy="176" rx="46" ry="18" />
-          <ellipse cx="150" cy="180" rx="60" ry="20" />
+        <g stroke="#fff" stroke-width="2" opacity="0.9">
+          <path d="M42 62L74 128M80 46L82 124M120 46L118 124M158 62L126 128" />
         </g>
-        <rect x="18" y="168" width="92" height="12" rx="4" fill="#6b3416" />
-        <rect x="40" y="18" width="15" height="154" rx="3" fill="#8b4a1f" />
-        <rect x="44" y="18" width="4" height="154" fill="#b8693a" />
-        <rect x="34" y="14" width="114" height="15" rx="4" fill="#9a5426" />
-        <rect x="34" y="14" width="114" height="4" rx="2" fill="#c27a45" />
-        <path d="M50 66 L84 26" stroke="#8b4a1f" stroke-width="10" stroke-linecap="round" />
-        <path d="M130 29 V70" stroke="#2b1a10" stroke-width="3" />
-        <ellipse cx="130" cy="84" rx="9" ry="13" fill="none" stroke="#2b1a10" stroke-width="3.5" />
-        <g transform="rotate(-8 118 140)">
-          <rect x="56" y="124" width="124" height="46" rx="11" fill="#fdba74" />
-          <rect x="56" y="118" width="124" height="46" rx="11" fill="#fff" />
-          <text x="118" y="150" text-anchor="middle" class="tile-text" fill="#431407">A _ _ _</text>
-        </g>
-        <g stroke="#fde047" stroke-width="5" stroke-linecap="round">
-          <path d="M162 64 L172 52" />
-          <path d="M170 78 L186 74" />
-        </g>
+        <path fill="#ff4d6d" d="M42 62l-6 8h12zM42 6C74 6 70 46 42 64C14 46 10 6 42 6Z" />
+        <path fill="#4cc9f0" d="M80 46l-6 8h12zM80 -10C112 -10 108 30 80 48C52 30 48 -10 80 -10Z" />
+        <path
+          fill="#7ae582"
+          d="M120 46l-6 8h12zM120 -10C152 -10 148 30 120 48C92 30 88 -10 120 -10Z"
+        />
+        <path fill="#ffd23f" d="M158 62l-6 8h12zM158 6C190 6 186 46 158 64C130 46 126 6 158 6Z" />
+        <path fill="#1b1020" d="M72 132V86l16 12h24l16-12v46zM78 108" />
+        <circle cx="90" cy="112" r="7" fill="#fff" />
+        <circle cx="110" cy="112" r="7" fill="#fff" />
+        <circle cx="91" cy="113" r="3.5" />
+        <circle cx="109" cy="113" r="3.5" />
+        <path fill="#d08a45" stroke="#6b3a16" stroke-width="4" d="M62 126H138L128 166H72Z" />
+        <path stroke="#6b3a16" stroke-width="3" d="M65 139H135M69 152H131" />
+        <path
+          fill="#1fa3d8"
+          d="M0 172Q12 160 25 172T50 172T75 172T100 172T125 172T150 172T175 172T200 172V190H0Z"
+        />
       </svg>
     }
     @case ('rain') {

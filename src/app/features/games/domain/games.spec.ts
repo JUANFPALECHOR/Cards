@@ -3,13 +3,23 @@ import {
   HANGMAN_LIVES,
   guessLetter,
   hangmanPoints,
+  rescueBonus,
+  revealLetter,
   isHangmanWord,
   maskWord,
   roundStatus,
   startRound,
 } from './hangman';
-import { canPlayTrueFalse, nextTfQuestion, tfMultiplier } from './true-false';
-import { matchesTranslation, rainPoints, rainSpeed, spawnInterval } from './word-rain';
+import { canPlayTrueFalse, nextTfQuestion, tfMultiplier, tfTimeBonus } from './true-false';
+import {
+  dropKind,
+  matchesTranslation,
+  rainLevel,
+  rainMultiplier,
+  rainPoints,
+  rainSpeed,
+  spawnInterval,
+} from './word-rain';
 
 describe('ahorcado', () => {
   it('muestra espacios y guiones desde el inicio y revela todas las apariciones', () => {
@@ -90,5 +100,34 @@ describe('verdadero o falso', () => {
 
   it('multiplica los puntos con la racha', () => {
     expect([0, 2, 3, 6, 20].map(tfMultiplier)).toEqual([1, 1, 2, 3, 3]);
+  });
+});
+
+describe('extras de los juegos', () => {
+  it('la pista destapa letras sin gastar globos hasta completar la palabra', () => {
+    let round = startRound('go-to');
+    for (let i = 0; i < 5; i++) round = revealLetter(round, seededRandom(i));
+    expect(round.misses).toBe(0);
+    expect(roundStatus(round)).toBe('won');
+  });
+
+  it('salvarlo seguido da puntos extra con tope', () => {
+    expect([0, 1, 2, 4, 9].map(rescueBonus)).toEqual([0, 0, 5, 15, 25]);
+  });
+
+  it('los poderes salen cada seis palabras y el corazón solo si falta una vida', () => {
+    const random = seededRandom(3);
+    const kinds = (lives: number) =>
+      new Set(Array.from({ length: 300 }, (_, i) => dropKind(i + 1, lives, random)));
+    expect(dropKind(5, 1)).toBe('word');
+    expect(dropKind(6, 3)).not.toBe('word');
+    expect(kinds(3)).toEqual(new Set(['word', 'freeze', 'bomb']));
+    expect(kinds(2)).toEqual(new Set(['word', 'freeze', 'bomb', 'heart']));
+  });
+
+  it('nivel, multiplicador y tiempo extra', () => {
+    expect([0, 7, 8, 16].map(rainLevel)).toEqual([1, 1, 2, 3]);
+    expect([0, 4, 5, 10, 40].map(rainMultiplier)).toEqual([1, 1, 2, 3, 3]);
+    expect([0, 1, 5, 6, 10].map(tfTimeBonus)).toEqual([0, 0, 3, 0, 3]);
   });
 });

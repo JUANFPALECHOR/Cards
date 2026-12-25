@@ -20,6 +20,11 @@ export const CAT_MOODS = [
   'idea',
   /** Lleva rato sin responder. */
   'waiting',
+  /** En los juegos: dispara, golpea, recibe un golpe o está en peligro. */
+  'laser',
+  'attack',
+  'hurt',
+  'scared',
 ] as const;
 
 export type CatMood = (typeof CAT_MOODS)[number];

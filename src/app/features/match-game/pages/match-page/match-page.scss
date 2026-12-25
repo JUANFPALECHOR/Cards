@@ -2,201 +2,155 @@
 
 :host {
   display: block;
-  max-width: 40rem;
-  margin-inline: auto;
 }
 
-.card {
+app-game-world {
+  --stage-height: clamp(14rem, 37vh, 20rem);
+}
+
+.hero {
+  --hero: min(clamp(8.5rem, 24vh, 12rem), 40vw);
+  position: absolute;
+  bottom: -1rem;
+  left: 4%;
+  z-index: 3;
+
+  @include up(sm) {
+    left: 10%;
+  }
+
+  &.winner {
+    --hero: clamp(11rem, 30vh, 15rem);
+    left: calc(50% - var(--hero) / 2);
+  }
+}
+
+.rival {
+  position: absolute;
+  right: 5%;
+  bottom: -0.5rem;
+  z-index: 2;
+  width: min(clamp(8rem, 23vh, 11.5rem), 34vw);
+
+  @include up(sm) {
+    right: 11%;
+  }
+}
+
+.name {
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.2;
+  text-align: center;
+  text-shadow: 0 2px 6px rgb(0 0 0 / 0.7);
+}
+
+.health,
+.fuse {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  background: rgb(0 0 0 / 0.5);
+
+  i {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(#ff7a8f, #e11d48);
+    transform-origin: 0 50%;
+    transition: transform 220ms 340ms var(--ease-out);
+  }
+}
+
+.health {
+  height: 0.9rem;
+  margin-bottom: var(--space-2);
+  border: 2px solid #fff;
+  border-radius: var(--radius-full);
+
+  // El daño reciente se ve en blanco un momento.
+  .ghost {
+    background: #fff;
+    transition: transform 500ms 800ms var(--ease-out);
+  }
+}
+
+.fuse {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 16;
+  height: 0.5rem;
+
+  i {
+    background: linear-gradient(90deg, #ffe45c, #58d68d);
+    transition: transform 120ms linear;
+  }
+  &.is-low i {
+    background: #ff3355;
+  }
+}
+
+.clock {
+  font-size: var(--font-size-lg);
+
+  &.is-low {
+    background: #ff3355;
+    animation: beat 500ms ease-in-out infinite alternate;
+  }
+}
+
+.combo {
+  background: linear-gradient(90deg, #ff2d55, #ff9500);
+  animation: bump 300ms var(--ease-out);
+}
+
+.cleared {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--space-4);
-  padding: var(--space-8) var(--space-6);
   text-align: center;
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  box-shadow: var(--shadow-sm);
 
   h1 {
-    font-size: var(--font-size-2xl);
-    font-weight: var(--font-weight-bold);
-    line-height: var(--line-height-tight);
-  }
-
-  @include down(sm) {
-    padding: var(--space-6) var(--space-4);
+    font-size: clamp(2rem, 8vw, 3rem);
+    font-weight: 700;
+    font-style: italic;
+    line-height: 1.05;
+    text-wrap: balance;
   }
 }
 
-.hero-icon {
-  display: grid;
-  place-items: center;
-  width: 3.5rem;
-  height: 3.5rem;
-  color: var(--color-primary);
-  background: var(--color-primary-soft);
+.upcoming {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  max-width: 26rem;
+  padding: var(--space-4);
   border-radius: 1.25rem;
+  background: rgb(255 255 255 / 0.12);
+  text-align: left;
 
-  &.is-success {
-    color: var(--color-on-success-soft);
-    background: var(--color-success-soft);
-  }
-  &.is-danger {
-    color: var(--color-on-danger-soft);
-    background: var(--color-danger-soft);
+  app-monster {
+    flex: 0 0 5.5rem;
   }
 }
 
-.lead,
-.rules {
-  max-width: 30rem;
-  color: var(--color-text-muted);
-  line-height: 1.6;
-}
-
-.rules {
-  font-size: var(--font-size-sm);
-}
-
-.checkpoints {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-2);
-  width: 100%;
-  margin: 0;
-  padding: 0;
-  list-style: none;
-
-  li {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-0-5);
-    padding: var(--space-3);
-    font-size: var(--font-size-sm);
-    color: var(--color-text-muted);
-    background: var(--color-surface-sunken);
-    border-radius: var(--radius-lg);
+@keyframes beat {
+  to {
+    transform: scale(1.1);
   }
-  strong {
-    color: var(--color-text);
-  }
-  .more {
-    justify-content: center;
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.35) rotate(-5deg);
   }
 }
 
-.primary-action,
-.actions {
-  width: 100%;
-  max-width: 20rem;
-}
-
-.actions {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-}
-
-.stats {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(6.5rem, 1fr));
-  gap: var(--space-2);
-  width: 100%;
-  margin: 0;
-
-  div {
-    padding: var(--space-3);
-    background: var(--color-surface-sunken);
-    border-radius: var(--radius-lg);
+@include reduced-motion {
+  .clock,
+  .combo {
+    animation: none;
   }
-  dt {
-    font-size: var(--font-size-xs);
-    color: var(--color-text-muted);
+  .health i {
+    transition: none;
   }
-  dd {
-    margin: 0;
-    font-size: var(--font-size-xl);
-    font-weight: var(--font-weight-bold);
-    font-variant-numeric: tabular-nums;
-  }
-}
-
-// --- Partida --------------------------------------------------------------------------------
-
-.hud {
-  display: grid;
-  grid-template-columns: 1fr auto 1fr;
-  align-items: center;
-  gap: var(--space-3);
-  margin-bottom: var(--space-2);
-}
-
-.hud-item {
-  display: flex;
-  flex-direction: column;
-
-  &.score {
-    align-items: flex-end;
-  }
-}
-
-.hud-label {
-  font-size: var(--font-size-xs);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
-}
-
-.hud-value {
-  font-size: var(--font-size-lg);
-  font-weight: var(--font-weight-bold);
-  font-variant-numeric: tabular-nums;
-}
-
-.timer {
-  flex-direction: row;
-  align-items: center;
-  gap: var(--space-1-5);
-  padding: var(--space-2) var(--space-4);
-  color: var(--color-on-primary-soft);
-  background: var(--color-primary-soft);
-  border-radius: var(--radius-full);
-
-  .hud-value {
-    font-size: var(--font-size-xl);
-  }
-  &.is-low {
-    color: var(--color-on-danger-soft);
-    background: var(--color-danger-soft);
-  }
-}
-
-.goal {
-  margin-bottom: var(--space-5);
-}
-
-.combo {
-  min-height: 1.5rem;
-  margin-top: var(--space-4);
-  font-weight: var(--font-weight-semibold);
-  text-align: center;
-  color: var(--color-primary);
-}
-
-.set-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1-5);
-  margin: 0 auto;
-  padding: var(--space-1) var(--space-3);
-  border-radius: var(--radius-full);
-  background: var(--color-primary-soft);
-  color: var(--color-on-primary-soft);
-  font-size: var(--font-size-sm);
-  font-weight: var(--font-weight-semibold);
-}
-
-.next-step {
-  max-width: 40rem;
-  margin: var(--space-6) auto 0;
 }

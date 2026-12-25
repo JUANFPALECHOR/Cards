@@ -39,3 +39,12 @@ export function nextTfQuestion(
 export function tfMultiplier(combo: number): number {
   return Math.min(3, 1 + Math.floor(combo / 3));
 }
+
+/** Cada tantos aciertos seguidos se gana tiempo. */
+export const TF_BONUS_EVERY = 5;
+export const TF_BONUS_SECONDS = 3;
+
+/** Segundos que regala el acierto que deja la racha en `combo`. */
+export function tfTimeBonus(combo: number): number {
+  return combo > 0 && combo % TF_BONUS_EVERY === 0 ? TF_BONUS_SECONDS : 0;
+}

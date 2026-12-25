@@ -42,58 +42,72 @@
     } @else {
       @switch (phase()) {
         @case ('intro') {
-          <section class="card intro" aria-labelledby="match-title">
-            <span class="hero-icon"><app-icon name="bolt" [size]="28" /></span>
-            <h1 id="match-title">Emparejar</h1>
-            @if (setName(); as name) {
-              <p class="set-chip"><app-icon name="stack" [size]="16" /> {{ name }}</p>
-            }
-            <p class="lead">
-              Une cada palabra en inglés con su traducción. Cada pareja acertada se reemplaza por
-              otra de tus {{ pairs().length }} palabras.
-            </p>
-            <ol class="checkpoints">
-              @for (item of preview; track item.level) {
-                <li>
-                  <strong>Checkpoint {{ item.level }}</strong>
-                  <span>{{ item.target }} parejas · {{ formatClock(item.seconds) }}</span>
-                </li>
-              }
-              <li class="more"><span>Y cada vez más…</span></li>
-            </ol>
-            <p class="rules">
-              Si se acaba el tiempo, termina la partida. Cada error resta
-              {{ penalty.seconds }} segundos y {{ penalty.points }} puntos.
-            </p>
-            <button appButton size="lg" type="button" class="primary-action" (click)="startGame()">
-              Empezar
+          <app-game-intro
+            scene="arena"
+            title="Emparejar"
+            description="Une cada palabra con su traducción. Cada pareja es un golpe al monstruo."
+            [rules]="[
+              { icon: 'bolt', text: 'Cinco parejas seguidas lanzan un súper golpe.' },
+              {
+                icon: 'alert',
+                text: 'Si fallas, el monstruo te quita ' + penalty.seconds + ' segundos.',
+              },
+              {
+                icon: 'clock',
+                text: 'Véncelo antes de que se acabe el tiempo. El siguiente es más duro.',
+              },
+            ]"
+            [best]="best()"
+            [setName]="setName()"
+          >
+            <button class="big-button" type="button" (click)="startGame()">
+              <app-icon name="play" filled [size]="22" /> Jugar
             </button>
-          </section>
+          </app-game-intro>
         }
         @case ('playing') {
-          <section class="game" aria-label="Partida en curso">
-            <div class="hud">
-              <div class="hud-item">
-                <span class="hud-label">Checkpoint {{ checkpoint().level }}</span>
-                <span class="hud-value">{{ matched() }} / {{ checkpoint().target }}</span>
-              </div>
-              <div class="hud-item timer" [class.is-low]="lowTime()">
+          <app-game-world scene="arena" role="region" aria-label="Partida de emparejar">
+            <app-game-hud stage [score]="score()">
+              <span class="pill clock" [class.is-low]="lowTime()">
                 <app-icon name="clock" [size]="18" />
-                <span class="hud-value" role="timer" aria-label="Tiempo restante">{{
-                  timeLabel()
-                }}</span>
-              </div>
-              <div class="hud-item score">
-                <span class="hud-label">Puntos</span>
-                <span class="hud-value">{{ score() }}</span>
-              </div>
+                <span role="timer" aria-label="Tiempo restante">{{ timeLabel() }}</span>
+              </span>
+              @if (combo() > 1) {
+                @for (value of [combo()]; track value) {
+                  <span class="pill combo"
+                    ><app-icon name="flame" filled [size]="18" /> {{ value }}</span
+                  >
+                }
+              }
+            </app-game-hud>
+            <span stage class="fuse" aria-hidden="true" [class.is-low]="lowTime()"
+              ><i [style.transform]="'scaleX(' + timeFraction() + ')'"></i
+            ></span>
+
+            <app-game-hero stage #hero class="hero" bubble="top" />
+            <div stage class="rival">
+              <p class="name">{{ monster().name }}</p>
+              <span
+                class="health"
+                role="progressbar"
+                aria-label="Vida del monstruo"
+                aria-valuemin="0"
+                aria-valuemax="100"
+                [attr.aria-valuenow]="100 * health() | number: '1.0-0'"
+              >
+                <i class="ghost" [style.transform]="'scaleX(' + health() + ')'"></i>
+                <i [style.transform]="'scaleX(' + health() + ')'"></i>
+              </span>
+              <app-monster
+                #foe
+                [look]="monster()"
+                [state]="monsterState()"
+                [turn]="monsterTurn()"
+              />
             </div>
-            <app-progress-bar
-              class="goal"
-              label="Parejas completadas en este checkpoint"
-              [value]="matched()"
-              [max]="checkpoint().target"
-            />
+            @if (counting()) {
+              <app-game-countdown stage (done)="launch()" />
+            }
 
             @if (board(); as b) {
               <app-match-board
@@ -103,78 +117,47 @@
                 (picked)="pick($event.side, $event.index)"
               />
             }
-            <p class="combo" aria-live="polite">
+            <p class="sr-only" aria-live="polite">
               @if (combo() > 1) {
-                ¡{{ combo() }} seguidas!
+                {{ combo() }} seguidas
               }
             </p>
-          </section>
+          </app-game-world>
         }
         @case ('cleared') {
-          <section class="card result" aria-labelledby="cleared-title" role="status">
-            <span class="hero-icon is-success"><app-icon name="check" [size]="28" /></span>
-            <h1 id="cleared-title">¡Checkpoint {{ checkpoint().level }} superado!</h1>
-            <dl class="stats">
-              <div>
-                <dt>Puntos</dt>
-                <dd>{{ score() }}</dd>
+          <app-game-world scene="arena">
+            <app-game-hero stage class="hero winner" />
+            <section class="cleared" aria-labelledby="cleared-title" role="status">
+              <h1 id="cleared-title">¡Venciste a {{ monster().name }}!</h1>
+              <p>
+                {{ score() }} puntos · +{{ lastBonus() }} por tiempo · {{ accuracy() }}% de
+                precisión
+              </p>
+              <div class="upcoming">
+                <app-monster [look]="nextMonster()" />
+                <p>
+                  Ahora viene <strong>{{ nextMonster().name }}</strong
+                  >: {{ nextCheckpoint().target }} de vida,
+                  {{ formatClock(nextCheckpoint().seconds) }}
+                  minutos.
+                </p>
               </div>
-              <div>
-                <dt>Bonus de tiempo</dt>
-                <dd>+{{ lastBonus() }}</dd>
-              </div>
-              <div>
-                <dt>Precisión</dt>
-                <dd>{{ accuracy() }}%</dd>
-              </div>
-            </dl>
-            <p class="lead">
-              Siguiente: {{ nextCheckpoint().target }} parejas en
-              {{ formatClock(nextCheckpoint().seconds) }}.
-            </p>
-            <button
-              appButton
-              size="lg"
-              type="button"
-              class="primary-action"
-              (click)="continueGame()"
-            >
-              Continuar
-            </button>
-          </section>
+              <button type="button" class="big-button" (click)="continueGame()">¡A pelear!</button>
+            </section>
+          </app-game-world>
         }
         @case ('over') {
-          <section class="card result" aria-labelledby="over-title" role="status">
-            <app-cat-mascot framed mood="angry" />
-            <h1 id="over-title">Se acabó el tiempo</h1>
-            <dl class="stats">
-              <div>
-                <dt>Puntos</dt>
-                <dd>{{ score() }}</dd>
-              </div>
-              <div>
-                <dt>Checkpoints</dt>
-                <dd>{{ level() - 1 }}</dd>
-              </div>
-              <div>
-                <dt>Parejas</dt>
-                <dd>{{ totalMatched() }}</dd>
-              </div>
-              <div>
-                <dt>Precisión</dt>
-                <dd>{{ accuracy() }}%</dd>
-              </div>
-            </dl>
-            <p class="lead">
-              Llegaste a {{ matched() }} de {{ checkpoint().target }} parejas en el checkpoint
-              {{ checkpoint().level }}.
-            </p>
-            <div class="actions">
-              <button appButton size="lg" type="button" (click)="startGame()">
-                Jugar otra vez
-              </button>
-            </div>
-          </section>
+          <app-game-result
+            scene="arena"
+            title="Se acabó el tiempo"
+            [score]="score()"
+            [best]="best()"
+            [isNewRecord]="newRecord()"
+            [stats]="stats()"
+          >
+            <button class="big-button" type="button" (click)="startGame()">Jugar otra vez</button>
+            <a class="big-button is-quiet" routerLink="/estudiar">Otros juegos</a>
+          </app-game-result>
           <app-next-step class="next-step" after="play" />
         }
       }

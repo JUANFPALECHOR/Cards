@@ -91,7 +91,7 @@ letras en las escritas y 50/50 en las de opciones. Con pista, un acierto se regi
 
 **El gato.** `app-cat-mascot` (`shared/ui/molecules`) es una marioneta: las piezas del dibujo
 (`public/animations/gato.webp`) y la cara, trazada con curvas que se deforman, se mueven por separado en
-un lienzo. Sin librerías ni servicios externos. Según `mood` tiene 9 rutinas de reposo, habla, canta,
+un lienzo. Sin librerías ni servicios externos. Según `mood` tiene 8 rutinas de reposo, habla, canta,
 duerme y reacciona de más de 15 maneras (celebra, saca un trofeo, se tapa la cara, hace pataleta…)
 elegidas al azar sin repetir la última. Si lo tocas, protesta. La boca sigue el volumen de la palabra
 que suena (`pronunciation/domain/voice-envelope.ts`).
@@ -146,6 +146,12 @@ part }`, solo historias del propio usuario) que suenan seguidas. Cada frase se g
   palabra del reto se registra como práctica (a la primera = La sabía).
 - Las historias se guardan en la tabla `stories` (se muestran las 12 últimas): releerlas, repetir el
   reto o volver a escuchar no gasta IA ni créditos.
+
+**Juegos.** Los cuatro comparten `features/games/kit`: el mundo de cada uno (`GameWorld`, con sus colores
+propios en claro y oscuro), el gato en escena (`GameHero` + `GameCat`), los efectos en un lienzo (`GameFx`
+sobre `ParticleField`), la cuenta regresiva, el marcador y los sonidos sintetizados (`GameSounds`, sin
+archivos; el silencio dura la visita). Las reglas y los puntos son funciones puras en `domain/`. Con
+«reducir movimiento» no hay explosiones, sacudidas ni confeti.
 
 **Nada se guarda en el navegador.** Tema, meta diaria, último conjunto, récords de juegos, plan,
 enfoque e historias viven en la base de datos. Lo único que queda en el navegador es la sesión de

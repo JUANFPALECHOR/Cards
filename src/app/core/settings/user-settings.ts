@@ -1,7 +1,7 @@
 /** Ajustes del usuario guardados en la tabla user_settings (nada se guarda en el navegador). */
 export type ThemeChoice = 'light' | 'dark';
 export type NewWordsOrderSetting = 'mixed' | 'oldest' | 'newest' | 'random';
-export type GameId = 'hangman' | 'rain' | 'true-false';
+export type GameId = 'hangman' | 'rain' | 'true-false' | 'match';
 
 export interface UserSettings {
   readonly theme: ThemeChoice | null;

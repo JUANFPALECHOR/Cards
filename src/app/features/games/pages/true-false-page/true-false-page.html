@@ -35,75 +35,123 @@
       @switch (phase()) {
         @case ('intro') {
           <app-game-intro
+            scene="show"
             title="Verdadero o falso"
-            icon="check-circle"
-            tone="success"
-            description="¿La traducción que ves es la correcta? Responde todas las que puedas en un minuto."
+            description="¿Esa es la traducción? Desliza la carta y mantén la racha encendida."
             [rules]="[
-              'Tienes ' + seconds + ' segundos.',
-              'Aciertos seguidos multiplican los puntos (hasta x3).',
-              'Teclado: ← o V = verdadero · → o F = falso.',
+              { icon: 'shuffle', text: 'Derecha es verdadero, izquierda es falso.' },
+              { icon: 'flame', text: 'La racha multiplica tus puntos hasta x3.' },
+              {
+                icon: 'clock',
+                text: 'Tienes ' + seconds + ' segundos. Cada 5 seguidas ganas 3 más.',
+              },
             ]"
             [best]="best()"
             [setName]="setName()"
           >
-            <button appButton size="lg" type="button" (click)="start()">Empezar</button>
+            <button class="big-button" type="button" (click)="start()">
+              <app-icon name="play" filled [size]="22" /> Jugar
+            </button>
           </app-game-intro>
         }
         @case ('playing') {
-          <section class="game" aria-label="Partida de verdadero o falso">
-            <div class="hud">
-              <span class="timer" [class.is-low]="secondsLeft() <= 10" role="timer">
-                <app-icon name="clock" [size]="18" /> {{ secondsLeft() }} s
+          <app-game-world
+            scene="show"
+            role="region"
+            aria-label="Partida de verdadero o falso"
+            [heat]="multiplier()"
+          >
+            <app-game-hud stage [score]="score()">
+              <span class="pill clock" #clock [class.is-low]="hurry()">
+                <app-icon name="clock" [size]="18" />
+                <span role="timer" aria-label="Segundos restantes">{{ secondsLeft() }}</span>
               </span>
-              @if (multiplier() > 1) {
-                <span class="multiplier">x{{ multiplier() }}</span>
-              }
-              <span
-                >Puntos <strong>{{ score() }}</strong></span
-              >
-            </div>
-            <app-progress-bar label="Tiempo restante" [value]="secondsLeft()" [max]="seconds" />
-
-            @if (question(); as q) {
-              <div class="card" [attr.data-feedback]="feedback()" aria-live="polite">
-                <p class="term" lang="en">{{ q.word.term }}</p>
-                <p class="equals" aria-hidden="true">=</p>
-                <p class="shown" lang="es">{{ q.shown }}</p>
-                <p class="sr-only">¿{{ q.word.term }} significa {{ q.shown }}?</p>
-                @if (feedback(); as f) {
-                  <p class="flash">{{ f === 'right' ? '¡Bien!' : 'Ups' }}</p>
+              @if (combo() > 1) {
+                @for (value of [combo()]; track value) {
+                  <span class="pill combo" [attr.data-heat]="multiplier()">
+                    <app-icon name="flame" filled [size]="18" /> {{ value }}
+                    @if (multiplier() > 1) {
+                      · x{{ multiplier() }}
+                    }
+                  </span>
                 }
-              </div>
+              }
+            </app-game-hud>
+            <span stage class="fuse" aria-hidden="true" [class.is-low]="hurry()"
+              ><i [style.transform]="'scaleX(' + timeLeft() + ')'"></i
+            ></span>
+            <app-game-hero stage class="hero" />
+            @if (counting()) {
+              <app-game-countdown stage (done)="launch()" />
             }
 
+            <div class="deck">
+              <span class="under"></span><span class="under"></span>
+              @if (question(); as q) {
+                @for (key of [turn()]; track key) {
+                  <div
+                    #card
+                    class="card"
+                    aria-live="polite"
+                    [class.is-dragging]="dragging()"
+                    [attr.data-feedback]="feedback()"
+                    [attr.data-exit]="exit()"
+                    [style.--drag]="drag()"
+                    (pointerdown)="grab($event)"
+                    (pointermove)="move($event)"
+                    (pointerup)="release()"
+                    (pointercancel)="release(true)"
+                  >
+                    <span class="stamp is-true" aria-hidden="true" [style.opacity]="drag() / 85"
+                      >¡Sí!</span
+                    >
+                    <span class="stamp is-false" aria-hidden="true" [style.opacity]="-drag() / 85"
+                      >¡No!</span
+                    >
+                    <p class="term" lang="en">{{ q.word.term }}</p>
+                    <span class="equals">significa</span>
+                    <p
+                      class="shown"
+                      lang="es"
+                      [class.is-crossed]="feedback() === 'wrong' && !q.isTrue"
+                    >
+                      {{ q.shown }}
+                    </p>
+                    @if (feedback() === 'wrong') {
+                      <p class="truth">
+                        @if (q.isTrue) {
+                          Sí era correcta
+                        } @else {
+                          Es <strong lang="es">{{ q.word.translation }}</strong>
+                        }
+                      </p>
+                    }
+                  </div>
+                }
+              }
+            </div>
+
             <div class="choices">
-              <button appButton size="lg" type="button" class="yes" (click)="answer(true)">
-                <app-icon name="check" [size]="22" /> Verdadero
+              <button type="button" class="big-button no" (click)="answer(false)">
+                <app-icon name="close" [size]="26" /> Falso
               </button>
-              <button
-                appButton
-                size="lg"
-                variant="secondary"
-                type="button"
-                class="no"
-                (click)="answer(false)"
-              >
-                <app-icon name="close" [size]="22" /> Falso
+              <button type="button" class="big-button yes" (click)="answer(true)">
+                <app-icon name="check" [size]="26" /> Verdadero
               </button>
             </div>
-          </section>
+          </app-game-world>
         }
         @case ('over') {
           <app-game-result
+            scene="show"
             title="¡Tiempo!"
             [score]="score()"
             [best]="best()"
             [isNewRecord]="newRecord()"
             [stats]="stats()"
           >
-            <button appButton size="lg" type="button" (click)="start()">Jugar otra vez</button>
-            <a appButton size="lg" variant="secondary" routerLink="/estudiar">Otros juegos</a>
+            <button class="big-button" type="button" (click)="start()">Jugar otra vez</button>
+            <a class="big-button is-quiet" routerLink="/estudiar">Otros juegos</a>
             @if (mistakes().length > 0) {
               <div review class="review">
                 <h2>Tus errores</h2>

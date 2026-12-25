@@ -1,0 +1,97 @@
+@use 'mixins' as *;
+
+:host {
+  display: block;
+}
+
+svg {
+  display: block;
+  width: 100%;
+  overflow: visible;
+  transform-origin: 50% 100%;
+  animation: breathe 2.4s ease-in-out infinite alternate;
+}
+
+.line {
+  fill: none;
+  stroke: #1a0932;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+
+.pupil {
+  animation: look 5s ease-in-out infinite;
+}
+
+.jaw {
+  animation: growl 1.3s ease-in-out infinite alternate;
+}
+
+:host([data-state='hurt']) svg {
+  animation: hurt 420ms var(--ease-out);
+}
+:host([data-state='attack']) svg {
+  animation: lunge 520ms var(--ease-out);
+}
+:host([data-state='dead']) svg {
+  animation: faint 900ms ease-in forwards;
+}
+
+@keyframes breathe {
+  to {
+    transform: scale(1.03, 0.95);
+  }
+}
+@keyframes look {
+  0%,
+  40% {
+    transform: translate(-6px, 2px);
+  }
+  50%,
+  75% {
+    transform: translate(3px, 5px);
+  }
+  85% {
+    transform: translate(-7px, -2px);
+  }
+}
+@keyframes growl {
+  to {
+    transform: scale(1.06, 1.25);
+  }
+}
+@keyframes hurt {
+  0% {
+    transform: translateX(26px) rotate(12deg) scale(0.86, 1.1);
+    filter: brightness(2.4);
+  }
+  35% {
+    transform: translateX(-9px) rotate(-6deg) scale(1.08, 0.92);
+    filter: none;
+  }
+}
+@keyframes lunge {
+  20% {
+    transform: translateX(14px) rotate(7deg) scale(0.95);
+  }
+  50% {
+    transform: translateX(-42px) rotate(-12deg) scale(1.12);
+  }
+}
+@keyframes faint {
+  25% {
+    transform: translateY(-18px) rotate(10deg);
+  }
+  to {
+    transform: translateY(110%) rotate(38deg);
+  }
+}
+
+@include reduced-motion {
+  svg,
+  .pupil,
+  .jaw,
+  :host([data-state]) svg {
+    animation: none;
+  }
+}

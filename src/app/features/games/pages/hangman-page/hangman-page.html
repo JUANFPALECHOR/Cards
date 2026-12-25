@@ -35,101 +35,166 @@
       @switch (phase()) {
         @case ('intro') {
           <app-game-intro
+            scene="sea"
             title="Ahorcado"
-            icon="target"
-            tone="accent"
-            description="Ves la traducción en español y adivinas la palabra en inglés, letra a letra."
+            description="El gato cuelga de seis globos sobre el mar. Adivina la palabra en inglés antes de que caiga."
             [rules]="[
-              'Tienes ' + lives + ' fallos por palabra.',
-              'Menos fallos, más puntos.',
-              'Puedes usar el teclado de tu computador.',
+              { icon: 'languages', text: 'Lee la pista en español y elige letras.' },
+              { icon: 'alert', text: 'Cada fallo revienta un globo.' },
+              { icon: 'flame', text: 'Salvarlo varias veces seguidas da puntos extra.' },
             ]"
             [best]="best()"
             [setName]="setName()"
           >
-            <button appButton size="lg" type="button" (click)="start()">Empezar</button>
+            <button class="big-button" type="button" (click)="start()">
+              <app-icon name="play" filled [size]="22" /> Jugar
+            </button>
           </app-game-intro>
         }
         @case ('playing') {
-          <section class="game" aria-label="Partida de ahorcado">
-            <div class="hud">
-              <span
-                >Palabra <strong>{{ roundIndex() + 1 }}</strong> de {{ totalRounds() }}</span
-              >
-              <span class="lives" [attr.aria-label]="livesLeft() + ' fallos restantes'">
-                @for (life of livesList; track $index) {
-                  <span class="life" [class.is-lost]="$index >= livesLeft()"
-                    ><app-icon name="heart" filled [size]="20"
-                  /></span>
-                }
-              </span>
-              <span
-                >Puntos <strong>{{ score() }}</strong></span
-              >
-            </div>
-
-            <div class="board">
-              <svg class="drawing" viewBox="0 0 120 130" aria-hidden="true">
-                <path class="gallows" d="M10 125h60M30 125V8h50v14" />
-                @if (round().misses >= 1) {
-                  <circle class="part" cx="80" cy="32" r="10" />
-                }
-                @if (round().misses >= 2) {
-                  <path class="part" d="M80 42v38" />
-                }
-                @if (round().misses >= 3) {
-                  <path class="part" d="M80 52l-16 14" />
-                }
-                @if (round().misses >= 4) {
-                  <path class="part" d="M80 52l16 14" />
-                }
-                @if (round().misses >= 5) {
-                  <path class="part" d="M80 80l-14 22" />
-                }
-                @if (round().misses >= 6) {
-                  <path class="part" d="M80 80l14 22" />
-                }
-              </svg>
-
-              <div class="puzzle">
-                <p class="clue-label">Traduce al inglés</p>
-                <p class="clue" lang="es">{{ word()?.translation }}</p>
-                <p
-                  class="word"
-                  lang="en"
-                  [attr.aria-label]="'Palabra: ' + mask().length + ' caracteres'"
+          <app-game-world scene="sea" role="region" aria-label="Partida de ahorcado">
+            <app-game-hud stage [score]="score()">
+              <span class="pill">{{ roundIndex() + 1 }} / {{ totalRounds() }}</span>
+              @if (streak() > 1) {
+                <span class="pill"
+                  ><app-icon name="flame" filled [size]="16" /> x{{ streak() }}</span
                 >
-                  @for (char of mask(); track $index) {
-                    @if (char === ' ') {
-                      <span class="gap"></span>
-                    } @else {
-                      <span
-                        class="slot"
-                        [class.is-revealed]="char !== null"
-                        [class.is-missed]="char === null && roundState() === 'lost'"
-                        >{{ char ?? (roundState() === 'lost' ? letters()[$index] : '') }}</span
-                      >
-                    }
-                  }
-                </p>
-              </div>
-            </div>
+              }
+              <span class="sr-only">{{ livesLeft() }} globos</span>
+            </app-game-hud>
 
-            <div class="outcome" aria-live="polite">
+            <span stage class="fin" aria-hidden="true"
+              ><svg viewBox="0 0 60 50"><path d="M4 50Q14 8 48 2Q36 24 54 50Z" /></svg
+            ></span>
+            <svg
+              stage
+              class="shark"
+              viewBox="0 0 200 180"
+              aria-hidden="true"
+              [style.--danger]="round().misses / lives"
+              [attr.data-state]="roundState()"
+            >
+              <path fill="#5c7fa3" d="M100 4Q150 40 172 180H28Q50 40 100 4Z" />
+              <path fill="#dcebf5" d="M100 58Q142 78 152 180H48Q58 78 100 58Z" />
+              <path fill="#7a1030" d="M100 78Q142 92 146 160Q100 184 54 160Q58 92 100 78Z" />
+              <path
+                fill="#fff"
+                d="M66 97l10 20 10-29 11 24 7-28 11 28 10-24 10 28 6-19-3-6Q100 60 66 97ZM56 158l10-24 12 28 12-24 11 28 11-28 11 24 11-27 11 23Q100 188 56 158Z"
+              />
+              <g fill="#fff">
+                <circle cx="66" cy="62" r="13" />
+                <circle cx="134" cy="62" r="13" />
+              </g>
+              <circle cx="69" cy="60" r="6" />
+              <circle cx="131" cy="60" r="6" />
+              <path
+                stroke="#33506f"
+                stroke-width="7"
+                stroke-linecap="round"
+                d="M50 46l26 8M150 46l-26 8"
+              />
+            </svg>
+
+            @for (index of [roundIndex()]; track index) {
+              <div
+                stage
+                #rig
+                class="rig"
+                aria-hidden="true"
+                [style.--sink]="round().misses / lives"
+                [attr.data-state]="roundState()"
+              >
+                <div class="bob">
+                  <svg class="balloons" viewBox="0 0 240 130">
+                    @for (color of balloons; track color; let i = $index) {
+                      <g
+                        #balloon
+                        class="balloon"
+                        [class.is-popped]="i >= livesLeft()"
+                        [style.--i]="i"
+                      >
+                        <path
+                          class="string"
+                          [attr.d]="
+                            'M' +
+                            (25 + i * 38) +
+                            ' ' +
+                            (i % 2 ? 62 : 82) +
+                            'L' +
+                            (i < 3 ? 62 : 178) +
+                            ' 230'
+                          "
+                        />
+                        <g
+                          [attr.transform]="
+                            'translate(' + (25 + i * 38) + ' ' + (i % 2 ? 34 : 54) + ')'
+                          "
+                        >
+                          <path
+                            [attr.fill]="color"
+                            d="M0 27l-6 8h12zM0 -30C32 -30 28 10 0 29C-28 10 -32 -30 0 -30Z"
+                          />
+                          <ellipse
+                            cx="-9"
+                            cy="-13"
+                            rx="5"
+                            ry="8"
+                            fill="#fff"
+                            opacity="0.6"
+                            transform="rotate(20 -9 -13)"
+                          />
+                        </g>
+                      </g>
+                    }
+                  </svg>
+                  <app-game-hero bubble="beside" />
+                  <span class="basket"></span>
+                </div>
+              </div>
+            }
+
+            @if (roundState() === 'lost') {
+              <app-game-hero stage class="wet" bubble="top" />
+            }
+
+            <p class="clue-label">¿Cómo se dice en inglés?</p>
+            <p class="clue" lang="es">{{ word()?.translation }}</p>
+            <p
+              class="word"
+              lang="en"
+              [attr.data-state]="roundState()"
+              [attr.aria-label]="'Palabra de ' + mask().length + ' caracteres'"
+            >
+              @for (group of groups(); track $index) {
+                <span class="group">
+                  @for (cell of group; track cell.index) {
+                    <span
+                      #slot
+                      class="slot"
+                      [attr.data-index]="cell.index"
+                      [style.--i]="cell.index"
+                      [class.is-revealed]="cell.char !== null"
+                      [class.is-missed]="cell.char === null && roundState() === 'lost'"
+                      >{{
+                        cell.char ?? (roundState() === 'lost' ? letters()[cell.index] : '')
+                      }}</span
+                    >
+                  }
+                </span>
+              }
+            </p>
+
+            <p class="outcome" aria-live="polite">
               @switch (roundState()) {
                 @case ('won') {
-                  <p class="result is-won">
-                    ¡Bien! <strong lang="en">{{ word()?.term }}</strong> · +{{ lastPoints() }}
-                    puntos
-                  </p>
+                  ¡Salvado! <strong lang="en">{{ word()?.term }}</strong> · +{{ lastPoints() }}
+                  puntos
                 }
                 @case ('lost') {
-                  <p class="result is-lost">
-                    Era <strong lang="en">{{ word()?.term }}</strong>
-                  </p>
+                  ¡Al agua! Era <strong lang="en">{{ word()?.term }}</strong>
                 }
               }
-            </div>
+            </p>
 
             @if (roundState() === 'playing') {
               <div class="keyboard" role="group" aria-label="Letras">
@@ -149,23 +214,32 @@
                   </div>
                 }
               </div>
+              <button
+                type="button"
+                class="big-button is-quiet hint"
+                [disabled]="hints() === 0"
+                (click)="hint()"
+              >
+                <app-icon name="bulb" [size]="20" /> Destapar una letra ({{ hints() }})
+              </button>
             } @else {
-              <button appButton size="lg" type="button" class="next" (click)="next()">
+              <button type="button" class="big-button next" (click)="next()">
                 {{ roundIndex() + 1 >= totalRounds() ? 'Ver resultado' : 'Siguiente palabra' }}
               </button>
             }
-          </section>
+          </app-game-world>
         }
         @case ('over') {
           <app-game-result
+            scene="sea"
             title="¡Partida terminada!"
             [score]="score()"
             [best]="best()"
             [isNewRecord]="newRecord()"
             [stats]="stats()"
           >
-            <button appButton size="lg" type="button" (click)="start()">Jugar otra vez</button>
-            <a appButton size="lg" variant="secondary" routerLink="/estudiar">Otros juegos</a>
+            <button class="big-button" type="button" (click)="start()">Jugar otra vez</button>
+            <a class="big-button is-quiet" routerLink="/estudiar">Otros juegos</a>
             @if (missed().length > 0) {
               <div review class="review">
                 <h2>Para repasar</h2>

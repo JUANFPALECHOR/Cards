@@ -4,6 +4,7 @@ import {
   MatchPair,
   PairDeck,
   checkpointFor,
+  damageFor,
   playablePairs,
   pointsFor,
 } from './match-game';
@@ -68,5 +69,11 @@ describe('match-game', () => {
     );
     board = deck.replace(board, 0, translationIndex);
     expect(new Set(board.terms.map((tile) => tile.pair.id)).size).toBe(4);
+  });
+});
+
+describe('damageFor', () => {
+  it('cada quinto acierto seguido pega doble', () => {
+    expect([0, 1, 4, 5, 6, 10].map(damageFor)).toEqual([1, 1, 1, 2, 1, 2]);
   });
 });

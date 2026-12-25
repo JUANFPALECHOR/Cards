@@ -1,0 +1,93 @@
+@use 'mixins' as *;
+
+// Botones, carteles y remates que comparten las páginas de los juegos.
+.big-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 3.5rem;
+  padding: 0 var(--space-6);
+  border: 0;
+  border-radius: 1.1rem;
+  background: var(--face, #ffd23f);
+  box-shadow: 0 6px 0 var(--side, #c98a00);
+  color: var(--ink, #3a2300);
+  font: inherit;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  text-decoration: none;
+  cursor: pointer;
+  user-select: none;
+  transition:
+    transform 90ms var(--ease-out),
+    box-shadow 90ms var(--ease-out);
+
+  &:active:not(:disabled) {
+    transform: translateY(5px);
+    box-shadow: 0 1px 0 var(--side, #c98a00);
+  }
+  &:focus-visible {
+    outline: 3px solid #fff;
+    outline-offset: 3px;
+  }
+  &.is-quiet {
+    --face: rgb(255 255 255 / 0.16);
+    --side: rgb(0 0 0 / 0.35);
+    --ink: #fff;
+  }
+}
+
+// Cartel que cruza el escenario («¡Nivel 2!»).
+.banner {
+  position: absolute;
+  top: 38%;
+  left: 0;
+  right: 0;
+  z-index: 16;
+  margin: 0;
+  font-size: clamp(2rem, 9vw, 3.5rem);
+  font-weight: 700;
+  font-style: italic;
+  line-height: 1.05;
+  text-align: center;
+  color: #fff;
+  text-shadow:
+    0 4px 0 #ff3d7f,
+    0 10px 30px rgb(0 0 0 / 0.5);
+  pointer-events: none;
+  animation: banner 1.5s var(--ease-out) forwards;
+}
+
+@keyframes banner {
+  from {
+    opacity: 0;
+    transform: translateX(-60%) skewX(-20deg);
+  }
+  20%,
+  75% {
+    opacity: 1;
+    transform: none;
+  }
+  to {
+    opacity: 0;
+    transform: translateX(60%) skewX(-20deg);
+  }
+}
+
+.next-step {
+  display: block;
+  max-width: 46rem;
+  margin: var(--space-6) auto 0;
+}
+
+@include reduced-motion {
+  .banner {
+    animation-name: fade;
+  }
+  @keyframes fade {
+    to {
+      opacity: 0;
+    }
+  }
+}

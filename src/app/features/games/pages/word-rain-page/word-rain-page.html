@@ -35,52 +35,80 @@
       @switch (phase()) {
         @case ('intro') {
           <app-game-intro
+            scene="space"
             title="Lluvia de palabras"
-            icon="sparkles"
-            tone="info"
-            description="Caen palabras en inglés: escribe su traducción antes de que toquen el suelo."
+            description="Caen meteoritos con palabras en inglés. Escribe la traducción y el gato los pulveriza."
             [rules]="[
-              'No importan las tildes ni las mayúsculas.',
-              'Si una palabra llega al suelo pierdes una vida (tienes 3).',
-              'Cada vez caen más rápido. ¡Atrápalas pronto para sumar más!',
+              {
+                icon: 'bolt',
+                text: 'Mientras más arriba le des, más puntos. No importan las tildes.',
+              },
+              { icon: 'sparkles', text: 'Los brillantes traen poderes: hielo, bomba o vida.' },
+              { icon: 'heart', text: 'Si tres llegan al suelo, se acabó.' },
             ]"
             [best]="best()"
             [setName]="setName()"
           >
-            <button appButton size="lg" type="button" (click)="start()">Empezar</button>
+            <button class="big-button" type="button" (click)="start()">
+              <app-icon name="play" filled [size]="22" /> Jugar
+            </button>
           </app-game-intro>
         }
         @case ('playing') {
-          <section class="game" aria-label="Partida de lluvia de palabras">
-            <div class="hud">
-              <span class="lives" [attr.aria-label]="lives() + ' vidas'">
-                @for (life of livesList; track $index) {
-                  <span class="life" [class.is-lost]="$index >= lives()"
-                    ><app-icon name="heart" filled [size]="20"
-                  /></span>
-                }
-              </span>
-              <span
-                >Atrapadas <strong>{{ caught() }}</strong></span
-              >
-              <span
-                >Puntos <strong>{{ score() }}</strong></span
-              >
-            </div>
+          <app-game-world
+            scene="space"
+            role="region"
+            aria-label="Partida de lluvia de palabras"
+            [class.is-frozen]="frozen() > 0"
+          >
+            <app-game-hud stage [score]="score()" [lives]="lives()" [maxLives]="maxLives">
+              <span class="pill">Nivel {{ level() }}</span>
+              @if (combo() > 1) {
+                <span class="pill"
+                  ><app-icon name="flame" filled [size]="16" /> {{ combo() }}
+                  @if (multiplier() > 1) {
+                    · x{{ multiplier() }}
+                  }
+                </span>
+              }
+            </app-game-hud>
 
-            <div class="sky" aria-hidden="true">
+            <app-game-hero stage #hero class="hero" />
+
+            <div stage #sky class="sky" aria-hidden="true">
               @for (drop of drops(); track drop.uid) {
                 <span
-                  class="drop"
+                  class="fall"
+                  [attr.data-uid]="drop.uid"
                   [attr.data-state]="drop.state"
+                  [attr.data-kind]="drop.kind"
                   [style.left]="dropLeft(drop)"
-                  [style.top.%]="drop.y * 88"
-                  lang="en"
-                  >{{ drop.word.term }}</span
+                  [style.--y]="drop.y"
                 >
+                  <span class="drop" lang="en">
+                    @switch (drop.kind) {
+                      @case ('freeze') {
+                        <app-icon name="clock" [size]="18" />
+                      }
+                      @case ('bomb') {
+                        <app-icon name="bolt" filled [size]="18" />
+                      }
+                      @case ('heart') {
+                        <app-icon name="heart" filled [size]="18" />
+                      }
+                    }
+                    {{ drop.word.term }}</span
+                  >
+                </span>
               }
-              <span class="ground"></span>
             </div>
+            <span stage class="frost" aria-hidden="true"></span>
+            @for (value of level() > 1 ? [level()] : []; track value) {
+              <p stage class="banner">¡Nivel {{ value }}!</p>
+            }
+            @if (counting()) {
+              <app-game-countdown stage (done)="launch()" />
+            }
 
             <form class="answer" (submit)="submit($event)" novalidate>
               <label class="sr-only" for="rain-answer">Escribe la traducción</label>
@@ -99,20 +127,21 @@
               />
             </form>
             <p class="sr-only" aria-live="polite">
-              Cayendo: {{ drops().length }} palabras. Atrapadas: {{ caught() }}.
+              Destruidas: {{ caught() }}. Vidas: {{ lives() }}.
             </p>
-          </section>
+          </app-game-world>
         }
         @case ('over') {
           <app-game-result
+            scene="space"
             title="¡Se acabó la lluvia!"
             [score]="score()"
             [best]="best()"
             [isNewRecord]="newRecord()"
             [stats]="stats()"
           >
-            <button appButton size="lg" type="button" (click)="start()">Jugar otra vez</button>
-            <a appButton size="lg" variant="secondary" routerLink="/estudiar">Otros juegos</a>
+            <button class="big-button" type="button" (click)="start()">Jugar otra vez</button>
+            <a class="big-button is-quiet" routerLink="/estudiar">Otros juegos</a>
             @if (missedWords().length > 0) {
               <div review class="review">
                 <h2>Se te escaparon</h2>

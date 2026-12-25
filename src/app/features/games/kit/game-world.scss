@@ -1,0 +1,87 @@
+@use 'mixins' as *;
+
+:host {
+  position: relative;
+  display: block;
+  isolation: isolate;
+  overflow: hidden;
+  max-width: 46rem;
+  margin-inline: auto;
+  scroll-margin-top: 0.75rem;
+  border-radius: 1.75rem;
+  background: var(--w-panel);
+  color: #fff;
+  box-shadow:
+    0 24px 60px -28px var(--w-glow),
+    0 0 0 3px var(--w-edge);
+  // Al tocar rápido, un doble toque no debe acercar la página.
+  touch-action: manipulation;
+}
+
+.stage {
+  position: relative;
+  // Contexto propio: el fondo (z-index -1) queda sobre el color del escenario.
+  isolation: isolate;
+  overflow: hidden;
+  height: var(--stage-height, clamp(15rem, 40vh, 24rem));
+  background: var(--w-sky);
+}
+
+.backdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+
+  > * {
+    position: absolute;
+  }
+}
+
+.panel {
+  position: relative;
+  z-index: 6;
+  padding: var(--space-4) var(--space-3) var(--space-5);
+  background: var(--w-panel);
+
+  @include up(sm) {
+    padding: var(--space-5) var(--space-6) var(--space-6);
+  }
+}
+
+.waves {
+  position: absolute;
+  inset: auto 0 -1px;
+  z-index: 5;
+  height: 4.25rem;
+  pointer-events: none;
+
+  svg {
+    position: absolute;
+    left: 0;
+    bottom: 0;
+    width: 200%;
+    max-width: none;
+    height: 100%;
+    fill: #1fa3d8;
+    opacity: 0.75;
+    animation: drift 9s linear infinite reverse;
+  }
+  svg + svg {
+    height: 72%;
+    fill: #0b6fae;
+    opacity: 1;
+    animation: drift 6s linear infinite;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@include reduced-motion {
+  .waves svg {
+    animation: none;
+  }
+}

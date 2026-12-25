@@ -1,0 +1,65 @@
+@use 'mixins' as *;
+
+.score strong {
+  display: block;
+  font-size: clamp(3.5rem, 16vw, 5.5rem);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  color: #ffd84a;
+  text-shadow: 0 5px 0 rgb(0 0 0 / 0.35);
+}
+
+.record {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-full);
+  background: #ffd23f;
+  color: #3a2300;
+  font-weight: var(--font-weight-bold);
+  animation: pop 500ms 700ms var(--ease-out) backwards;
+}
+
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.4) rotate(-8deg);
+  }
+  60% {
+    transform: scale(1.15) rotate(3deg);
+  }
+}
+
+.stats {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: var(--space-2);
+  width: 100%;
+  margin: var(--space-2) 0;
+
+  div {
+    flex: 1 1 6.5rem;
+    max-width: 11rem;
+    padding: var(--space-3);
+    border-radius: 1.1rem;
+    background: rgb(255 255 255 / 0.12);
+  }
+  dt {
+    font-size: var(--font-size-xs);
+    opacity: 0.8;
+  }
+  dd {
+    margin: 0;
+    font-size: var(--font-size-xl);
+    font-weight: var(--font-weight-bold);
+  }
+}
+
+@include reduced-motion {
+  .record {
+    animation: none;
+  }
+}

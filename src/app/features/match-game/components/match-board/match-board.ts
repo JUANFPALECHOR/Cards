@@ -1,4 +1,11 @@
-import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
+import {
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  input,
+  output,
+  viewChildren,
+} from '@angular/core';
 import { Board } from '../../domain/match-game';
 
 export type Side = 'term' | 'translation';
@@ -14,8 +21,10 @@ export type Selection = Partial<Record<Side, number>>;
       <div class="column" role="group" aria-label="Inglés">
         @for (tile of board().terms; track tile.key; let i = $index) {
           <button
+            #term
             type="button"
             class="tile"
+            [style.--i]="i"
             lang="en"
             [class.is-selected]="selected().term === i"
             [class.is-wrong]="wrong()?.term === i"
@@ -29,8 +38,10 @@ export type Selection = Partial<Record<Side, number>>;
       <div class="column" role="group" aria-label="Español">
         @for (tile of board().translations; track tile.key; let i = $index) {
           <button
+            #translation
             type="button"
             class="tile is-translation"
+            [style.--i]="i"
             lang="es"
             [class.is-selected]="selected().translation === i"
             [class.is-wrong]="wrong()?.translation === i"
@@ -49,4 +60,14 @@ export class MatchBoard {
   readonly selected = input<Selection>({});
   readonly wrong = input<Selection | null>(null);
   readonly picked = output<{ side: Side; index: number }>();
+
+  private readonly terms = viewChildren<ElementRef<HTMLElement>>('term');
+  private readonly translations = viewChildren<ElementRef<HTMLElement>>('translation');
+
+  /** Las dos fichas de una pareja, para que los efectos salgan de ellas. */
+  tileElements(term: number, translation: number): readonly HTMLElement[] {
+    return [this.terms()[term], this.translations()[translation]]
+      .filter((tile) => tile !== undefined)
+      .map((tile) => tile.nativeElement);
+  }
 }

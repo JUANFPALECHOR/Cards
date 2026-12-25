@@ -13,13 +13,13 @@ interface GameLook {
 const LOOKS: Readonly<Record<string, GameLook>> = {
   match: {
     icon: 'link',
-    text: 'Une cada palabra con su traducción antes de que se acabe el tiempo.',
+    text: 'Une cada palabra con su traducción y derrota a los monstruos.',
   },
-  hangman: { icon: 'gallows', text: 'Adivina la palabra letra por letra.' },
-  rain: { icon: 'cloud', text: 'Escribe la traducción antes de que la palabra toque el suelo.' },
+  hangman: { icon: 'heart', text: 'Adivina la palabra antes de que el gato caiga al mar.' },
+  rain: { icon: 'cloud', text: 'Traduce y destruye los meteoritos con rayos.' },
   'true-false': {
     icon: 'check-circle',
-    text: '¿Es la traducción correcta? Responde lo más rápido posible.',
+    text: 'Desliza la carta y mantén la racha encendida.',
   },
 };
 

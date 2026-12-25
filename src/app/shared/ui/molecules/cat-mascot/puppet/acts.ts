@@ -749,6 +749,116 @@ const SIDE_EYE: Act = {
   },
 };
 
+// ---------- Juegos ----------
+/** Dispara rayos por los ojos y el retroceso lo echa hacia atrás. */
+const ZAP: Act = {
+  frames: 50,
+  still: 9,
+  tracks: {
+    'body.sy': '0:1 4:1.03o 10:0.98 24:1.006 50:1',
+    'head.y': '0:0 4:-22o 12:10 28:-3 50:0',
+    'head.r': '0:0 4:-0.04o 14:0.03 30:0 50:0',
+    'face.y': '0:0 4:-12o 14:5 30:0 50:0',
+    'eyeL.open': '0:1 3:1.9o 16:1.8 32:1 50:1',
+    'eyeR.open': '0:1 3:1.9o 16:1.8 32:1 50:1',
+    'eyes.slant': '0:0 3:16o 18:14 34:0 50:0',
+    'pupils.s': '0:1 3:0.45o 16:0.5 34:1 50:1',
+    'browL.y': '0:0 4:14o 18:12 34:0 50:0',
+    'browR.y': '0:0 4:14o 18:12 34:0 50:0',
+    'browL.r': '0:0 4:0.1o 18:0.1 34:0 50:0',
+    'browR.r': '0:0 4:-0.1o 18:-0.1 34:0 50:0',
+    'mouth.curve': '0:0 5:0.9 26:0.7 44:0 50:0',
+    'mouth.open': '0:0h 3:0b 9:0.6 22:0.4 32:0h',
+    'mouth.wide': '0:1h',
+  },
+};
+
+/** Lanza un golpe con los brazos en guardia. */
+const JAB: Act = {
+  frames: 62,
+  still: 16,
+  tracks: {
+    'body.sy': '0:1 6:0.96o 14:1.03 26:1 50:0.965o 62:1',
+    'body.x': '0:0 6:-14o 14:34o 30:0 62:0',
+    'body.r': '0:0 6:-0.03o 14:0.06o 30:0 62:0',
+    'head.y': '0:0 6:14o 14:-12 30:0 50:14o 62:0',
+    'head.r': '0:0 6:-0.05o 14:0.08o 30:0 62:0',
+    'face.x': '0:0 14:18o 30:0 62:0',
+    arms: '0:0h 5:1h 50:0h',
+    'armL.s': '0:0.6h 5:0.6o 13:1.06 24:1h 38:1 50:0.6h',
+    'armR.s': '0:0.6h 5:0.6o 13:1.06 24:1h 38:1 50:0.6h',
+    'armL.r': '0:0h 5:-0.2o 13:0.1h 38:0.1 50:-0.4h',
+    'armR.r': '0:0h 5:-0.1o 13:0.55o 26:0 38:0 50:0.4h',
+    'fistR.r': '0:0h 5:-0.4o 14:0.5o 28:0h',
+    'eyes.slant': '0:0 6:18 36:16 52:0 62:0',
+    'eyeL.open': '0:1 12:1.5 36:1.2 54:1 62:1',
+    'eyeR.open': '0:1 12:1.5 36:1.2 54:1 62:1',
+    'browL.y': '0:0 8:12 36:12 54:0 62:0',
+    'browR.y': '0:0 8:12 36:12 54:0 62:0',
+    'mouth.curve': '0:0 10:0.8 36:0.7 56:0 62:0',
+    'mouth.open': '0:0h 6:0b 14:0.8 30:0.5 42:0h',
+    'mouth.wide': '0:1h',
+  },
+};
+
+/** Le duele: se encoge y ve estrellas. */
+const OUCH: Act = {
+  frames: 84,
+  still: 16,
+  tracks: {
+    'body.sy': '0:1 4:0.93o 16:1.02 30:0.99 54:1 84:1',
+    'body.sx': '0:1 4:1.035o 16:0.992 30:1 84:1',
+    'body.x': '0:0 4:-18o 12:14 20:-10 28:7 38:0 84:0',
+    'head.y': '0:0 4:32o 18:-8 32:10 62:4 84:0',
+    'head.r': '0:0 4:-0.12o 16:0.1 30:-0.07 46:0.05 66:0 84:0',
+    'face.y': '0:0 4:14o 20:4 84:0',
+    'eyeL.open': '0:1 4:0h 34:0 48:1.5 66:1 84:1',
+    'eyeR.open': '0:1 4:0h 34:0 48:1.5 66:1 84:1',
+    'eyes.slant': '0:0 4:-16o 50:-10 72:0 84:0',
+    'browL.y': '0:0 4:10o 34:8 48:-22 70:0 84:0',
+    'browR.y': '0:0 4:10o 34:8 48:-22 70:0 84:0',
+    'browL.r': '0:0 4:-0.16o 50:-0.1 72:0 84:0',
+    'browR.r': '0:0 4:0.16o 50:0.1 72:0 84:0',
+    'mouth.shout': '0:0 4:0.8h 30:0.8 40:0h',
+    'mouth.curve': '0:0 4:-1o 54:-0.8 76:0 84:0',
+    'mouth.open': '0:0h 2:0o 8:0.8 26:0.6 38:0h',
+    'mouth.wide': '0:0.9h',
+    'earL.r': '0:0 4:-0.2o 40:-0.1 70:0 84:0',
+    'earR.r': '0:0 4:0.2o 40:0.1 70:0 84:0',
+    'fx.sparks': '0:0h 4:0b 12:1h 46:1 60:0h',
+    'fx.t': '0:0l 84:1',
+  },
+};
+
+/** Mira para todos lados, sudando del susto. */
+const PANIC: Act = {
+  frames: 150,
+  still: 34,
+  tracks: {
+    'body.x': '0:0 12:-7 20:7 28:-7 36:7 44:-6 52:6 60:-6 68:6 76:-5 84:5 92:-4 100:4 112:0 150:0',
+    'head.y': '0:0 14:-24 110:-18 136:0 150:0',
+    'head.r': '0:0 20:-0.04 44:0.04 68:-0.04 92:0.04 118:0 150:0',
+    'face.y': '0:0 14:12 110:10 136:0 150:0',
+    'gaze.x': '0:0 16:-26 34:-26 42:26 62:26 70:-24 88:-24 96:22 112:22 126:0 150:0',
+    'gaze.y': '0:0 16:20 112:20 126:0 150:0',
+    'eyeL.open': '0:1 12:2o 112:1.85 134:1 150:1',
+    'eyeR.open': '0:1 12:2o 112:1.85 134:1 150:1',
+    'pupils.s': '0:1 14:0.55 112:0.6 134:1 150:1',
+    'browL.y': '0:0 14:-34 112:-30 136:0 150:0',
+    'browR.y': '0:0 14:-34 112:-30 136:0 150:0',
+    'browL.r': '0:0 14:-0.18 112:-0.18 136:0 150:0',
+    'browR.r': '0:0 14:0.18 112:0.18 136:0 150:0',
+    'mouth.curve': '0:0 14:-1 112:-1 138:0 150:0',
+    'mouth.open': '0:0h 10:0b 20:0.55 34:0.35 50:0.55 66:0.35 82:0.5 100:0.35 114:0h',
+    'mouth.shout': '0:0 12:0.6 104:0.6 116:0h',
+    'mouth.wide': '0:0.8h',
+    'earL.r': '0:0 16:-0.14 112:-0.12 136:0 150:0',
+    'earR.r': '0:0 16:0.14 112:0.12 136:0 150:0',
+    'fx.sweat': '0:0h 12:0b 22:1h 104:1 118:0h',
+    'fx.t': '0:0h 22:0 118:1h',
+  },
+};
+
 /** En reposo se turnan en este orden; mirar alrededor separa los gestos más vistosos. */
 export const IDLE_ACTS = [
   LOOK_AROUND,
@@ -779,6 +889,14 @@ export const REACTIONS = {
   idea: [IDEA],
   /** Lleva rato sin responder. */
   waiting: [BORED, PEEK, SIDE_EYE],
+  /** Juegos: rayo láser. */
+  laser: [ZAP],
+  /** Juegos: golpe. */
+  attack: [JAB, ZAP],
+  /** Juegos: recibió un golpe. */
+  hurt: [OUCH, SHOCK],
+  /** Juegos: está en peligro. */
+  scared: [PANIC],
   /** Lo tocaron. */
   poke: [STARTLE, GIGGLE, SIDE_EYE],
 } as const satisfies Record<string, readonly Act[]>;

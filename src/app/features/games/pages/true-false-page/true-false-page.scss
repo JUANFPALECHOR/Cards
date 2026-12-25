@@ -4,49 +4,81 @@
   display: block;
 }
 
-.game {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-4);
-  max-width: 36rem;
-  margin-inline: auto;
+app-game-world {
+  --stage-height: clamp(13rem, 34vh, 17rem);
 }
 
-.hud {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
-  font-size: var(--font-size-sm);
-  color: var(--color-text-muted);
-  strong {
-    color: var(--color-text);
-  }
+.hero {
+  --bubble-top: 24%;
+  --hero: clamp(10rem, 27vh, 13rem);
+  position: absolute;
+  bottom: 0;
+  left: calc(50% - var(--hero) / 2);
 }
 
-.timer {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--space-1);
-  font-weight: var(--font-weight-semibold);
-  font-variant-numeric: tabular-nums;
+.clock {
+  font-size: var(--font-size-xl);
+
   &.is-low {
-    color: var(--color-status-difficult);
+    background: #ff3355;
+    animation: beat 500ms ease-in-out infinite alternate;
   }
 }
 
-.multiplier {
-  padding: var(--space-0-5) var(--space-2);
-  border-radius: var(--radius-full);
-  background: var(--color-accent);
-  color: var(--color-surface);
-  font-weight: var(--font-weight-bold);
+.combo {
+  color: #ffd84a;
   animation: bump 300ms var(--ease-out);
+
+  &[data-heat='2'] {
+    background: #e85d04;
+    color: #fff;
+  }
+  &[data-heat='3'] {
+    background: linear-gradient(90deg, #ff2d55, #ff9500);
+    color: #fff;
+  }
 }
 
-@keyframes bump {
-  50% {
-    transform: scale(1.25);
+// El tiempo que queda, como una mecha.
+.fuse {
+  position: absolute;
+  inset: 0 0 auto;
+  z-index: 16;
+  height: 0.5rem;
+  background: rgb(0 0 0 / 0.35);
+
+  i {
+    display: block;
+    height: 100%;
+    background: linear-gradient(90deg, #58d68d, #ffe45c);
+    transform-origin: 0 50%;
+    transition: transform 120ms linear;
+  }
+  &.is-low i {
+    background: #ff3355;
+  }
+}
+
+// ---------- Baraja ----------
+.deck {
+  position: relative;
+  display: grid;
+  max-width: 26rem;
+  margin: calc(var(--space-10) * -1) auto var(--space-6);
+
+  > * {
+    grid-area: 1 / 1;
+  }
+}
+
+.under {
+  border-radius: 1.5rem;
+  background: #ffc2f0;
+  transform: translateY(18px) scale(0.9);
+
+  & + & {
+    background: #ffe0f7;
+    transform: translateY(9px) scale(0.95);
   }
 }
 
@@ -55,60 +87,99 @@
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: var(--space-2);
-  min-height: 14rem;
   justify-content: center;
-  padding: var(--space-6);
-  border: 2px solid var(--color-border);
-  border-radius: var(--radius-xl);
-  background: var(--color-surface);
+  gap: var(--space-1);
+  min-height: 12.5rem;
+  padding: var(--space-5);
+  border-radius: 1.5rem;
+  background: #fff;
+  box-shadow: 0 14px 34px -14px rgb(0 0 0 / 0.6);
+  color: #2b0750;
   text-align: center;
-  transition:
-    border-color var(--duration-fast) var(--ease-out),
-    background-color var(--duration-fast) var(--ease-out);
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  // `--drag`: píxeles que la han arrastrado.
+  transform: translateX(calc(var(--drag) * 1px)) rotate(calc(var(--drag) * 0.07deg));
+  transition: transform 260ms cubic-bezier(0.34, 1.5, 0.64, 1);
+  animation: deal 240ms var(--ease-out);
 
+  &.is-dragging {
+    cursor: grabbing;
+    transition: none;
+  }
   &[data-feedback='right'] {
-    border-color: var(--color-success);
-    background: var(--color-success-soft);
+    background: #d9ffe8;
   }
   &[data-feedback='wrong'] {
-    border-color: var(--color-status-difficult);
-    background: var(--color-danger-soft);
-    animation: shake 260ms var(--ease-out);
+    background: #ffe0e6;
+    animation: shake 340ms var(--ease-out);
   }
-}
-
-@keyframes shake {
-  25% {
-    transform: translateX(-6px);
+  &[data-exit] {
+    opacity: 0;
+    transition:
+      transform 330ms cubic-bezier(0.3, 0, 0.7, 0.4),
+      opacity 330ms ease-in;
   }
-  75% {
-    transform: translateX(6px);
+  &[data-exit='right'] {
+    transform: translate(130%, -12%) rotate(24deg);
+  }
+  &[data-exit='left'] {
+    transform: translate(-130%, -12%) rotate(-24deg);
   }
 }
 
 .term {
-  font-size: var(--font-size-card);
-  font-weight: var(--font-weight-bold);
+  font-size: clamp(1.9rem, 8vw, 2.75rem);
+  font-weight: 700;
+  line-height: 1.1;
   overflow-wrap: anywhere;
 }
 
 .equals {
-  color: var(--color-text-subtle);
+  font-size: var(--font-size-sm);
+  color: #7a5a94;
 }
 
 .shown {
   font-size: var(--font-size-2xl);
-  font-weight: var(--font-weight-medium);
-  color: var(--color-text-muted);
+  font-weight: var(--font-weight-semibold);
+  line-height: 1.2;
+  color: #a018c0;
   overflow-wrap: anywhere;
+
+  &.is-crossed {
+    text-decoration: line-through;
+    text-decoration-thickness: 3px;
+    opacity: 0.6;
+  }
 }
 
-.flash {
+.truth {
+  color: #b3123a;
+  font-weight: var(--font-weight-semibold);
+}
+
+.stamp {
   position: absolute;
-  top: var(--space-3);
-  right: var(--space-4);
-  font-weight: var(--font-weight-bold);
+  top: var(--space-4);
+  padding: 0 var(--space-3);
+  border: 4px solid;
+  border-radius: 0.8rem;
+  font-size: var(--font-size-2xl);
+  font-weight: 700;
+  opacity: 0;
+
+  &.is-true {
+    left: var(--space-4);
+    color: #16a34a;
+    transform: rotate(-14deg);
+  }
+  &.is-false {
+    right: var(--space-4);
+    color: #e11d48;
+    transform: rotate(14deg);
+  }
 }
 
 .choices {
@@ -117,24 +188,57 @@
   gap: var(--space-3);
 
   button {
-    min-height: 4rem;
+    min-height: 4.25rem;
+    padding: 0 var(--space-2);
   }
 }
 
 .yes {
-  background: var(--color-success);
-  color: var(--color-surface);
+  --face: #58d68d;
+  --side: #1f8f55;
+  --ink: #06301b;
+}
+.no {
+  --face: #ff6b85;
+  --side: #b3123a;
+  --ink: #3d0010;
 }
 
-.next-step {
-  display: block;
-  max-width: 36rem;
-  margin: var(--space-6) auto 0;
+@keyframes beat {
+  to {
+    transform: scale(1.1);
+  }
+}
+@keyframes bump {
+  40% {
+    transform: scale(1.3) rotate(-4deg);
+  }
+}
+@keyframes deal {
+  from {
+    transform: translateY(9px) scale(0.95);
+  }
+}
+@keyframes shake {
+  20%,
+  60% {
+    transform: translateX(-10px) rotate(-2deg);
+  }
+  40%,
+  80% {
+    transform: translateX(10px) rotate(2deg);
+  }
 }
 
 @include reduced-motion {
-  .multiplier,
+  .clock,
+  .combo,
+  .card,
   .card[data-feedback='wrong'] {
     animation: none;
+  }
+  .card,
+  .card[data-exit] {
+    transition: none;
   }
 }
