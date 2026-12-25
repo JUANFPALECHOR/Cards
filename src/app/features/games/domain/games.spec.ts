@@ -18,7 +18,9 @@ import {
   rainMultiplier,
   rainPoints,
   rainSpeed,
+  shortMeaning,
   spawnInterval,
+  typingFactor,
 } from './word-rain';
 
 describe('ahorcado', () => {
@@ -64,10 +66,31 @@ describe('lluvia de palabras', () => {
     expect(matchesTranslation('equipa', 'equipaje')).toBe(false);
   });
 
+  it('acepta un solo significado aunque estén separados por comas, paréntesis u «o»', () => {
+    const band = 'banda, grupo musical (conjunto de personas que tocan música juntas)';
+    for (const answer of ['banda', 'grupo musical', 'Musica', 'conjunto', 'tocan']) {
+      expect(matchesTranslation(answer, band)).toBe(true);
+    }
+    for (const answer of ['band', 'personas', 'grupo', 'que', 'de']) {
+      expect(matchesTranslation(answer, band)).toBe(false);
+    }
+    expect(matchesTranslation('auto', 'carro o auto')).toBe(true);
+    expect(matchesTranslation('perro', 'el perro')).toBe(true);
+    // Dos palabras se piden completas.
+    expect(matchesTranslation('cuenta', 'darse cuenta')).toBe(false);
+    expect(shortMeaning(band)).toBe('banda');
+  });
+
+  it('las respuestas largas caen más despacio', () => {
+    expect(typingFactor('casa')).toBe(1);
+    expect(typingFactor('darse cuenta')).toBeLessThan(1);
+    expect(typingFactor('internacionalización')).toBe(0.6);
+  });
+
   it('acelera con el tiempo, con topes', () => {
     expect(rainSpeed(60)).toBeGreaterThan(rainSpeed(0));
-    expect(rainSpeed(10_000)).toBe(0.2);
-    expect(spawnInterval(10_000)).toBe(1300);
+    expect(rainSpeed(10_000)).toBe(0.085);
+    expect(spawnInterval(10_000)).toBe(2600);
     expect(rainPoints(0)).toBe(20);
     expect(rainPoints(1)).toBe(10);
   });

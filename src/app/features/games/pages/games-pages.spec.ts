@@ -129,17 +129,17 @@ describe('partidas de los juegos', () => {
   it('emparejar: las parejas le bajan la vida al monstruo hasta vencerlo', async () => {
     const { fixture, root, text } = await open(MatchPage);
     await wait(fixture, 3000);
-    // Nueve parejas: la quinta pega doble.
-    for (let i = 0; i < 9; i++) {
-      const tiles = [...root.querySelectorAll<HTMLElement>('.tile')];
-      const term = tiles[0];
+    // Seis palabras: dos tandas de tres. La quinta seguida pega doble y lo termina.
+    const free = () => [...root.querySelectorAll<HTMLElement>('.tile:not(.is-done)')];
+    for (let i = 0; i < 5; i++) {
+      expect(free()).toHaveLength(i < 3 ? 6 - 2 * i : 6 - 2 * (i - 3));
+      const term = free()[0];
       const pair = TRANSLATION.get(term.textContent!.trim());
       term.click();
-      tiles
-        .slice(4)
+      free()
         .find((tile) => tile.textContent!.trim() === pair)!
         .click();
-      await wait(fixture, 0);
+      await wait(fixture, i === 2 ? 600 : 0);
     }
     expect(root.querySelector('.health')!.getAttribute('aria-valuenow')).toBe('0');
     await wait(fixture, 2000);

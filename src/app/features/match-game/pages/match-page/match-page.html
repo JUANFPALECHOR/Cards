@@ -72,6 +72,10 @@
                 <app-icon name="clock" [size]="18" />
                 <span role="timer" aria-label="Tiempo restante">{{ timeLabel() }}</span>
               </span>
+              <span class="pill">
+                <app-icon name="stack" [size]="16" /> {{ pairsLeft() }}
+                <span class="sr-only">parejas por resolver</span>
+              </span>
               @if (combo() > 1) {
                 @for (value of [combo()]; track value) {
                   <span class="pill combo"

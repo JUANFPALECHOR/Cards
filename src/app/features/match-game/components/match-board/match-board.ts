@@ -6,6 +6,7 @@ import {
   output,
   viewChildren,
 } from '@angular/core';
+import { Icon } from '../../../../shared/ui/atoms/icon/icon';
 import { Board } from '../../domain/match-game';
 
 export type Side = 'term' | 'translation';
@@ -15,6 +16,7 @@ export type Selection = Partial<Record<Side, number>>;
 @Component({
   selector: 'app-match-board',
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [Icon],
   styleUrl: './match-board.scss',
   template: `
     <div class="board">
@@ -27,11 +29,18 @@ export type Selection = Partial<Record<Side, number>>;
             [style.--i]="i"
             lang="en"
             [class.is-selected]="selected().term === i"
+            [class.is-done]="tile.done"
+            [class.is-long]="tile.pair.term.length > 24"
+            [disabled]="tile.done"
             [class.is-wrong]="wrong()?.term === i"
             [attr.aria-pressed]="selected().term === i"
             (click)="picked.emit({ side: 'term', index: i })"
           >
-            {{ tile.pair.term }}
+            <span class="label">{{ tile.pair.term }}</span>
+            @if (tile.done) {
+              <app-icon class="done" name="check" [size]="20" />
+              <span class="sr-only">resuelta</span>
+            }
           </button>
         }
       </div>
@@ -44,11 +53,18 @@ export type Selection = Partial<Record<Side, number>>;
             [style.--i]="i"
             lang="es"
             [class.is-selected]="selected().translation === i"
+            [class.is-done]="tile.done"
+            [class.is-long]="tile.pair.translation.length > 24"
+            [disabled]="tile.done"
             [class.is-wrong]="wrong()?.translation === i"
             [attr.aria-pressed]="selected().translation === i"
             (click)="picked.emit({ side: 'translation', index: i })"
           >
-            {{ tile.pair.translation }}
+            <span class="label">{{ tile.pair.translation }}</span>
+            @if (tile.done) {
+              <app-icon class="done" name="check" [size]="20" />
+              <span class="sr-only">resuelta</span>
+            }
           </button>
         }
       </div>

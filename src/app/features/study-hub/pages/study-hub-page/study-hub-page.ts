@@ -19,7 +19,7 @@ import { Skeleton } from '../../../../shared/ui/atoms/skeleton/skeleton';
 import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-state';
 import { currentTimeZone } from '../../../../shared/utils/dates';
 import { pluralize } from '../../../../shared/utils/text';
-import { BOARD_SIZE } from '../../../match-game/domain/match-game';
+import { MIN_PAIRS } from '../../../match-game/domain/match-game';
 import { totalOf } from '../../../progress/domain/status-segments';
 import {
   LearningOverview,
@@ -128,7 +128,7 @@ export class StudyHubPage {
         icon: 'bolt',
         link: '/estudiar/emparejar',
         queryParams,
-        disabledReason: needs(BOARD_SIZE),
+        disabledReason: needs(MIN_PAIRS),
         badge: 'Reloj',
         tone: 'success',
       },

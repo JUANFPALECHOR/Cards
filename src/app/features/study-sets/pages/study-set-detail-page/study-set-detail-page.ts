@@ -21,7 +21,7 @@ import { EmptyState } from '../../../../shared/ui/molecules/empty-state/empty-st
 import { pluralize } from '../../../../shared/utils/text';
 import { VocabularyPanel } from '../../../vocabulary/components/vocabulary-panel/vocabulary-panel';
 import { UserSettingsStore } from '../../../../core/settings/user-settings.store';
-import { BOARD_SIZE } from '../../../match-game/domain/match-game';
+import { MIN_PAIRS } from '../../../match-game/domain/match-game';
 import { SetProgress } from '../../components/set-progress/set-progress';
 import { StudySetFormDialog } from '../../components/study-set-form-dialog/study-set-form-dialog';
 import { StudySetsRepository } from '../../data/study-sets.repository';
@@ -71,7 +71,7 @@ export class StudySetDetailPage {
   protected readonly wordLabel = computed(() => pluralize(this.wordCount(), 'palabra', 'palabras'));
 
   protected readonly tab = signal<'words' | 'progress'>('words');
-  protected readonly minMatchWords = BOARD_SIZE;
+  protected readonly minMatchWords = MIN_PAIRS;
 
   protected readonly editing = signal(false);
   protected readonly saving = signal(false);

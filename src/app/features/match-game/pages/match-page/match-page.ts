@@ -35,17 +35,20 @@ import { MatchBoard, Selection, Side } from '../../components/match-board/match-
 import { NextStepCard } from '../../../study-hub/components/next-step/next-step';
 import { LearningRepository } from '../../../spaced-repetition/data/learning.repository';
 import {
-  BOARD_SIZE,
   Board,
   ERROR_PENALTY_POINTS,
   ERROR_PENALTY_SECONDS,
+  MIN_PAIRS,
   MatchPair,
   POINTS_PER_SECOND_LEFT,
   PairDeck,
   checkpointFor,
   damageFor,
+  isBoardCleared,
+  lockPair,
   playablePairs,
   pointsFor,
+  waveSizes,
 } from '../../domain/match-game';
 
 type PageStatus = 'loading' | 'ready' | 'error';
@@ -55,6 +58,8 @@ const WRONG_FEEDBACK_MS = 450;
 const MONSTER_MS = 480;
 /** Lo que tarda en caer el monstruo antes de mostrar el resumen. */
 const DEFEAT_MS = 1000;
+/** Pausa entre una tanda y la siguiente. */
+const WAVE_MS = 550;
 const HURRY_SECONDS = 10;
 
 /**
@@ -99,13 +104,23 @@ export class MatchPage {
   protected readonly status = signal<PageStatus>('loading');
   protected readonly error = signal<string | null>(null);
   protected readonly pairs = signal<readonly MatchPair[]>([]);
-  protected readonly minPairs = BOARD_SIZE;
+  protected readonly minPairs = MIN_PAIRS;
   protected readonly penalty = { seconds: ERROR_PENALTY_SECONDS, points: ERROR_PENALTY_POINTS };
 
   protected readonly phase = signal<Phase>('intro');
   protected readonly level = signal(1);
-  protected readonly checkpoint = computed(() => checkpointFor(this.level()));
-  protected readonly nextCheckpoint = computed(() => checkpointFor(this.level() + 1));
+  protected readonly checkpoint = computed(() => checkpointFor(this.level(), this.pairs().length));
+  private readonly waves = computed(() => waveSizes(this.checkpoint().target));
+  protected readonly wave = signal(0);
+  /** Parejas del duelo que faltan por resolver. */
+  protected readonly pairsLeft = computed(() => {
+    const later = this.waves().slice(this.wave() + 1);
+    const here = this.board()?.terms.filter((tile) => !tile.done).length ?? 0;
+    return later.reduce((sum, size) => sum + size, here);
+  });
+  protected readonly nextCheckpoint = computed(() =>
+    checkpointFor(this.level() + 1, this.pairs().length),
+  );
   protected readonly board = signal<Board | null>(null);
   protected readonly selected = signal<Selection>({});
   protected readonly wrong = signal<Selection | null>(null);
@@ -156,6 +171,7 @@ export class MatchPage {
   private readonly hero = viewChild('hero', { read: ElementRef });
   private readonly foe = viewChild('foe', { read: ElementRef });
   private monsterTimeout: ReturnType<typeof setTimeout> | undefined;
+  private waveTimeout: ReturnType<typeof setTimeout> | undefined;
   private defeatTimeout: ReturnType<typeof setTimeout> | undefined;
   private lastSecond = 0;
 
@@ -179,6 +195,7 @@ export class MatchPage {
       if (this.wrongTimeout) clearTimeout(this.wrongTimeout);
       clearTimeout(this.monsterTimeout);
       clearTimeout(this.defeatTimeout);
+      clearTimeout(this.waveTimeout);
     });
   }
 
@@ -226,19 +243,19 @@ export class MatchPage {
       const combo = this.combo() + 1;
       const points = pointsFor(combo);
       const damage = damageFor(combo);
-      // Los golpes salen de las fichas, antes de que se reemplacen.
       this.strike([termIndex, translationIndex], damage, points);
       this.combo.set(combo);
       this.bestCombo.update((best) => Math.max(best, combo));
       this.score.update((score) => score + points);
       this.matched.update((count) => count + damage);
       this.totalMatched.update((count) => count + 1);
-      this.board.set(this.deck!.replace(board, termIndex, translationIndex));
+      this.board.set(lockPair(board, termIndex, translationIndex));
       this.sounds.play('hit', combo);
       this.cat.react(damage > 1 ? 'laser' : 'attack');
       if (combo % 5 === 0) this.cat.say('gameCombo', { count: combo });
       else if (combo % 3 === 1) this.cat.say('gameHit');
       if (this.health() === 0) this.clearCheckpoint();
+      else if (isBoardCleared(this.board()!)) this.nextWave();
       return;
     }
     this.errors.update((count) => count + 1);
@@ -310,7 +327,10 @@ export class MatchPage {
 
   private startCheckpoint(): void {
     clearTimeout(this.monsterTimeout);
-    this.board.set(this.deck!.deal());
+    clearTimeout(this.waveTimeout);
+    this.deck!.begin();
+    this.wave.set(0);
+    this.board.set(this.deck!.deal(this.waves()[0]));
     this.selected.set({});
     this.wrong.set(null);
     this.matched.set(0);
@@ -321,6 +341,16 @@ export class MatchPage {
     this.counting.set(true);
     this.phase.set('playing');
     afterNextRender(() => this.world()?.reveal(), { injector: this.injector });
+  }
+
+  /** Resuelta la tanda, llega la siguiente completa. */
+  private nextWave(): void {
+    this.waveTimeout = setTimeout(() => {
+      if (this.phase() !== 'playing') return;
+      this.wave.update((wave) => wave + 1);
+      this.board.set(this.deck!.deal(this.waves()[this.wave()]));
+      this.sounds.play('swipe');
+    }, WAVE_MS);
   }
 
   protected launch(): void {
@@ -401,6 +431,7 @@ export class MatchPage {
       this.setName.set(setId ? (words[0]?.setName ?? null) : null);
       this.stopTimer();
       clearTimeout(this.defeatTimeout);
+      clearTimeout(this.waveTimeout);
       this.phase.set('intro');
       this.pairs.set(
         playablePairs(

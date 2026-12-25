@@ -44,7 +44,9 @@ import {
   rainMultiplier,
   rainPoints,
   rainSpeed,
+  shortMeaning,
   spawnInterval,
+  typingFactor,
 } from '../../domain/word-rain';
 
 type PageStatus = 'loading' | 'ready' | 'error';
@@ -54,6 +56,8 @@ interface Drop {
   readonly uid: number;
   readonly word: GameWord;
   readonly kind: DropKind;
+  /** Más lenta si su respuesta es larga. */
+  readonly pace: number;
   /** Posición horizontal (% del ancho). */
   readonly x: number;
   /** 0 = arriba, 1 = suelo. */
@@ -312,7 +316,7 @@ export class WordRainPage {
     const missed: GameWord[] = [];
     const drops = this.drops().map((drop) => {
       if (drop.state !== 'falling') return drop;
-      const y = drop.y + speed * dt;
+      const y = drop.y + speed * drop.pace * dt;
       if (y < 1) return { ...drop, y };
       lost++;
       missed.push(drop.word);
@@ -331,6 +335,7 @@ export class WordRainPage {
           uid: ++this.uid,
           word,
           kind: dropKind(this.uid, this.lives()),
+          pace: typingFactor(word.translation),
           x: 3 + Math.random() * 80,
           y: 0,
           state: 'falling',
@@ -369,7 +374,7 @@ export class WordRainPage {
     if (!fx || !element) return;
     const at = fx.pointOf(element);
     fx.boom(at, ['#ff5a36', '#5b4a8a', '#2a1a5e'], 1.4);
-    fx.text(at, drop.word.translation, '#ff9db4', 22);
+    fx.text(at, shortMeaning(drop.word.translation), '#ff9db4', 22);
   }
 
   private setState(uid: number, state: Drop['state']): void {
